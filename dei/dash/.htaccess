@@ -1,0 +1,27 @@
+# Estadística Franzell — configuración para Apache (hosting estático)
+# Codificación por defecto UTF-8 para todos los textos (HTML, JS, CSS, JSON, TXT)
+# y para los archivos que no la hereden. Evita acentos/ñ rotos.
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .htm .css .js .json .txt
+
+# MIME correcto para que el navegador baje el Excel como hoja de cálculo.
+# (El .xlsx es binario/zip con su propia codificación interna UTF-8; no lleva
+#  charset en la cabecera, por eso AddDefaultCharset no le afecta.)
+AddType application/vnd.openxmlformats-officedocument.spreadsheetml.sheet .xlsx
+AddType application/vnd.ms-excel .xls
+
+# El manifiesto de versión nunca debe quedar cacheado, para que el dashboard
+# siempre vea la última versión indicada en data/latest.json.
+<Files "latest.json">
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+  Header set Pragma "no-cache"
+</Files>
+
+# (Opcional) Si prefieres publicar SIEMPRE sobre el mismo archivo principal.xlsx
+# en lugar de usar versiones con fecha, descomenta esto para que el cambio se
+# refleje sin que el navegador guarde la versión anterior en caché:
+#<Files "principal.xlsx">
+#  Header set Cache-Control "no-cache, no-store, must-revalidate"
+#  Header set Pragma "no-cache"
+#  Header set Expires "0"
+#</Files>
