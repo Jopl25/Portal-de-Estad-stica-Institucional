@@ -3830,8 +3830,7 @@ window.PORTAL_DEI_DATA = {
       "desc": "Explora visualizaciones dinámicas de matrícula, oferta educativa, calidad académica, investigación, infraestructura, personal y vinculación institucional.",
       "href": "https://www.uaa.mx/dgpd/index.php/uaaennumeros/",
       "cta": "Explorar UAA en Números",
-      "logo": "images/logo-med.png",
-      "legacyBanner": "images/DGPD-Estadistica-Institucional/Pleca_UAA_numers.png"
+      "logo": "images/logo-med.png"
     },
     {
       "id": "siiat",

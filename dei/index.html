@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Georama:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/portal-dei-workspace.css?v=2026-12-10b">
+  <link rel="stylesheet" href="assets/css/portal-dei-workspace.css?v=2026-12-10k">
 </head>
 
 <body>
@@ -43,7 +43,6 @@
           <span>Buscar documento...</span>
           <span class="header-search-kbd">/</span>
         </button>
-
         <nav class="top-inst-nav" aria-label="Secciones institucionales">
           <button type="button" class="top-inst-btn is-active" data-top-view="estadisticas">Inicio</button>
           <button type="button" class="top-inst-btn" data-top-view="nosotros">Nosotros</button>
@@ -60,10 +59,16 @@
 
       <!-- COLUMNA IZQUIERDA: MÓDULOS AGRUPADOS (ESTRUCTURA DE INDEX-INICIAL CON DISEÑO UAA EN NÚMEROS) -->
       <aside class="modules-sidebar" aria-label="Módulos de Estadística Institucional">
+        <button type="button" class="sidebar-pin-toggle" id="sidebarPinToggle" aria-pressed="false" aria-expanded="false" aria-controls="sidebarNavPanel" aria-label="Fijar menú abierto" title="Fijar menú abierto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="17" x2="12" y2="22"></line>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
+          </svg>
+        </button>
+        <div class="sidebar-content" id="sidebarNavPanel">
         <div class="sidebar-glass-panel">
-          <div class="sidebar-group-heading">
-            <span>Estadísticas</span>
-            <span>DEI &bull; UAA</span>
+          <div class="sidebar-group-heading sidebar-menu-heading">
+            <span>MEN&#218;</span>
           </div>
 
           <ul class="module-nav-list" role="tablist" aria-orientation="vertical">
@@ -166,7 +171,7 @@
           </div>
 
           <ul class="module-nav-list">
-            <li>
+            <li class="system-nav-item">
               <button type="button" class="module-nav-btn" role="tab" aria-selected="false"
                 data-module="siiat">
                 <span class="module-icon-wrap" aria-hidden="true">
@@ -177,28 +182,36 @@
                     <line x1="6" y1="6" x2="6.01" y2="6"></line>
                     <line x1="6" y1="18" x2="6.01" y2="18"></line>
                   </svg>
+                  <img src="images/DGPD-Estadistica-Institucional/v1_color_logoSIIAT.png" class="system-logo-full system-logo-normal" alt="">
+                  <img src="images/DGPD-Estadistica-Institucional/v1_color_logoSIIAT%20-%20short.png" class="system-logo-short system-logo-normal" alt="">
+                  <img src="images/DGPD-Estadistica-Institucional/v1_bco_logoSIIAT.png" class="system-logo-full system-logo-white" alt="">
                 </span>
                 <span class="module-text-wrap">
                   <span class="module-title">Sistema de Información Institucional</span>
                   <span class="module-sub">de Alerta Temprana (SIIAT)</span>
                 </span>
-                <span class="module-count-pill">&#8599;</span>
               </button>
+              <a href="https://esiima.uaa.mx/siiat/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir SIIAT en una pestaña nueva" title="Abrir SIIAT">&#8599;</a>
+              
+            </li>
+            <li class="system-nav-item">
+              <button type="button" class="module-nav-btn system-uaa-btn" role="tab" aria-selected="false" data-module="siiat" title="Ver resumen de Sistemas Institucionales">
+                <span class="module-icon-wrap" aria-hidden="true">
+                  <img src="images/logo-med.png" class="system-logo-full system-logo-normal" alt="">
+                  <img src="images/DGPD-Estadistica-Institucional/uaa%20en%20numeros-06.png" class="system-logo-short system-logo-normal" alt="">
+                  <img src="images/DGPD-Estadistica-Institucional/uaa%20en%20numeros-05.png" class="system-logo-full system-logo-white" alt="">
+                </span>
+                <span class="module-text-wrap">
+                  <span class="module-title">UAA en Números</span>
+                  <span class="module-sub">Tablero interactivo oficial</span>
+                </span>
+                
+              </button>
+              <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir UAA en Números en una pestaña nueva" title="Abrir UAA en Números">&#8599;</a>
             </li>
           </ul>
         </div>
-
-        <!-- ACCESO DESTACADO A UAA EN NÚMEROS (MISMA POSICIÓN QUE LA PLECA EN INDEX-INICIAL) -->
-        <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer"
-          class="uaa-numeros-promo-card" title="Abrir tablero interactivo UAA en Números">
-          <div>
-            <div style="font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--uaa-teal); margin-bottom: 5px;">
-              Tablero Interactivo Oficial
-            </div>
-            <img src="images/logo-med.png" alt="UAA en Números" class="uaa-numeros-promo-logo">
-          </div>
-          <span class="uaa-numeros-promo-arrow" aria-hidden="true">&#8599;</span>
-        </a>
+        </div>
       </aside>
 
       <!-- COLUMNA DERECHA: ESCENARIO DINÁMICO CON EL DISEÑO DE UAA EN NÚMEROS -->
@@ -330,8 +343,8 @@
     <span id="copyToastText">Enlace copiado al portapapeles</span>
   </div>
 
-  <script src="assets/js/portal-dei-data.js?v=2026-12-10b"></script>
-  <script src="assets/js/portal-dei-workspace.js?v=2026-12-10b"></script>
+  <script src="assets/js/portal-dei-data.js?v=2026-12-10h"></script>
+  <script src="assets/js/portal-dei-workspace.js?v=2026-12-10k"></script>
 </body>
 
 </html>

@@ -72,6 +72,25 @@
     </a>`;
   }
 
+  // Periodos within each year follow the institution's reporting calendar.
+  // Years remain newest first; periods inside a year are chronological.
+  function periodOrder(label) {
+    const text = normalizeText(label);
+    if (/ene\.?\s*[-–]\s*mar/.test(text)) return 1;
+    if (/abr\.?\s*[-–]\s*jun/.test(text)) return 2;
+    if (/jul\.?\s*[-–]\s*sep/.test(text)) return 3;
+    if (/oct\.?\s*[-–]\s*nov/.test(text)) return 4;
+    if (/ene\.?\s*[-–]\s*jun/.test(text)) return 1;
+    if (/ago\.?\s*[-–]\s*dic/.test(text)) return 2;
+    return 99;
+  }
+
+  function orderPeriods(items, getLabel = item => item.label || '') {
+    return items.map((item, index) => ({ item, index, year: Number((getLabel(item).match(/(?:19|20)\d{2}/) || [])[0]) || 0, period: periodOrder(getLabel(item)) }))
+      .sort((a, b) => (b.year - a.year) || (a.period - b.period) || (a.index - b.index))
+      .map(entry => entry.item);
+  }
+
   function groupDocsByYear(docs) {
     const map = new Map();
     docs.forEach(d => {
@@ -79,7 +98,9 @@
       if (!map.has(y)) map.set(y, []);
       map.get(y).push(d);
     });
-    return Array.from(map.entries());
+    return Array.from(map.entries())
+      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0))
+      .map(([year, list]) => [year, orderPeriods(list, doc => doc.quarter || doc.label)]);
   }
 
   // =========================================================================
@@ -202,7 +223,7 @@
     const q = normalizeText(rawQuery);
     if (!q) return { count: 0, html: '' };
     const tokens = q.split(' ').filter(Boolean);
-    const matches = SEARCH_INDEX.filter(item => tokens.every(t => item.searchBlob.includes(t)));
+    const matches = orderPeriods(SEARCH_INDEX.filter(item => tokens.every(t => item.searchBlob.includes(t))), item => `${item.title} ${item.period}`);
     if (matches.length === 0) {
       return {
         count: 0,
@@ -231,6 +252,7 @@
   // 2. ESTADO Y NAVEGACIÓN DEL ESCENARIO DERECHO (MASTER-DETAIL)
   // =========================================================================
   let activeView = 'inicio';
+  let activeExternalSystem = '';
   let currentTrimYear = 'todos';
   let currentRepGroup = 'todos';
   const stageEl = document.getElementById('detailStage');
@@ -240,7 +262,8 @@
   function updateNavHighlight(view) {
     // Actualizar botones de módulos en la barra izquierda
     document.querySelectorAll('.module-nav-btn').forEach(btn => {
-      const isMatch = btn.getAttribute('data-module') === view;
+      // Solo un bloque puede verse seleccionado: los enlaces externos (UAA en Números) abren otra pestaña y no se marcan.
+      const isMatch = !btn.dataset.system && btn.getAttribute('data-module') === view;
       btn.classList.toggle('is-active', isMatch);
       btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
     });
@@ -334,8 +357,8 @@
           <h1 class="block-title">Portal de Estadística Institucional</h1>
           <div class="block-lead-wrap">
             <p class="block-lead">
-              Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
-              instantáneo para localizar cualquier documento oficial de la <strong>UAA</strong>.
+              Bienvenido al Portal de Estadística Institucional. Aquí podrás consultar información estadística sobre la Universidad Autónoma de Aguascalientes. Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
+              instantáneo para localizar cualquier documento oficial de la UAA.
             </p>
             <div class="block-date">Acervo Vigente 2005 – 2027</div>
           </div>
@@ -395,36 +418,12 @@
             </button>
           </div>
 
-          <!-- Buscador integrado en Inicio -->
-          <article class="card span-12" style="background: rgba(255,255,255,0.75);">
-            <div class="card-section-tag" style="margin-bottom: 8px;">Búsqueda Directa en el Acervo</div>
-            <div class="search-bar-box">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--uaa-teal)" stroke-width="2.2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="search" id="inlineSearchInput" class="search-bar-input"
-                placeholder="Buscar por nombre, centro académico, año o formato (ej. Matrícula 2026, Ingeniería, Planta Física Excel)..."
-                autocomplete="off">
-            </div>
-            <div class="quick-chips-row">
-              <button type="button" class="quick-chip" data-inline-q="Oferta Educativa 2026-2027">Oferta Educativa 2026-2027</button>
-              <button type="button" class="quick-chip" data-inline-q="Matrícula Estudiantil 2026">Matrícula 2026</button>
-              <button type="button" class="quick-chip" data-inline-q="Planta Física Excel">Planta Física (Excel)</button>
-              <button type="button" class="quick-chip" data-inline-q="Folleto de Información 2026">Folleto 2026</button>
-              <button type="button" class="quick-chip" data-inline-q="Costo Alumno">Costo Alumno</button>
-            </div>
-            <div id="inlineSearchMeta" class="metric-subtext" style="display: none; margin-top: 12px; font-weight: 600;"></div>
-            <div id="inlineSearchResults" class="search-results-grid" style="display: none;"></div>
-          </article>
-
           <!-- Ediciones más recientes destacadas -->
           <article class="card span-12">
             <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
               <div>
                 <div class="card-section-tag">Consulta Rápida</div>
-                <h3 class="card-title lg">Ediciones Más Recientes Publicadas</h3>
+                <h3 class="card-title lg">Últimas Ediciones publicadas</h3>
               </div>
               <span class="center-count-badge">Acceso en 1 clic</span>
             </div>
@@ -450,35 +449,6 @@
       btn.addEventListener('click', () => selectView(btn.getAttribute('data-goto-module')));
     });
 
-    const inlineInput = document.getElementById('inlineSearchInput');
-    const inlineMeta = document.getElementById('inlineSearchMeta');
-    const inlineRes = document.getElementById('inlineSearchResults');
-
-    function updateInlineSearch(val) {
-      if (!val.trim()) {
-        inlineMeta.style.display = 'none';
-        inlineRes.style.display = 'none';
-        inlineRes.innerHTML = '';
-        return;
-      }
-      const { count, html } = renderSearchResultsHTML(val, 36);
-      inlineMeta.style.display = 'block';
-      inlineMeta.textContent = `${count} ${count === 1 ? 'resultado encontrado' : 'resultados encontrados'}`;
-      inlineRes.style.display = 'grid';
-      inlineRes.innerHTML = html;
-    }
-
-    if (inlineInput) {
-      inlineInput.addEventListener('input', () => updateInlineSearch(inlineInput.value));
-    }
-    stageEl.querySelectorAll('[data-inline-q]').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const q = chip.getAttribute('data-inline-q') || '';
-        inlineInput.value = q;
-        updateInlineSearch(q);
-        inlineInput.focus();
-      });
-    });
   }
 
   // --- VISTA B: 01 INFORMES TRIMESTRALES (212 PDFs — TARJETAS LADO A LADO SIN SATURACIÓN) ---
@@ -501,8 +471,7 @@
           <h1 class="block-title">Informes Trimestrales</h1>
           <div class="block-lead-wrap">
             <p class="block-lead">
-              Consulta los informes periódicos a nivel <strong>Institucional</strong> (izquierda) o desglosados por
-              <strong>Centro Académico</strong> (derecha).
+              Conoce sobre la Capacidad Académica, Oferta Educativa, Matrícula Estudiantil y Aprobación por Centro Académico o a nivel Institución, así como resultados de algunos indicadores institucionales.
             </p>
             <div class="block-date">2021 – 2026 &bull; 212 Informes</div>
           </div>
@@ -787,18 +756,25 @@
           </div>
         </header>
 
-        <div class="stage-grid">
-          <div class="span-12">
-            <div class="segmented-control" id="repGroupFilter" role="group" aria-label="Filtrar reportes por eje temático">
-              <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" data-group="todos">Todas (12)</button>
+        <div class="report-browser">
+          <nav class="report-filter-sidebar" id="repGroupFilter" aria-label="Filtrar reportes por eje temático">
+              <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" aria-pressed="${currentRepGroup === 'todos'}" data-group="todos">Todas (12)</button>
               <button type="button" class="segment-btn ${currentRepGroup === 'admision' ? 'active' : ''}" data-group="admision">Admisión y Matrícula (3)</button>
               <button type="button" class="segment-btn ${currentRepGroup === 'aprobacion' ? 'active' : ''}" data-group="aprobacion">Desempeño y Aprobación (3)</button>
               <button type="button" class="segment-btn ${currentRepGroup === 'cohortes' ? 'active' : ''}" data-group="cohortes">Cohortes y Trayectoria (4)</button>
               <button type="button" class="segment-btn ${currentRepGroup === 'gestion' ? 'active' : ''}" data-group="gestion">Gestión y Personal (2)</button>
-            </div>
-          </div>
+          </nav>
 
-          <div id="repSeriesContainer" class="span-12 stage-grid"></div>
+          <section class="report-carousel" aria-label="Reportes educativos disponibles">
+            <button type="button" class="report-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">&#8592;</button>
+            <div class="report-carousel-viewport" id="repCarouselViewport">
+              <div id="repSeriesContainer" class="report-carousel-track" aria-live="polite"></div>
+            </div>
+            <button type="button" class="report-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">&#8594;</button>
+            <div class="report-carousel-footer">
+              <span id="repCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+            </div>
+          </section>
         </div>
       </div>
     `;
@@ -807,13 +783,74 @@
     populateReportesSeries(highlightSlug);
 
     stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
+    });
+    stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(b => b.classList.remove('active'));
+        stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         currentRepGroup = btn.getAttribute('data-group') || 'todos';
         populateReportesSeries(null);
       });
     });
+
+    let dragStartX = null;
+    const viewport = document.getElementById('repCarouselViewport');
+    viewport?.addEventListener('pointerdown', event => { dragStartX = event.clientX; });
+    viewport?.addEventListener('pointerup', event => {
+      if (dragStartX === null) return;
+      const delta = event.clientX - dragStartX;
+      dragStartX = null;
+      if (Math.abs(delta) > 45) moveReportCarousel(delta < 0 ? 1 : -1);
+    });
+    viewport?.addEventListener('pointercancel', () => { dragStartX = null; });
+    stageEl.querySelector('.report-carousel')?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); moveReportCarousel(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); moveReportCarousel(1); }
+    });
+    document.getElementById('repCarouselPrev')?.addEventListener('click', () => moveReportCarousel(-1));
+    document.getElementById('repCarouselNext')?.addEventListener('click', () => moveReportCarousel(1));
+    if (!reportCarouselResizeBound) {
+      window.addEventListener('resize', positionReportCarousel);
+      reportCarouselResizeBound = true;
+    }
+  }
+
+  let currentReportSlide = 0;
+  let reportCarouselResizeBound = false;
+
+  function positionReportCarousel() {
+    const viewport = document.getElementById('repCarouselViewport');
+    const track = document.getElementById('repSeriesContainer');
+    if (!viewport || !track) return;
+    const slides = [...track.children];
+    if (!slides.length) return;
+    currentReportSlide = Math.max(0, Math.min(currentReportSlide, slides.length - 1));
+    const slide = slides[currentReportSlide];
+    const centerOffset = (viewport.clientWidth - slide.offsetWidth) / 2 - slide.offsetLeft;
+    track.style.transform = `translateX(${centerOffset}px)`;
+    slides.forEach((item, index) => {
+      item.setAttribute('aria-hidden', index === currentReportSlide ? 'false' : 'true');
+      item.inert = index !== currentReportSlide;
+      item.classList.toggle('is-current', index === currentReportSlide);
+    });
+    const position = document.getElementById('repCarouselPosition');
+    if (position) position.textContent = `${currentReportSlide + 1} de ${slides.length} reportes`;
+    const prev = document.getElementById('repCarouselPrev');
+    const next = document.getElementById('repCarouselNext');
+    if (prev) prev.disabled = currentReportSlide === 0;
+    if (next) next.disabled = currentReportSlide === slides.length - 1;
+  }
+
+  function moveReportCarousel(delta) {
+    const track = document.getElementById('repSeriesContainer');
+    if (!track) return;
+    currentReportSlide = Math.max(0, Math.min(currentReportSlide + delta, track.children.length - 1));
+    positionReportCarousel();
   }
 
   function populateReportesSeries(highlightSlug) {
@@ -824,6 +861,7 @@
       ? DATA.reportesEducativos
       : DATA.reportesEducativos.filter(r => r.group === currentRepGroup);
 
+    currentReportSlide = Math.max(0, list.findIndex(rep => rep.slug === highlightSlug));
     container.innerHTML = list.map(rep => {
       const iconSvg = ICONS[rep.icon] || ICONS.file;
       const toneClass = `icon-${rep.tone || 'navy'}`;
@@ -831,12 +869,13 @@
 
       if (!rep.hasSubgroups) {
         const previewCount = 4;
-        const topDocs = rep.docs.slice(0, previewCount);
-        const olderDocs = rep.docs.slice(previewCount);
+        const orderedDocs = orderPeriods(rep.docs);
+        const topDocs = orderedDocs.slice(0, previewCount);
+        const olderDocs = orderedDocs.slice(previewCount);
         const drawerId = `drawer-${rep.slug}`;
 
         return `
-          <article class="card span-6 report-series-card ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+          <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
             <div>
               <div class="flex-row-start" style="align-items: flex-start;">
                 <div class="icon-box lg ${toneClass}">${iconSvg}</div>
@@ -847,7 +886,7 @@
               </div>
               <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(rep.desc)}</p>
               <div class="doc-pills-grid">
-                ${topDocs.map((d, idx) => docPillHTML(d, { isLatest: idx === 0 })).join('')}
+                ${topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0] })).join('')}
               </div>
               ${olderDocs.length > 0 ? `
                 <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
@@ -877,7 +916,7 @@
       const treeId = `tree-${rep.slug}`;
 
       return `
-        <article class="card span-12 report-series-card ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+        <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
           <div class="flex-row-between" style="flex-wrap: wrap; align-items: center;">
             <div class="flex-row-start">
               <div class="icon-box lg ${toneClass}">${iconSvg}</div>
@@ -895,6 +934,7 @@
           <div id="${escapeHTML(treeId)}" class="centers-tree-list">
             ${rep.subgroups.map((sg, sIdx) => {
               const isOpen = sIdx === 0;
+              const orderedDocs = orderPeriods(sg.docs);
               const latest = sg.docs[0];
               return `
                 <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
@@ -914,7 +954,7 @@
                   <div class="center-tree-body">
                     <div class="year-row-group">
                       <div class="doc-pills-grid">
-                        ${sg.docs.map((doc, dIdx) => docPillHTML(doc, { isLatest: dIdx === 0 })).join('')}
+                        ${orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest })).join('')}
                       </div>
                     </div>
                   </div>
@@ -925,6 +965,8 @@
         </article>
       `;
     }).join('');
+
+    requestAnimationFrame(positionReportCarousel);
 
     container.querySelectorAll('[data-drawer-target]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -987,19 +1029,20 @@
           ${DATA.estudiosEspeciales.map(est => {
             const iconSvg = ICONS[est.icon] || ICONS.file;
             const toneClass = `icon-${est.tone || 'navy'}`;
-            const hasMultiFormat = est.entries.some(e => e.files.length > 1);
-            const totalFiles = est.entries.reduce((acc, e) => acc + e.files.length, 0);
+            const orderedEntries = orderPeriods(est.entries, entry => entry.period);
+            const hasMultiFormat = orderedEntries.some(e => e.files.length > 1);
+            const totalFiles = orderedEntries.reduce((acc, e) => acc + e.files.length, 0);
             const isHigh = highlightSlug === est.slug;
 
             let bodyHTML = '';
             if (hasMultiFormat) {
               bodyHTML = `
                 <div style="display: flex; flex-direction: column; gap: 8px;">
-                  ${est.entries.map((entry, eIdx) => `
+                  ${orderedEntries.map((entry, eIdx) => `
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid rgba(22,48,114,0.08);">
                       <div style="display: flex; align-items: center; gap: 8px;">
                         <span style="font-family: var(--font-display); font-size: 14.5px; font-weight: 800; color: var(--uaa-navy);">Edición ${escapeHTML(entry.period)}</span>
-                        ${eIdx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Vigente</span>' : ''}
+                        ${entry === est.entries[0] ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Vigente</span>' : ''}
                       </div>
                       <div class="doc-pills-grid">
                         ${entry.files.map(f => docPillHTML(f, {
@@ -1011,7 +1054,7 @@
                 </div>
               `;
             } else {
-              const allFiles = est.entries.map(e => e.files[0]);
+              const allFiles = orderedEntries.map(e => e.files[0]);
               const previewCount = 6;
               const recent = allFiles.slice(0, previewCount);
               const older = allFiles.slice(previewCount);
@@ -1019,7 +1062,7 @@
 
               bodyHTML = `
                 <div class="doc-pills-grid">
-                  ${recent.map((f, idx) => docPillHTML(f, { isLatest: idx === 0 })).join('')}
+                  ${recent.map(f => docPillHTML(f, { isLatest: f === est.entries[0]?.files[0] })).join('')}
                 </div>
                 ${older.length > 0 ? `
                   <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHigh ? 'is-open' : ''}">
@@ -1170,10 +1213,10 @@
                     <h2 class="card-title lg">SIIAT — Alerta Temprana</h2>
                   </div>
                 </div>
-                <img src="images/DEI.png" alt="DEI" style="height: 32px; width: auto; object-fit: contain;">
+                <img src="images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 128px; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
-                Herramienta institucional para la detección oportuna de indicadores de riesgo académico, acompañamiento
+                Herramienta institucional desarrollada en la Dirección General de Planeación y Desarrollo (DGDP) para la detección oportuna de indicadores de riesgo académico, acompañamiento
                 tutorial y seguimiento preventivo de la permanencia estudiantil.
               </p>
             </div>
@@ -1195,11 +1238,11 @@
                     <h2 class="card-title lg">UAA en Números</h2>
                   </div>
                 </div>
-                <img src="images/logo-med.png" alt="UAA en Números" style="height: 30px; width: auto; object-fit: contain;">
+                <img src="images/logo-med.png" alt="UAA en Números" style="height: 128px; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
-                Visualización interactiva en tiempo real de los principales indicadores sustantivos de matrícula, oferta,
-                calidad educativa, investigación, infraestructura y personal.
+                Visualización interactiva de los principales estadísticos de la Universidad Autónoma de Aguascalientes como matrícula, oferta,
+                calidad educativa, investigación, infraestructura, personal, escuelas incorporadas, egresados entre otros.
               </p>
             </div>
             <div>
@@ -1479,8 +1522,82 @@
   }
 
   // Eventos de los módulos agrupados a la izquierda
+  const modulesSidebar = document.querySelector('.modules-sidebar');
+  const sidebarPinToggle = document.getElementById('sidebarPinToggle');
+  const workspaceSplit = document.querySelector('.workspace-split');
+  const SIDEBAR_PIN_KEY = 'dei.sidebarPinned';
+  const SIDEBAR_OPEN_DELAY = 140;   // intención de hover: evita aperturas al pasar de largo
+  const SIDEBAR_CLOSE_DELAY = 220;  // margen para salir y volver sin que el menú parpadee
+  let sidebarPinnedOpen = false;
+  // Tras desfijar con el puntero encima, se ignora el hover hasta que el puntero salga del menú.
+  let sidebarHoverSuppressed = false;
+  let sidebarHoverTimer = 0;
+  try { sidebarPinnedOpen = localStorage.getItem(SIDEBAR_PIN_KEY) === '1'; } catch (e) { /* almacenamiento no disponible */ }
+
+  function saveSidebarPin() {
+    try { localStorage.setItem(SIDEBAR_PIN_KEY, sidebarPinnedOpen ? '1' : '0'); } catch (e) { /* sin persistencia */ }
+  }
+
+  function syncSidebarRail() {
+    if (!modulesSidebar) return;
+    const pointerHover = !sidebarHoverSuppressed && window.matchMedia('(hover: hover)').matches && modulesSidebar.matches(':hover');
+    // Solo el foco por teclado mantiene abierto el menú; un clic con el ratón no debe dejarlo expandido.
+    const focusWithin = !sidebarHoverSuppressed && !!modulesSidebar.querySelector(':focus-visible');
+    const expanded = sidebarPinnedOpen || pointerHover || focusWithin;
+    modulesSidebar.classList.toggle('is-expanded', expanded);
+    modulesSidebar.classList.toggle('is-pinned', sidebarPinnedOpen);
+    workspaceSplit?.classList.toggle('is-sidebar-pinned', sidebarPinnedOpen);
+    if (sidebarPinToggle) {
+      const label = sidebarPinnedOpen ? 'Desfijar menú' : 'Fijar menú abierto';
+      sidebarPinToggle.setAttribute('aria-pressed', sidebarPinnedOpen ? 'true' : 'false');
+      sidebarPinToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      sidebarPinToggle.setAttribute('aria-label', label);
+      sidebarPinToggle.title = label;
+    }
+  }
+
+  function scheduleSidebarSync(delay) {
+    clearTimeout(sidebarHoverTimer);
+    sidebarHoverTimer = setTimeout(syncSidebarRail, delay);
+  }
+
+  syncSidebarRail();
+
+  modulesSidebar?.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    scheduleSidebarSync(SIDEBAR_OPEN_DELAY);
+  });
+  modulesSidebar?.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    sidebarHoverSuppressed = false;
+    if (!sidebarPinnedOpen && modulesSidebar.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    scheduleSidebarSync(SIDEBAR_CLOSE_DELAY);
+  });
+  modulesSidebar?.addEventListener('focusin', () => scheduleSidebarSync(0));
+  modulesSidebar?.addEventListener('focusout', () => scheduleSidebarSync(0));
+  sidebarPinToggle?.addEventListener('click', event => {
+    event.stopPropagation();
+    clearTimeout(sidebarHoverTimer);
+    sidebarPinnedOpen = !sidebarPinnedOpen;
+    // Al desfijar, el menú se contrae aunque el cursor siga encima.
+    sidebarHoverSuppressed = !sidebarPinnedOpen;
+    saveSidebarPin();
+    if (event.detail > 0) sidebarPinToggle.blur();
+    syncSidebarRail();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (sidebarPinnedOpen || modulesSidebar?.contains(event.target)) return;
+    if (modulesSidebar?.contains(document.activeElement)) document.activeElement.blur();
+    scheduleSidebarSync(0);
+  });
+
   document.querySelectorAll('.module-nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      // Enlaces externos: se abren en otra pestaña sin cambiar el bloque seleccionado.
+      if (btn.dataset.system) return;
+      activeExternalSystem = '';
       selectView(btn.getAttribute('data-module'), { fromUserClick: true });
     });
   });

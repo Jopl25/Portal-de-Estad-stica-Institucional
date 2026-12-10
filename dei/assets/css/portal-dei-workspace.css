@@ -244,9 +244,249 @@ body::after {
 /* ==================== LAYOUT PRINCIPAL DIVIDIDO (IZQUIERDA MÓDULOS / DERECHA DETALLES) ==================== */
 .workspace-split {
     display: grid;
-    grid-template-columns: 304px minmax(0, 1fr);
+    grid-template-columns: 78px minmax(0, 1fr);
     gap: clamp(18px, 2vw, 26px);
     align-items: start;
+}
+
+@media (min-width: 1061px) {
+    .workspace-split {
+        transition: grid-template-columns 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .workspace-split.is-sidebar-pinned {
+        grid-template-columns: 304px minmax(0, 1fr);
+    }
+}
+
+/* ==================== MENÚ LATERAL CONTRAÍBLE (ESCRITORIO) ====================
+   Geometría estable: contraído y expandido comparten alturas y posiciones verticales.
+   Al expandirse solo crece el ancho (recortado), así el elemento bajo el cursor no se mueve. */
+@media (min-width: 1061px) {
+    .modules-sidebar {
+        --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --sb-dur: 300ms;
+        width: 72px;
+        overflow: visible;
+        position: sticky;
+        z-index: 180;
+    }
+
+    .modules-sidebar .sidebar-rail-toggle {
+        display: none;
+    }
+
+    /* Pin: ocupa el lugar del antiguo botón de 3 líneas y no cambia de posición al expandir */
+    .modules-sidebar .sidebar-pin-toggle {
+        position: static;
+        align-self: flex-start;
+        margin-left: 12px;
+        width: 48px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.84);
+        color: var(--uaa-navy);
+        box-shadow: var(--glass-shadow);
+        cursor: pointer;
+        transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .modules-sidebar .sidebar-pin-toggle:hover {
+        background: #ffffff;
+        box-shadow: 0 8px 20px -10px rgba(22, 48, 114, 0.35);
+    }
+
+    .modules-sidebar .sidebar-pin-toggle:focus-visible {
+        outline: 2px solid var(--uaa-teal);
+        outline-offset: 2px;
+    }
+
+    .sidebar-pin-toggle svg {
+        width: 19px;
+        height: 19px;
+        transform: rotate(45deg);
+        transition: transform var(--sb-dur) var(--sb-ease);
+    }
+
+    .modules-sidebar.is-pinned .sidebar-pin-toggle {
+        background: var(--uaa-navy);
+        border-color: var(--uaa-navy);
+        color: #ffffff;
+    }
+
+    .modules-sidebar.is-pinned .sidebar-pin-toggle svg {
+        transform: rotate(0deg);
+    }
+
+    .sidebar-content {
+        width: 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .modules-sidebar .sidebar-glass-panel {
+        width: 72px;
+        padding: 10px 8px;
+        overflow: hidden;
+        transition: width var(--sb-dur) var(--sb-ease), box-shadow var(--sb-dur) ease;
+    }
+
+    .modules-sidebar.is-expanded .sidebar-glass-panel {
+        width: 304px;
+    }
+
+    .modules-sidebar.is-expanded:not(.is-pinned) .sidebar-glass-panel {
+        box-shadow: 0 24px 48px -18px rgba(22, 48, 114, 0.32);
+    }
+
+    /* Encabezados y divisores conservan su espacio; solo se desvanecen */
+    .modules-sidebar .sidebar-group-heading {
+        display: flex;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .modules-sidebar .sidebar-group-heading,
+    .modules-sidebar .module-text-wrap,
+    .modules-sidebar .module-count-pill {
+        opacity: 0;
+        transition: opacity 120ms ease;
+    }
+
+    .modules-sidebar:not(.is-expanded) .sidebar-menu-heading {
+        justify-content: center;
+        padding: 4px 0;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        opacity: 1;
+    }
+
+    .modules-sidebar.is-expanded .sidebar-group-heading,
+    .modules-sidebar.is-expanded .module-text-wrap,
+    .modules-sidebar.is-expanded .module-count-pill {
+        opacity: 1;
+        transition: opacity 200ms ease 90ms;
+    }
+
+    .module-nav-list {
+        gap: 7px;
+    }
+
+    /* Botones: mismo relleno y alto en ambos estados; el ancho sigue al panel */
+    .modules-sidebar .module-nav-btn {
+        width: 100%;
+        min-height: 60px;
+        margin: 0;
+        justify-content: flex-start;
+        padding: 10px 9px;
+        transform: none;
+        transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
+    }
+
+    .modules-sidebar .module-nav-btn:hover,
+    .modules-sidebar .module-nav-btn.is-active {
+        transform: none;
+    }
+
+    .modules-sidebar .module-icon-wrap {
+        flex: 0 0 38px;
+    }
+
+    /* Ancho de texto fijo: el texto se ajusta igual contraído o expandido, sin cambiar alturas */
+    .modules-sidebar .module-text-wrap {
+        display: block;
+        flex: 0 0 var(--nav-text-w, 168px);
+        width: var(--nav-text-w, 168px);
+    }
+
+    .modules-sidebar .module-nav-btn[data-module="siiat"] {
+        --nav-text-w: 114px;
+    }
+
+    .modules-sidebar .system-uaa-btn {
+        --nav-text-w: 148px;
+    }
+
+    .modules-sidebar.is-expanded .system-nav-item .module-nav-btn {
+        padding-right: 42px;
+    }
+
+    .modules-sidebar .module-count-pill {
+        display: inline-flex;
+        margin-left: auto;
+    }
+
+    .modules-sidebar:not(.is-expanded) .system-nav-item .module-quick-link {
+        display: none;
+    }
+
+    .system-logo-full,
+    .system-logo-short {
+        object-fit: contain;
+    }
+
+    .system-logo-full { display: none; }
+    .system-logo-short { display: block; width: 34px; height: 34px; }
+    .system-logo-white { display: none !important; }
+    .module-nav-btn.is-active .system-logo-normal { display: none !important; }
+    .module-nav-btn.is-active .system-logo-white { display: block !important; width: 34px; height: 34px; }
+
+    .module-nav-btn[data-module="siiat"] .module-icon-wrap,
+    .system-uaa-btn .module-icon-wrap {
+        background: transparent;
+    }
+
+    .modules-sidebar.is-expanded .system-logo-full { display: block; width: 100%; height: auto; }
+    .modules-sidebar.is-expanded .system-logo-short { display: none; }
+    .modules-sidebar.is-expanded .system-logo-white { display: none !important; }
+    .modules-sidebar.is-expanded .module-nav-btn.is-active .system-logo-white { display: block !important; width: 100%; height: auto; }
+
+    .modules-sidebar.is-expanded .module-nav-btn[data-module="siiat"] .module-icon-wrap {
+        width: 92px;
+        height: 38px;
+        flex-basis: 92px;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .modules-sidebar.is-expanded .system-uaa-btn .module-icon-wrap {
+        width: 58px;
+        height: 38px;
+        flex-basis: 58px;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    /* Menú contraído: solo el bloque seleccionado va en azul fuerte;
+       los demás quedan en blanco con su recuadro azul tenue. */
+    .modules-sidebar:not(.is-expanded) .module-nav-btn:not(.is-active),
+    .modules-sidebar:not(.is-expanded) .module-nav-btn:not(.is-active):hover {
+        background: #ffffff;
+        border-color: rgba(22, 48, 114, 0.08);
+        box-shadow: none;
+        color: var(--text-primary);
+    }
+
+    .modules-sidebar:not(.is-expanded) .module-nav-btn:not(.is-active) .module-icon-wrap {
+        background: rgba(22, 48, 114, 0.08);
+        color: var(--uaa-navy);
+    }
+}
+
+@media (min-width: 1061px) and (prefers-reduced-motion: reduce) {
+    .workspace-split,
+    .modules-sidebar .sidebar-glass-panel,
+    .modules-sidebar .sidebar-group-heading,
+    .modules-sidebar .module-text-wrap,
+    .modules-sidebar .module-count-pill,
+    .sidebar-pin-toggle svg {
+        transition: none !important;
+    }
 }
 
 /* ==================== PANEL IZQUIERDO: MÓDULOS AGRUPADOS (ESTILO INICIAL MODERNIZADO) ==================== */
@@ -256,6 +496,14 @@ body::after {
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+.sidebar-rail-toggle {
+    display: none;
+}
+
+.sidebar-pin-toggle {
+    display: none;
 }
 
 .sidebar-glass-panel {
@@ -288,6 +536,45 @@ body::after {
     gap: 7px;
 }
 
+.system-nav-item {
+    position: relative;
+}
+
+.system-nav-item .module-quick-link {
+    position: absolute;
+    display: inline-flex;
+    top: 50%;
+    right: 9px;
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    transform: translateY(-50%);
+    text-decoration: none;
+    background: rgba(21, 96, 130, 0.1);
+    color: var(--uaa-teal);
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.system-nav-item .module-nav-btn.is-active ~ .module-quick-link {
+    background: var(--uaa-gold-vibrant);
+    color: var(--uaa-navy-deep);
+    box-shadow: 0 2px 8px rgba(249, 177, 34, 0.35);
+}
+
+.system-nav-item .module-quick-link:hover,
+.system-nav-item .module-nav-btn.is-active ~ .module-quick-link:hover {
+    background: #ffffff;
+    color: var(--uaa-navy-deep);
+    box-shadow: 0 2px 10px rgba(255, 255, 255, 0.24);
+}
+
+.system-nav-item .module-quick-link:focus-visible {
+    outline: 2px solid var(--uaa-gold-vibrant);
+    outline-offset: 2px;
+}
+
 .module-nav-btn {
     width: 100%;
     display: flex;
@@ -299,11 +586,42 @@ body::after {
     background: rgba(255, 255, 255, 0.75);
     color: var(--text-primary);
     text-align: left;
+    text-decoration: none;
     font-family: inherit;
     cursor: pointer;
     position: relative;
     overflow: hidden;
     transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.module-icon-wrap .system-logo-full,
+.module-icon-wrap .system-logo-short {
+    object-fit: contain;
+}
+
+.system-logo-white { display: none; }
+.module-nav-btn.is-active .system-logo-normal { display: none; }
+.module-nav-btn.is-active .system-logo-white { display: block; }
+
+.module-nav-btn[data-module="siiat"] .module-icon-wrap svg {
+    display: none;
+}
+
+@media (max-width: 1060px) {
+    .system-nav-item .module-nav-btn {
+        padding-right: 42px;
+    }
+
+    .module-nav-btn[data-module="siiat"] .module-icon-wrap {
+        width: 92px;
+        height: 38px;
+        flex: 0 0 92px;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .system-logo-full { display: block; width: 100%; height: auto; }
+    .system-logo-short { display: none; }
 }
 
 .module-nav-btn::before {
@@ -594,9 +912,11 @@ body::after {
 }
 
 .block-lead {
+    flex: 1 1 600px;
+    min-width: 0;
     font-size: clamp(14.5px, 1.35vw, 17px);
     color: var(--text-secondary);
-    max-width: 740px;
+    max-width: none;
     line-height: 1.58;
 }
 
@@ -1155,6 +1475,111 @@ body::after {
     flex-direction: column;
     justify-content: space-between;
     gap: 14px;
+}
+
+/* Carrusel de reportes educativos: una tarjeta centrada con las vecinas a la vista. */
+.report-browser {
+    display: grid;
+    grid-template-columns: minmax(205px, 235px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 2vw, 26px);
+}
+
+.report-filter-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.68);
+    box-shadow: var(--glass-shadow);
+}
+
+.report-filter-sidebar .segment-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 42px;
+    text-align: left;
+    justify-content: flex-start;
+    white-space: normal;
+    line-height: 1.3;
+}
+
+.report-carousel {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 12px;
+}
+
+.report-carousel-viewport {
+    min-width: 0;
+    overflow: hidden;
+    padding: 16px 0 24px;
+    touch-action: pan-y;
+}
+
+.report-carousel-track {
+    display: flex;
+    align-items: stretch;
+    gap: 22px;
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.report-carousel-slide {
+    flex: 0 0 min(78%, 880px);
+    min-width: 0;
+    height: 680px;
+    opacity: 0.48;
+    transition: opacity 300ms ease, box-shadow 300ms ease;
+}
+
+.report-carousel-slide > div:first-child {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+}
+
+.report-carousel-slide.is-current {
+    opacity: 1;
+    box-shadow: var(--glass-shadow-hover);
+}
+
+.report-carousel-arrow {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(22, 48, 114, 0.18);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--uaa-navy);
+    box-shadow: var(--glass-shadow);
+    font-size: 22px;
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, opacity 180ms ease;
+}
+
+.report-carousel-arrow:hover:not(:disabled) {
+    background: var(--uaa-navy);
+    color: #fff;
+}
+
+.report-carousel-arrow:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+.report-carousel-footer {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-top: -12px;
 }
 
 .report-history-drawer {
@@ -1982,6 +2407,38 @@ body::after {
 }
 
 @media (max-width: 680px) {
+    .report-browser {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-filter-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-filter-sidebar .segment-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .report-carousel {
+        grid-template-columns: 36px minmax(0, 1fr) 36px;
+        gap: 6px;
+    }
+
+    .report-carousel-arrow {
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+    }
+
+    .report-carousel-slide {
+        flex-basis: 90%;
+        height: min(72vh, 680px);
+        min-height: 540px;
+        padding: 18px;
+    }
+
     .top-header-bar {
         position: relative;
         top: 0;
