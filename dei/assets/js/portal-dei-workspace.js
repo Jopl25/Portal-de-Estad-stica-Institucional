@@ -1,0 +1,1842 @@
+(function () {
+  'use strict';
+
+  const DATA = window.PORTAL_DEI_DATA;
+  if (!DATA) return;
+
+  // =========================================================================
+  // UTILIDADES DE SEGURIDAD Y FORMATO
+  // =========================================================================
+  function escapeHTML(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHref(url) {
+    const raw = String(url ?? '').trim();
+    if (!raw) return '#';
+    if (/^(javascript|data|vbscript):/i.test(raw)) return '#';
+    return raw.replace(/ /g, '%20');
+  }
+
+  function normalizeText(str) {
+    return String(str ?? '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const ICONS = {
+    pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+    xlsx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>',
+    link: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
+    'users-check': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+    'chart-bar': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+    graduation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path><path d="M22 10v6"></path></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+    trending: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+    award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>',
+    'check-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+    activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+    coins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+    briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+    building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path><path d="M9 10h.01M15 10h.01"></path></svg>',
+    'bar-chart-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
+    server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>',
+    org: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
+  };
+
+  function docPillHTML(doc, { isLatest = false, customLabel = null } = {}) {
+    const isXlsx = doc.format === 'XLSX';
+    const cls = [
+      'doc-pill',
+      isXlsx ? 'doc-pill--xlsx' : '',
+      isLatest ? 'doc-pill--latest' : ''
+    ].filter(Boolean).join(' ');
+    const icon = isXlsx ? ICONS.xlsx : ICONS.pdf;
+    const text = customLabel || doc.label.replace(/\s+/g, ' ').trim();
+    return `<a href="${escapeHTML(safeHref(doc.href))}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ${escapeHTML(text)} (${doc.format})">
+      ${icon}
+      <span>${escapeHTML(text)}</span>
+    </a>`;
+  }
+
+  // Periodos within each year follow the institution's reporting calendar.
+  // Years remain newest first; periods inside a year are chronological.
+  function periodOrder(label) {
+    const text = normalizeText(label);
+    if (/ene\.?\s*[-–]\s*mar/.test(text)) return 1;
+    if (/abr\.?\s*[-–]\s*jun/.test(text)) return 2;
+    if (/jul\.?\s*[-–]\s*sep/.test(text)) return 3;
+    if (/oct\.?\s*[-–]\s*nov/.test(text)) return 4;
+    if (/ene\.?\s*[-–]\s*jun/.test(text)) return 1;
+    if (/ago\.?\s*[-–]\s*dic/.test(text)) return 2;
+    return 99;
+  }
+
+  function orderPeriods(items, getLabel = item => item.label || '') {
+    return items.map((item, index) => ({ item, index, year: Number((getLabel(item).match(/(?:19|20)\d{2}/) || [])[0]) || 0, period: periodOrder(getLabel(item)) }))
+      .sort((a, b) => (b.year - a.year) || (a.period - b.period) || (a.index - b.index))
+      .map(entry => entry.item);
+  }
+
+  function groupDocsByYear(docs) {
+    const map = new Map();
+    docs.forEach(d => {
+      const y = d.year || 'Otros';
+      if (!map.has(y)) map.set(y, []);
+      map.get(y).push(d);
+    });
+    return Array.from(map.entries())
+      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0))
+      .map(([year, list]) => [year, orderPeriods(list, doc => doc.quarter || doc.label)]);
+  }
+
+  // =========================================================================
+  // 1. ÍNDICE DE BÚSQUEDA GLOBAL (100% DEL ACERVO)
+  // =========================================================================
+  const SEARCH_INDEX = [];
+
+  function registerSearchItem(item) {
+    SEARCH_INDEX.push({
+      ...item,
+      searchBlob: normalizeText(`${item.category} ${item.title} ${item.scope || ''} ${item.period || ''} ${item.format || ''} ${item.keywords || ''}`)
+    });
+  }
+
+  DATA.informesTrimestrales.forEach(amb => {
+    amb.docs.forEach(d => {
+      registerSearchItem({
+        category: 'Informes Trimestrales',
+        moduleKey: 'trimestrales',
+        title: `Informe Trimestral — ${amb.ambito}`,
+        scope: amb.ambito,
+        period: d.label.replace(/\s+/g, ' ').trim(),
+        href: d.href,
+        format: d.format,
+        keywords: amb.isInstitucional ? 'institucional trimestral' : 'centro academico trimestral'
+      });
+    });
+  });
+
+  DATA.reportesEducativos.forEach(rep => {
+    if (rep.hasSubgroups) {
+      rep.subgroups.forEach(sg => {
+        sg.docs.forEach(d => {
+          registerSearchItem({
+            category: 'Reportes Educativos',
+            moduleKey: 'reportes',
+            title: `${rep.title} — ${sg.name}`,
+            scope: sg.name,
+            period: d.label.replace(/\s+/g, ' ').trim(),
+            href: d.href,
+            format: d.format,
+            keywords: rep.groupLabel
+          });
+        });
+      });
+    } else {
+      rep.docs.forEach(d => {
+        registerSearchItem({
+          category: 'Reportes Educativos',
+          moduleKey: 'reportes',
+          title: rep.title,
+          scope: 'Institucional',
+          period: d.label.replace(/\s+/g, ' ').trim(),
+          href: d.href,
+          format: d.format,
+          keywords: rep.groupLabel
+        });
+      });
+    }
+  });
+
+  DATA.estudiosEspeciales.forEach(est => {
+    est.entries.forEach(entry => {
+      entry.files.forEach(f => {
+        const periodLabel = entry.files.length > 1 ? `${entry.period} (${f.label})` : entry.period;
+        registerSearchItem({
+          category: 'Estudios Especiales',
+          moduleKey: 'estudios',
+          title: est.displayTitle,
+          scope: 'Institucional',
+          period: periodLabel,
+          href: f.href,
+          format: f.format,
+          keywords: `${est.originalTitle} ${f.format === 'XLSX' ? 'excel hoja de calculo xlsx' : 'pdf'}`
+        });
+      });
+    });
+  });
+
+  DATA.publicaciones.forEach(pub => {
+    registerSearchItem({
+      category: 'Publicaciones',
+      moduleKey: 'publicaciones',
+      title: pub.label,
+      scope: 'Institucional',
+      period: `Edición ${pub.year}`,
+      href: pub.href,
+      format: pub.format,
+      keywords: 'folleto bolsillo anuario resumen'
+    });
+  });
+
+  registerSearchItem({
+    category: 'Organigrama',
+    moduleKey: 'organigrama',
+    title: DATA.organigrama.titulo,
+    scope: 'DEI • DGPD',
+    period: `Código ${DATA.organigrama.codigo}`,
+    href: DATA.organigrama.pdfHref,
+    format: 'PDF',
+    keywords: 'organigrama estructura organizacional departamento estadistica'
+  });
+
+  DATA.plataformas.forEach(plat => {
+    registerSearchItem({
+      category: 'Sistemas Institucionales',
+      moduleKey: 'siiat',
+      title: plat.title,
+      scope: plat.tag,
+      period: plat.subtitle,
+      href: plat.href,
+      format: 'WEB',
+      keywords: 'sistema plataforma tablero interactivo alerta temprana siiat uaa en numeros'
+    });
+  });
+
+  const TOTAL_OFFICIAL_DOCS = SEARCH_INDEX.filter(i => i.format !== 'WEB' && i.href !== DATA.organigrama.pdfHref).length;
+
+  function renderSearchResultsHTML(rawQuery, limit = 48) {
+    const q = normalizeText(rawQuery);
+    if (!q) return { count: 0, html: '' };
+    const tokens = q.split(' ').filter(Boolean);
+    const matches = orderPeriods(SEARCH_INDEX.filter(item => tokens.every(t => item.searchBlob.includes(t))), item => `${item.title} ${item.period}`);
+    if (matches.length === 0) {
+      return {
+        count: 0,
+        html: `<div class="metric-subtext" style="grid-column: 1 / -1; padding: 12px 4px;">No se encontraron documentos para "<strong>${escapeHTML(rawQuery)}</strong>". Prueba con términos como <em>Matrícula</em>, <em>Salud</em>, <em>Excel</em> o <em>2026</em>.</div>`
+      };
+    }
+    const html = matches.slice(0, limit).map(item => {
+      const badgeClass = item.format === 'XLSX'
+        ? 'doc-format-badge doc-format-badge--xlsx'
+        : 'doc-format-badge doc-format-badge--pdf';
+      return `
+        <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
+          <div style="min-width: 0; flex: 1;">
+            <div class="search-result-cat">${escapeHTML(item.category)}</div>
+            <div class="search-result-title">${escapeHTML(item.title)}</div>
+            <div class="search-result-period">${escapeHTML(item.period)}</div>
+          </div>
+          <span class="${badgeClass}">${escapeHTML(item.format)}</span>
+        </a>
+      `;
+    }).join('');
+    return { count: matches.length, html };
+  }
+
+  // =========================================================================
+  // 2. ESTADO Y NAVEGACIÓN DEL ESCENARIO DERECHO (MASTER-DETAIL)
+  // =========================================================================
+  let activeView = 'inicio';
+  let activeExternalSystem = '';
+  let currentTrimYear = 'todos';
+  let currentRepGroup = 'todos';
+  const stageEl = document.getElementById('detailStage');
+
+  const STATISTICAL_MODULES = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat']);
+
+  function updateNavHighlight(view) {
+    // Actualizar botones de módulos en la barra izquierda
+    document.querySelectorAll('.module-nav-btn').forEach(btn => {
+      // Solo un bloque puede verse seleccionado: los enlaces externos (UAA en Números) abren otra pestaña y no se marcan.
+      const isMatch = !btn.dataset.system && btn.getAttribute('data-module') === view;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+
+    // Actualizar pestañas superiores (Inicio | Nosotros | Organigrama | Contacto)
+    document.querySelectorAll('.top-inst-btn').forEach(btn => {
+      const topKey = btn.getAttribute('data-top-view');
+      const isMatch = (topKey === 'estadisticas' && STATISTICAL_MODULES.has(view)) || topKey === view;
+      btn.classList.toggle('is-active', isMatch);
+    });
+  }
+
+  function animateCountersIn(container) {
+    container.querySelectorAll('.counter').forEach(el => {
+      const target = parseInt(el.getAttribute('data-target') || '0', 10);
+      const duration = 950;
+      const startTime = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(easeOut * target).toLocaleString('es-MX');
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toLocaleString('es-MX');
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function bindTreeHeaders(container) {
+    container.querySelectorAll('.center-tree-header').forEach(header => {
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('[data-stop-toggle="true"]')) return;
+        const group = header.closest('.center-tree-group');
+        if (!group) return;
+        const expanded = group.classList.toggle('is-expanded');
+        header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target.closest('[data-stop-toggle="true"]')) return;
+          e.preventDefault();
+          header.click();
+        }
+      });
+    });
+  }
+
+  function bindStageCopyAnchor(container) {
+    container.querySelectorAll('.block-anchor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hash = btn.getAttribute('data-view-hash') || activeView;
+        const url = `${window.location.origin}${window.location.pathname}#${hash}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showCopyToast('Enlace del módulo copiado al portapapeles');
+          });
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // 3. VISTAS DEL PANEL DERECHO (ESTILO LIQUID DISPLAY DE UAA EN NÚMEROS)
+  // =========================================================================
+
+  // --- VISTA A: INICIO (RESUMEN EJECUTIVO + BUSCADOR + EDICIONES RECIENTES) ---
+  function renderViewInicio() {
+    const latestTrim = DATA.informesTrimestrales[0]?.docs[0];
+    const latestOferta = DATA.reportesEducativos.find(r => r.slug === 'oferta-educativa')?.docs[0];
+    const latestMat = DATA.reportesEducativos.find(r => r.slug === 'matricula-estudiantil')?.docs[0];
+    const latestPlanta = DATA.estudiosEspeciales.find(e => e.slug === 'planta-fisica')?.entries[0];
+    const latestFolleto = DATA.publicaciones[0];
+    const latestSocio = DATA.estudiosEspeciales.find(e => e.slug === 'nivel-socioeconomico')?.entries[0]?.files[0];
+
+    const quickRecent = [
+      latestTrim && { cat: 'Informe Trimestral Institucional', label: latestTrim.label.replace(/\s+/g, ' '), href: latestTrim.href, format: 'PDF' },
+      latestOferta && { cat: 'Oferta Educativa', label: latestOferta.label, href: latestOferta.href, format: 'PDF' },
+      latestMat && { cat: 'Matrícula Estudiantil', label: latestMat.label.replace(/\s+/g, ' '), href: latestMat.href, format: 'PDF' },
+      latestFolleto && { cat: 'Publicaciones', label: latestFolleto.label, href: latestFolleto.href, format: 'PDF' },
+      latestPlanta && latestPlanta.files[0] && { cat: `Planta Física ${latestPlanta.period}`, label: `Base de datos Excel (${latestPlanta.period})`, href: latestPlanta.files[0].href, format: 'XLSX' },
+      latestSocio && { cat: 'Nivel Socioeconómico', label: latestSocio.label, href: latestSocio.href, format: 'PDF' }
+    ].filter(Boolean);
+
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">DEI</span>
+            <span>Dirección General de Planeación y Desarrollo</span>
+          </div>
+          <h1 class="block-title">Portal de Estadística Institucional</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Bienvenido al Portal de Estadística Institucional. Aquí podrás consultar información estadística sobre la Universidad Autónoma de Aguascalientes. Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
+              instantáneo para localizar cualquier documento oficial de la UAA.
+            </p>
+            <div class="block-date">Acervo Vigente 2005 – 2027</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <!-- Hero métrico estilo UAA en Números -->
+          <article class="card span-12 card-hero-metric">
+            <div class="hero-metric-content">
+              <div style="max-width: 580px;">
+                <div class="card-section-tag" style="color: var(--uaa-teal);">Repositorio Estadístico Oficial</div>
+                <h2 class="card-title xl" style="font-size: clamp(20px, 2.2vw, 24px); margin-bottom: 8px;">
+                  Información cuantitativa para la planeación y toma de decisiones
+                </h2>
+                <p class="metric-subtext" style="font-size: 14.5px;">
+                  Consulta informes trimestrales por Centro Académico, reportes de matrícula, aprobación y cohortes
+                  generacionales, estudios especiales y folletos anuales de información.
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <div class="hero-metric-num counter" data-target="${TOTAL_OFFICIAL_DOCS}">0</div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--uaa-teal); margin-top: 2px;">Documentos oficiales disponibles</div>
+                <div class="hero-metric-bar-yellow"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4 tarjetas rápidas que abren cada módulo en el panel derecho -->
+          <div class="overview-modules-grid">
+            <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
+              <div>
+                <div class="mini-num counter" data-target="212">0</div>
+                <div class="mini-label">Informes Trimestrales</div>
+              </div>
+              <div class="mini-sub"><span>Institucional y 10 Centros</span><span>Ver detalle &#8594;</span></div>
+            </button>
+            <button type="button" class="card-mini-btn" data-goto-module="reportes">
+              <div>
+                <div class="mini-num counter" data-target="292">0</div>
+                <div class="mini-label">Reportes Educativos</div>
+              </div>
+              <div class="mini-sub"><span>12 series estadísticas</span><span>Ver detalle &#8594;</span></div>
+            </button>
+            <button type="button" class="card-mini-btn" data-goto-module="estudios">
+              <div>
+                <div class="mini-num counter" data-target="31">0</div>
+                <div class="mini-label">Estudios Especiales</div>
+              </div>
+              <div class="mini-sub"><span>PDF y bases Excel</span><span>Ver detalle &#8594;</span></div>
+            </button>
+            <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
+              <div>
+                <div class="mini-num counter" data-target="19">0</div>
+                <div class="mini-label">Publicaciones</div>
+              </div>
+              <div class="mini-sub"><span>Folletos 2005 – 2026</span><span>Ver detalle &#8594;</span></div>
+            </button>
+          </div>
+
+          <!-- Ediciones más recientes destacadas -->
+          <article class="card span-12">
+            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
+              <div>
+                <div class="card-section-tag">Consulta Rápida</div>
+                <h3 class="card-title lg">Últimas Ediciones publicadas</h3>
+              </div>
+              <span class="center-count-badge">Acceso en 1 clic</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px;">
+              ${quickRecent.map(item => `
+                <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
+                  <div style="min-width: 0; flex: 1;">
+                    <div class="search-result-cat">${escapeHTML(item.cat)}</div>
+                    <div class="search-result-title">${escapeHTML(item.label)}</div>
+                  </div>
+                  <span class="doc-format-badge ${item.format === 'XLSX' ? 'doc-format-badge--xlsx' : 'doc-format-badge--pdf'}">${escapeHTML(item.format)}</span>
+                </a>
+              `).join('')}
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    animateCountersIn(stageEl);
+
+    stageEl.querySelectorAll('[data-goto-module]').forEach(btn => {
+      btn.addEventListener('click', () => selectView(btn.getAttribute('data-goto-module')));
+    });
+
+  }
+
+  // --- VISTA B: 01 INFORMES TRIMESTRALES (212 PDFs — TARJETAS LADO A LADO SIN SATURACIÓN) ---
+  function quarterTileHTML(doc, isLatest = false) {
+    return `<a href="${escapeHTML(safeHref(doc.href))}" target="_blank" rel="noopener noreferrer" class="trim-quarter-tile ${isLatest ? 'is-latest' : ''}" title="Abrir ${escapeHTML(doc.label.replace(/\s+/g, ' '))}">
+      <span>${escapeHTML(doc.quarter)}</span>
+      ${ICONS.pdf}
+    </a>`;
+  }
+
+  function renderViewTrimestrales(highlightInstitucional = false) {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">01</span>
+            <span>Estadísticas Disponibles</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="trimestrales" title="Copiar enlace a Informes Trimestrales">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Informes Trimestrales</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Conoce sobre la Capacidad Académica, Oferta Educativa, Matrícula Estudiantil y Aprobación por Centro Académico o a nivel Institución, así como resultados de algunos indicadores institucionales.
+            </p>
+            <div class="block-date">2021 – 2026 &bull; 212 Informes</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <div class="span-12" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div class="segmented-control" id="trimYearFilter" role="group" aria-label="Filtrar por año">
+              ${['todos', '2026', '2025', '2024', '2023', '2022', '2021'].map(yr => `
+                <button type="button" class="segment-btn ${currentTrimYear === yr ? 'active' : ''}" data-year="${yr}">
+                  ${yr === 'todos' ? 'Todos' : yr}
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" id="openModalTrimBtn" class="block-action-link">
+              Tabla comparativa completa &#8599;
+            </button>
+          </div>
+
+          <!-- DOS TARJETAS LADO A LADO: INSTITUCIONAL (IZQ) Y POR CENTRO ACADÉMICO (DER) -->
+          <div class="trim-split-cards">
+            <article class="card trim-card-col ${highlightInstitucional ? 'is-highlighted' : ''}" id="trimInstitucionalCard"
+              style="background: linear-gradient(145deg, rgba(255,255,255,0.86) 0%, rgba(22,48,114,0.04) 100%);">
+            </article>
+
+            <article class="card trim-card-col"
+              style="background: linear-gradient(145deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.04) 100%);">
+              <div class="flex-row-between" style="align-items: center;">
+                <div class="flex-row-start">
+                  <div class="icon-box icon-teal">${ICONS.building}</div>
+                  <div>
+                    <div class="card-section-tag">10 Centros Académicos</div>
+                    <h2 class="card-title lg">Por Centro Académico</h2>
+                  </div>
+                </div>
+                <span class="center-count-badge" id="trimCentersTotalBadge">189 PDF</span>
+              </div>
+
+              <input type="search" id="trimCenterSearchInput" class="trim-center-filter-input"
+                placeholder="Filtrar centro académico (ej. Salud, Ingeniería, Artes)..."
+                aria-label="Filtrar centros académicos" autocomplete="off">
+
+              <div id="trimCentersTree" class="centers-tree-list trim-centers-compact"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    populateTrimestralesContent();
+
+    stageEl.querySelectorAll('#trimYearFilter .segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stageEl.querySelectorAll('#trimYearFilter .segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTrimYear = btn.getAttribute('data-year') || 'todos';
+        const filterVal = document.getElementById('trimCenterSearchInput')?.value || '';
+        populateTrimestralesContent(filterVal);
+      });
+    });
+
+    const centerSearch = document.getElementById('trimCenterSearchInput');
+    centerSearch?.addEventListener('input', () => {
+      populateTrimestralesContent(centerSearch.value);
+    });
+
+    const modalBtn = document.getElementById('openModalTrimBtn');
+    if (modalBtn) {
+      modalBtn.addEventListener('click', () => openModal('modalTrimestrales', () => {
+        const inp = document.getElementById('modalTrimSearch');
+        renderModalTrimestrales(inp ? inp.value : '');
+      }));
+    }
+  }
+
+  function populateTrimestralesContent(centerFilter = '') {
+    const inst = DATA.informesTrimestrales[0];
+    const centers = DATA.informesTrimestrales.slice(1);
+    const instCard = document.getElementById('trimInstitucionalCard');
+    const treeEl = document.getElementById('trimCentersTree');
+    const totalBadge = document.getElementById('trimCentersTotalBadge');
+
+    // 1. TARJETA IZQUIERDA: INFORME INSTITUCIONAL (ACORDEÓN LIMPIO POR AÑO)
+    if (inst && instCard) {
+      const docs = currentTrimYear === 'todos' ? inst.docs : inst.docs.filter(d => d.year === currentTrimYear);
+      const yearGroups = groupDocsByYear(docs);
+      const latestDoc = inst.docs[0];
+
+      const bodyHTML = currentTrimYear !== 'todos'
+        ? (yearGroups.length > 0
+            ? `<div>
+                <div class="card-section-tag" style="margin-bottom: 10px;">Trimestres publicados en ${escapeHTML(currentTrimYear)}</div>
+                <div class="trim-quarters-grid">
+                  ${yearGroups[0][1].map((doc, idx) => quarterTileHTML(doc, currentTrimYear === latestDoc?.year && idx === 0)).join('')}
+                </div>
+              </div>`
+            : `<p class="metric-subtext">Sin registros institucionales para ${escapeHTML(currentTrimYear)}.</p>`)
+        : `<div class="trim-year-accordion" id="instYearAccordion">
+            ${yearGroups.map(([yr, list], gIdx) => `
+              <div class="trim-year-acc-item ${gIdx === 0 ? 'is-open' : ''}">
+                <button type="button" class="trim-year-acc-trigger" aria-expanded="${gIdx === 0 ? 'true' : 'false'}">
+                  <span class="trim-year-acc-title">
+                    Año ${escapeHTML(yr)}
+                    ${gIdx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Actual</span>' : ''}
+                  </span>
+                  <span class="trim-year-acc-meta">
+                    <span>${list.length} ${list.length === 1 ? 'trimestre' : 'trimestres'}</span>
+                    <span class="trim-year-acc-chevron" aria-hidden="true"></span>
+                  </span>
+                </button>
+                <div class="trim-year-acc-body">
+                  <div class="trim-quarters-grid">
+                    ${list.map((doc, dIdx) => quarterTileHTML(doc, gIdx === 0 && dIdx === 0)).join('')}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+
+      instCard.innerHTML = `
+        <div class="flex-row-between" style="align-items: center;">
+          <div class="flex-row-start">
+            <div class="icon-box icon-navy">${ICONS['chart-bar']}</div>
+            <div>
+              <div class="card-section-tag">Alcance General Universitario</div>
+              <h2 class="card-title lg">Informe Institucional</h2>
+            </div>
+          </div>
+          <span class="center-count-badge">${docs.length} PDF</span>
+        </div>
+
+        ${latestDoc ? `
+          <div class="trim-featured-latest">
+            <div>
+              <div class="trim-latest-eyebrow">Última edición publicada</div>
+              <div class="trim-latest-period">${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}</div>
+            </div>
+            <a href="${escapeHTML(safeHref(latestDoc.href))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy" style="padding: 8px 15px; font-size: 12.5px;">
+              Abrir PDF &#8599;
+            </a>
+          </div>
+        ` : ''}
+
+        ${bodyHTML}
+      `;
+
+      // Acordeón de un solo año abierto a la vez para evitar saturación
+      instCard.querySelectorAll('.trim-year-acc-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.trim-year-acc-item');
+          if (!item) return;
+          const wasOpen = item.classList.contains('is-open');
+          instCard.querySelectorAll('.trim-year-acc-item').forEach(other => {
+            other.classList.remove('is-open');
+            other.querySelector('.trim-year-acc-trigger')?.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            item.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    }
+
+    // 2. TARJETA DERECHA: 10 CENTROS ACADÉMICOS (ACORDEÓN DE UN CENTRO A LA VEZ + PESTAÑAS DE AÑO)
+    if (treeEl) {
+      const qCenter = normalizeText(centerFilter);
+      const visibleCenters = centers.filter(c => !qCenter || normalizeText(c.ambito).includes(qCenter));
+      let shownCount = 0;
+
+      const htmlCenters = visibleCenters.map((center, cIdx) => {
+        const docs = currentTrimYear === 'todos' ? center.docs : center.docs.filter(d => d.year === currentTrimYear);
+        if (currentTrimYear !== 'todos' && docs.length === 0) return '';
+        shownCount += docs.length;
+
+        const yearGroups = groupDocsByYear(docs);
+        const isFirstOpen = cIdx === 0;
+
+        const innerBody = currentTrimYear !== 'todos'
+          ? `<div class="trim-quarters-grid" style="margin-top: 4px;">
+              ${docs.map(doc => quarterTileHTML(doc, false)).join('')}
+            </div>`
+          : `<div class="trim-inline-year-tabs" role="tablist">
+              ${yearGroups.map(([yr], yIdx) => `
+                <button type="button" class="trim-inline-year-tab ${yIdx === 0 ? 'is-active' : ''}" data-target-yr="${escapeHTML(yr)}">
+                  ${escapeHTML(yr)}
+                </button>
+              `).join('')}
+            </div>
+            ${yearGroups.map(([yr, list], yIdx) => `
+              <div class="trim-year-pane ${yIdx === 0 ? 'is-active' : ''}" data-yr-pane="${escapeHTML(yr)}">
+                <div class="trim-quarters-grid">
+                  ${list.map((doc, dIdx) => quarterTileHTML(doc, yIdx === 0 && dIdx === 0)).join('')}
+                </div>
+              </div>
+            `).join('')}`;
+
+        return `
+          <div class="center-tree-group ${isFirstOpen ? 'is-expanded' : ''}">
+            <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isFirstOpen ? 'true' : 'false'}">
+              <div class="center-tree-left">
+                <span class="center-toggle" aria-hidden="true"></span>
+                <span class="center-tree-name">${escapeHTML(center.ambito)}</span>
+              </div>
+              <div class="center-tree-right">
+                <span class="center-count-badge">${docs.length}</span>
+              </div>
+            </div>
+            <div class="center-tree-body">
+              ${innerBody}
+            </div>
+          </div>
+        `;
+      }).filter(Boolean).join('');
+
+      if (totalBadge) totalBadge.textContent = `${shownCount} PDF`;
+
+      if (!htmlCenters) {
+        treeEl.innerHTML = currentTrimYear === '2021'
+          ? `<p class="metric-subtext" style="padding: 8px 4px;">Los informes por Centro Académico se publican a partir de 2022. En 2021 puedes consultar el <strong>Informe Institucional</strong> en la tarjeta izquierda.</p>`
+          : `<p class="metric-subtext" style="padding: 8px 4px;">Ningún centro académico coincide con "${escapeHTML(centerFilter)}".</p>`;
+        return;
+      }
+
+      treeEl.innerHTML = htmlCenters;
+
+      // Acordeón amigable: un centro desplegado a la vez para mantener la tarjeta equilibrada
+      treeEl.querySelectorAll('.center-tree-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const group = header.closest('.center-tree-group');
+          if (!group) return;
+          const wasOpen = group.classList.contains('is-expanded');
+          treeEl.querySelectorAll('.center-tree-group').forEach(other => {
+            other.classList.remove('is-expanded');
+            other.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            group.classList.add('is-expanded');
+            header.setAttribute('aria-expanded', 'true');
+          }
+        });
+        header.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            header.click();
+          }
+        });
+      });
+
+      // Cambio instantáneo entre pestañas de año dentro de un centro
+      treeEl.querySelectorAll('.trim-inline-year-tab').forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const yr = tab.getAttribute('data-target-yr');
+          const body = tab.closest('.center-tree-body');
+          if (!body) return;
+          body.querySelectorAll('.trim-inline-year-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+          body.querySelectorAll('.trim-year-pane').forEach(p => p.classList.toggle('is-active', p.getAttribute('data-yr-pane') === yr));
+        });
+      });
+    }
+  }
+
+  // --- VISTA C: 02 REPORTES EDUCATIVOS (12 SERIES = 292 PDFs) ---
+  function renderViewReportes(highlightSlug = null) {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">02</span>
+            <span>Estadísticas Disponibles</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="reportes" title="Copiar enlace a Reportes Educativos">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Reportes Educativos</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Series históricas sobre oferta educativa, demanda real cubierta, matrícula, índices de reprobación,
+              <strong>cohortes generacionales</strong>, costo alumno y personal universitario.
+            </p>
+            <div class="block-date">12 Series &bull; 292 Reportes</div>
+          </div>
+        </header>
+
+        <div class="report-browser">
+          <nav class="report-filter-sidebar" id="repGroupFilter" aria-label="Filtrar reportes por eje temático">
+              <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" aria-pressed="${currentRepGroup === 'todos'}" data-group="todos">Todas (12)</button>
+              <button type="button" class="segment-btn ${currentRepGroup === 'admision' ? 'active' : ''}" data-group="admision">Admisión y Matrícula (3)</button>
+              <button type="button" class="segment-btn ${currentRepGroup === 'aprobacion' ? 'active' : ''}" data-group="aprobacion">Desempeño y Aprobación (3)</button>
+              <button type="button" class="segment-btn ${currentRepGroup === 'cohortes' ? 'active' : ''}" data-group="cohortes">Cohortes y Trayectoria (4)</button>
+              <button type="button" class="segment-btn ${currentRepGroup === 'gestion' ? 'active' : ''}" data-group="gestion">Gestión y Personal (2)</button>
+          </nav>
+
+          <section class="report-carousel" aria-label="Reportes educativos disponibles">
+            <button type="button" class="report-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">&#8592;</button>
+            <div class="report-carousel-viewport" id="repCarouselViewport">
+              <div id="repSeriesContainer" class="report-carousel-track" aria-live="polite"></div>
+            </div>
+            <button type="button" class="report-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">&#8594;</button>
+            <div class="report-carousel-footer">
+              <span id="repCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    populateReportesSeries(highlightSlug);
+
+    stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
+    });
+    stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        currentRepGroup = btn.getAttribute('data-group') || 'todos';
+        populateReportesSeries(null);
+      });
+    });
+
+    let dragStartX = null;
+    const viewport = document.getElementById('repCarouselViewport');
+    viewport?.addEventListener('pointerdown', event => { dragStartX = event.clientX; });
+    viewport?.addEventListener('pointerup', event => {
+      if (dragStartX === null) return;
+      const delta = event.clientX - dragStartX;
+      dragStartX = null;
+      if (Math.abs(delta) > 45) moveReportCarousel(delta < 0 ? 1 : -1);
+    });
+    viewport?.addEventListener('pointercancel', () => { dragStartX = null; });
+    stageEl.querySelector('.report-carousel')?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); moveReportCarousel(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); moveReportCarousel(1); }
+    });
+    document.getElementById('repCarouselPrev')?.addEventListener('click', () => moveReportCarousel(-1));
+    document.getElementById('repCarouselNext')?.addEventListener('click', () => moveReportCarousel(1));
+    if (!reportCarouselResizeBound) {
+      window.addEventListener('resize', positionReportCarousel);
+      reportCarouselResizeBound = true;
+    }
+  }
+
+  let currentReportSlide = 0;
+  let reportCarouselResizeBound = false;
+
+  function positionReportCarousel() {
+    const viewport = document.getElementById('repCarouselViewport');
+    const track = document.getElementById('repSeriesContainer');
+    if (!viewport || !track) return;
+    const slides = [...track.children];
+    if (!slides.length) return;
+    currentReportSlide = Math.max(0, Math.min(currentReportSlide, slides.length - 1));
+    const slide = slides[currentReportSlide];
+    const centerOffset = (viewport.clientWidth - slide.offsetWidth) / 2 - slide.offsetLeft;
+    track.style.transform = `translateX(${centerOffset}px)`;
+    slides.forEach((item, index) => {
+      item.setAttribute('aria-hidden', index === currentReportSlide ? 'false' : 'true');
+      item.inert = index !== currentReportSlide;
+      item.classList.toggle('is-current', index === currentReportSlide);
+    });
+    const position = document.getElementById('repCarouselPosition');
+    if (position) position.textContent = `${currentReportSlide + 1} de ${slides.length} reportes`;
+    const prev = document.getElementById('repCarouselPrev');
+    const next = document.getElementById('repCarouselNext');
+    if (prev) prev.disabled = currentReportSlide === 0;
+    if (next) next.disabled = currentReportSlide === slides.length - 1;
+  }
+
+  function moveReportCarousel(delta) {
+    const track = document.getElementById('repSeriesContainer');
+    if (!track) return;
+    currentReportSlide = Math.max(0, Math.min(currentReportSlide + delta, track.children.length - 1));
+    positionReportCarousel();
+  }
+
+  function populateReportesSeries(highlightSlug) {
+    const container = document.getElementById('repSeriesContainer');
+    if (!container) return;
+
+    const list = currentRepGroup === 'todos'
+      ? DATA.reportesEducativos
+      : DATA.reportesEducativos.filter(r => r.group === currentRepGroup);
+
+    currentReportSlide = Math.max(0, list.findIndex(rep => rep.slug === highlightSlug));
+    container.innerHTML = list.map(rep => {
+      const iconSvg = ICONS[rep.icon] || ICONS.file;
+      const toneClass = `icon-${rep.tone || 'navy'}`;
+      const isHighlighted = highlightSlug === rep.slug;
+
+      if (!rep.hasSubgroups) {
+        const previewCount = 4;
+        const orderedDocs = orderPeriods(rep.docs);
+        const topDocs = orderedDocs.slice(0, previewCount);
+        const olderDocs = orderedDocs.slice(previewCount);
+        const drawerId = `drawer-${rep.slug}`;
+
+        return `
+          <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+            <div>
+              <div class="flex-row-start" style="align-items: flex-start;">
+                <div class="icon-box lg ${toneClass}">${iconSvg}</div>
+                <div>
+                  <div class="card-section-tag">${escapeHTML(rep.groupLabel)} &bull; ${rep.docs.length} ediciones</div>
+                  <h2 class="card-title lg">${escapeHTML(rep.title)}</h2>
+                </div>
+              </div>
+              <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(rep.desc)}</p>
+              <div class="doc-pills-grid">
+                ${topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0] })).join('')}
+              </div>
+              ${olderDocs.length > 0 ? `
+                <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
+                  <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
+                  <div class="doc-pills-grid">
+                    ${olderDocs.map(d => docPillHTML(d)).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+            ${olderDocs.length > 0 ? `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(22,48,114,0.08);">
+                <span class="metric-subtext" style="font-size: 12px;">${rep.docs.length} PDF en total</span>
+                <button type="button" class="drawer-toggle-btn" data-drawer-target="${escapeHTML(drawerId)}"
+                  data-open-text="Ver ${olderDocs.length} anteriores" data-close-text="Ocultar anteriores">
+                  ${isHighlighted ? 'Ocultar anteriores' : `Ver ${olderDocs.length} anteriores`}
+                </button>
+              </div>
+            ` : `
+              <div style="padding-top: 6px;"><div class="hero-metric-bar-yellow" style="max-width: 90px;"></div></div>
+            `}
+          </article>
+        `;
+      }
+
+      const totalSubDocs = rep.subgroups.reduce((acc, s) => acc + s.docs.length, 0);
+      const treeId = `tree-${rep.slug}`;
+
+      return `
+        <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+          <div class="flex-row-between" style="flex-wrap: wrap; align-items: center;">
+            <div class="flex-row-start">
+              <div class="icon-box lg ${toneClass}">${iconSvg}</div>
+              <div>
+                <div class="card-section-tag">${escapeHTML(rep.groupLabel)} &bull; ${rep.subgroups.length} Ámbitos &bull; ${totalSubDocs} Reportes</div>
+                <h2 class="card-title xl">${escapeHTML(rep.title)}</h2>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="drawer-toggle-btn" data-expand-tree="${escapeHTML(treeId)}">Expandir todos</button>
+              <button type="button" class="drawer-toggle-btn" data-collapse-tree="${escapeHTML(treeId)}">Contraer todos</button>
+            </div>
+          </div>
+          <p class="metric-subtext">${escapeHTML(rep.desc)}</p>
+          <div id="${escapeHTML(treeId)}" class="centers-tree-list">
+            ${rep.subgroups.map((sg, sIdx) => {
+              const isOpen = sIdx === 0;
+              const orderedDocs = orderPeriods(sg.docs);
+              const latest = sg.docs[0];
+              return `
+                <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
+                  <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+                    <div class="center-tree-left">
+                      <span class="center-toggle" aria-hidden="true"></span>
+                      <span class="center-building-icon" aria-hidden="true"></span>
+                      <span class="center-tree-name">${escapeHTML(sg.name)}</span>
+                    </div>
+                    <div class="center-tree-right">
+                      ${latest ? `<a href="${escapeHTML(safeHref(latest.href))}" target="_blank" rel="noopener noreferrer" class="center-latest-quick" data-stop-toggle="true">
+                        ${escapeHTML(latest.label.replace(/\s+/g, ' ').trim())} &#8599;
+                      </a>` : ''}
+                      <span class="center-count-badge">${sg.docs.length} PDF</span>
+                    </div>
+                  </div>
+                  <div class="center-tree-body">
+                    <div class="year-row-group">
+                      <div class="doc-pills-grid">
+                        ${orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest })).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    requestAnimationFrame(positionReportCarousel);
+
+    container.querySelectorAll('[data-drawer-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const drawer = document.getElementById(btn.getAttribute('data-drawer-target'));
+        if (!drawer) return;
+        const open = drawer.classList.toggle('is-open');
+        btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
+      });
+    });
+
+    container.querySelectorAll('.centers-tree-list').forEach(bindTreeHeaders);
+
+    container.querySelectorAll('[data-expand-tree]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tree = document.getElementById(btn.getAttribute('data-expand-tree'));
+        tree?.querySelectorAll('.center-tree-group').forEach(g => {
+          g.classList.add('is-expanded');
+          g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'true');
+        });
+      });
+    });
+
+    container.querySelectorAll('[data-collapse-tree]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tree = document.getElementById(btn.getAttribute('data-collapse-tree'));
+        tree?.querySelectorAll('.center-tree-group').forEach(g => {
+          g.classList.remove('is-expanded');
+          g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'false');
+        });
+      });
+    });
+
+    if (highlightSlug) {
+      const el = document.getElementById(`series-${highlightSlug}`);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    }
+  }
+
+  // --- VISTA D: 03 ESTUDIOS ESPECIALES (31 ARCHIVOS) ---
+  function renderViewEstudios(highlightSlug = null) {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">03</span>
+            <span>Estadísticas Disponibles</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="estudios" title="Copiar enlace a Estudios Especiales">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Estudios Especiales</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Investigaciones institucionales sobre el perfil socioeconómico y demográfico estudiantil, inventario de
+              <strong>planta física</strong> (en PDF y Excel) y análisis de demanda por carrera.
+            </p>
+            <div class="block-date">2011 – 2026 &bull; 31 Documentos</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          ${DATA.estudiosEspeciales.map(est => {
+            const iconSvg = ICONS[est.icon] || ICONS.file;
+            const toneClass = `icon-${est.tone || 'navy'}`;
+            const orderedEntries = orderPeriods(est.entries, entry => entry.period);
+            const hasMultiFormat = orderedEntries.some(e => e.files.length > 1);
+            const totalFiles = orderedEntries.reduce((acc, e) => acc + e.files.length, 0);
+            const isHigh = highlightSlug === est.slug;
+
+            let bodyHTML = '';
+            if (hasMultiFormat) {
+              bodyHTML = `
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  ${orderedEntries.map((entry, eIdx) => `
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid rgba(22,48,114,0.08);">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-family: var(--font-display); font-size: 14.5px; font-weight: 800; color: var(--uaa-navy);">Edición ${escapeHTML(entry.period)}</span>
+                        ${entry === est.entries[0] ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Vigente</span>' : ''}
+                      </div>
+                      <div class="doc-pills-grid">
+                        ${entry.files.map(f => docPillHTML(f, {
+                          customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label
+                        })).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            } else {
+              const allFiles = orderedEntries.map(e => e.files[0]);
+              const previewCount = 6;
+              const recent = allFiles.slice(0, previewCount);
+              const older = allFiles.slice(previewCount);
+              const drawerId = `drawer-est-${est.slug}`;
+
+              bodyHTML = `
+                <div class="doc-pills-grid">
+                  ${recent.map(f => docPillHTML(f, { isLatest: f === est.entries[0]?.files[0] })).join('')}
+                </div>
+                ${older.length > 0 ? `
+                  <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHigh ? 'is-open' : ''}">
+                    <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
+                    <div class="doc-pills-grid">
+                      ${older.map(f => docPillHTML(f)).join('')}
+                    </div>
+                  </div>
+                  <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(22,48,114,0.08); display: flex; justify-content: space-between; align-items: center;">
+                    <span class="metric-subtext" style="font-size: 12px;">${totalFiles} ediciones</span>
+                    <button type="button" class="drawer-toggle-btn" data-est-drawer="${escapeHTML(drawerId)}"
+                      data-open-text="Ver ${older.length} anteriores" data-close-text="Ocultar anteriores">
+                      ${isHigh ? 'Ocultar anteriores' : `Ver ${older.length} anteriores`}
+                    </button>
+                  </div>
+                ` : ''}
+              `;
+            }
+
+            return `
+              <article class="card span-6 report-series-card ${isHigh ? 'is-highlighted' : ''}" id="estudio-${escapeHTML(est.slug)}">
+                <div>
+                  <div class="flex-row-start" style="align-items: flex-start;">
+                    <div class="icon-box lg ${toneClass}">${iconSvg}</div>
+                    <div>
+                      <div class="card-section-tag">Estudio Especial &bull; ${totalFiles} archivos</div>
+                      <h2 class="card-title lg">${escapeHTML(est.displayTitle)}</h2>
+                    </div>
+                  </div>
+                  <p class="metric-subtext" style="margin: 10px 0 15px;">${escapeHTML(est.desc)}</p>
+                  ${bodyHTML}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    stageEl.querySelectorAll('[data-est-drawer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const drawer = document.getElementById(btn.getAttribute('data-est-drawer'));
+        if (!drawer) return;
+        const open = drawer.classList.toggle('is-open');
+        btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
+      });
+    });
+  }
+
+  // --- VISTA E: 04 PUBLICACIONES (19 FOLLETOS DE INFORMACIÓN) ---
+  function renderViewPublicaciones() {
+    const featured = DATA.publicaciones.slice(0, 4);
+    const archive = DATA.publicaciones.slice(4);
+
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">04</span>
+            <span>Folletos de Información</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="publicaciones" title="Copiar enlace a Publicaciones">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Publicaciones</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Compendios anuales de bolsillo (<strong>Folletos de Información</strong>) con la síntesis estadística más
+              relevante del quehacer institucional desde 2005 hasta 2026.
+            </p>
+            <div class="block-date">2005 – 2026 &bull; 19 Ediciones</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <article class="card span-12">
+            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 18px;">
+              <div class="flex-row-start">
+                <div class="icon-box lg icon-magenta">${ICONS.book}</div>
+                <div>
+                  <div class="card-section-tag">Ediciones Más Recientes</div>
+                  <h2 class="card-title xl">Folletos de Información Institucional</h2>
+                </div>
+              </div>
+              <span class="center-count-badge">${DATA.publicaciones.length} Ediciones PDF</span>
+            </div>
+
+            <div class="folletos-featured-grid">
+              ${featured.map((pub, idx) => `
+                <a href="${escapeHTML(safeHref(pub.href))}" target="_blank" rel="noopener noreferrer" class="folleto-feature-card">
+                  <div class="flex-row-between" style="align-items: center;">
+                    <span class="doc-format-badge doc-format-badge--pdf">PDF</span>
+                    ${idx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.24); color: var(--uaa-navy);">Vigente</span>' : ''}
+                  </div>
+                  <div>
+                    <div class="folleto-year">${escapeHTML(pub.year)}</div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${escapeHTML(pub.label)}</div>
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--uaa-teal);">
+                    <span>Abrir folleto</span>
+                    <span>&#8599;</span>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+
+            <div style="padding-top: 18px; border-top: 1px solid rgba(22,48,114,0.1);">
+              <div class="card-section-tag" style="margin-bottom: 10px;">Colección Histórica (2005 – 2019)</div>
+              <div class="doc-pills-grid">
+                ${archive.map(pub => docPillHTML(pub)).join('')}
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+  }
+
+  // --- VISTA F: SISTEMA DE INFORMACIÓN INSTITUCIONAL DE ALERTA TEMPRANA (SIIAT) Y PLATAFORMAS ---
+  function renderViewSiiat() {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">05</span>
+            <span>Sistemas Institucionales</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="siiat" title="Copiar enlace a Sistemas">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Sistema de Información Institucional de Alerta Temprana</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Acceso oficial a la plataforma <strong>SIIAT</strong> y al ecosistema digital de consulta estadística de la
+              Universidad Autónoma de Aguascalientes.
+            </p>
+            <div class="block-date">Plataformas ESIIMA &bull; DGPD</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
+            <div>
+              <div class="flex-row-between" style="align-items: center; margin-bottom: 16px;">
+                <div class="flex-row-start">
+                  <div class="icon-box lg icon-teal">${ICONS.server}</div>
+                  <div>
+                    <div class="card-section-tag">Plataforma ESIIMA</div>
+                    <h2 class="card-title lg">SIIAT — Alerta Temprana</h2>
+                  </div>
+                </div>
+                <img src="images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 128px; width: auto; object-fit: contain;">
+              </div>
+              <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
+                Herramienta institucional desarrollada en la Dirección General de Planeación y Desarrollo (DGDP) para la detección oportuna de indicadores de riesgo académico, acompañamiento
+                tutorial y seguimiento preventivo de la permanencia estudiantil.
+              </p>
+            </div>
+            <div>
+              <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
+              <a href="https://esiima.uaa.mx/siiat/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+                Ingresar al SIIAT &#8599;
+              </a>
+            </div>
+          </article>
+
+          <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
+            <div>
+              <div class="flex-row-between" style="align-items: center; margin-bottom: 16px;">
+                <div class="flex-row-start">
+                  <div class="icon-box lg icon-gold">${ICONS['chart-bar']}</div>
+                  <div>
+                    <div class="card-section-tag">Tablero Ejecutivo Público</div>
+                    <h2 class="card-title lg">UAA en Números</h2>
+                  </div>
+                </div>
+                <img src="images/logo-med.png" alt="UAA en Números" style="height: 128px; width: auto; object-fit: contain;">
+              </div>
+              <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
+                Visualización interactiva de los principales estadísticos de la Universidad Autónoma de Aguascalientes como matrícula, oferta,
+                calidad educativa, investigación, infraestructura, personal, escuelas incorporadas, egresados entre otros.
+              </p>
+            </div>
+            <div>
+              <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
+              <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+                Explorar UAA en Números &#8599;
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+  }
+
+  // --- VISTA G: NOSOTROS ---
+  function renderViewNosotros() {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">DEI</span>
+            <span>Marco Normativo Institucional</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="nosotros" title="Copiar enlace a Nosotros">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Nosotros</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Fundamento orgánico y atribuciones del <strong>Departamento de Estadística Institucional</strong>.
+            </p>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <article class="card span-12" style="background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(22,48,114,0.05) 100%); padding: clamp(24px, 3.5vw, 40px);">
+            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 22px;">
+              <div class="flex-row-start">
+                <div class="icon-box lg icon-navy">${ICONS.book}</div>
+                <div>
+                  <div class="card-section-tag">${escapeHTML(DATA.nosotros.marcoLegal)}</div>
+                  <h2 class="card-title xl">${escapeHTML(DATA.nosotros.articulo)}</h2>
+                </div>
+              </div>
+              <img src="images/DEI.png" alt="Departamento de Estadística Institucional" style="height: 40px; width: auto; object-fit: contain;">
+            </div>
+
+            <div style="padding: 22px 26px; border-radius: 22px; background: rgba(255,255,255,0.88); border: 1px solid rgba(22,48,114,0.1); border-left: 5px solid var(--uaa-navy);">
+              <p style="font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.72; color: var(--text-primary); text-align: justify;">
+                ${escapeHTML(DATA.nosotros.fraccion)}
+              </p>
+            </div>
+
+            <div style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div class="hero-metric-bar-yellow" style="max-width: 140px;"></div>
+              <button type="button" class="drawer-toggle-btn" id="gotoOrgFromNosotros">Ver estructura organizacional (Organigrama) &#8594;</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    document.getElementById('gotoOrgFromNosotros')?.addEventListener('click', () => selectView('organigrama'));
+  }
+
+  // --- VISTA H: ORGANIGRAMA ---
+  function renderViewOrganigrama() {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">DEI</span>
+            <span>Estructura Organizacional</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="organigrama" title="Copiar enlace a Organigrama">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">Organigrama</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              <strong>${escapeHTML(DATA.organigrama.titulo)}</strong>.
+            </p>
+            <div class="block-date">Código: ${escapeHTML(DATA.organigrama.codigo)} &bull; Act. ${escapeHTML(DATA.organigrama.actualizacion)}</div>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <article class="card span-12">
+            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 18px;">
+              <div class="flex-row-start">
+                <div class="icon-box lg icon-teal">${ICONS.org}</div>
+                <div>
+                  <div class="card-section-tag">Emisión: ${escapeHTML(DATA.organigrama.emision)}</div>
+                  <h2 class="card-title lg">${escapeHTML(DATA.organigrama.titulo)}</h2>
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="stageOpenOrgModalBtn" class="drawer-toggle-btn">Vista previa del PDF oficial</button>
+                <a href="${escapeHTML(safeHref(DATA.organigrama.pdfHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+                  Abrir PDF original &#8599;
+                </a>
+              </div>
+            </div>
+
+            <div class="org-chart-stage" role="img" aria-label="Organigrama del Departamento de Estadística Institucional">
+              <div class="org-node org-node--top">
+                <span class="org-node-tag">Dirección General</span>
+                <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+              </div>
+
+              <div class="org-stem-v"></div>
+
+              <div class="org-node org-node--chief">
+                <span class="org-node-tag">Jefatura de Departamento</span>
+                <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+              </div>
+
+              <div class="org-staff-branch">
+                <div></div>
+                <div class="org-staff-center-line"></div>
+                <div class="org-staff-right">
+                  <div class="org-stem-h"></div>
+                  <div class="org-node org-node--staff">
+                    <span class="org-node-tag">Apoyo Administrativo</span>
+                    <div class="org-node-role" style="font-size: 12.5px;">Auxiliar Administrativo</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="org-node">
+                <span class="org-node-tag">Área Operativa</span>
+                <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+              </div>
+
+              <div class="org-stem-v"></div>
+
+              <div class="org-node" style="max-width: 280px;">
+                <span class="org-node-tag">Soporte Operativo</span>
+                <div class="org-node-role" style="font-size: 12.5px;">Asistente del Departamento</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(22,48,114,0.1); font-size: 12.5px; color: var(--text-secondary); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;">
+              <span><strong>Elaborado por:</strong> ${escapeHTML(DATA.organigrama.elaboradoPor)}</span>
+              <span><strong>Revisado por:</strong> ${escapeHTML(DATA.organigrama.revisadoPor)}</span>
+              <span><strong>Aprobado por:</strong> ${escapeHTML(DATA.organigrama.aprobadoPor)}</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    document.getElementById('stageOpenOrgModalBtn')?.addEventListener('click', () => {
+      openModal('modalOrganigrama', () => {
+        const iframe = document.getElementById('organigramaIframe');
+        if (iframe && !iframe.getAttribute('src')) {
+          iframe.setAttribute('src', iframe.getAttribute('data-src'));
+        }
+      });
+    });
+  }
+
+  // --- VISTA I: CONTACTO (IDÉNTICA AL BLOQUE DE CONTACTO DE UAA EN NÚMEROS) ---
+  function renderViewContacto() {
+    stageEl.innerHTML = `
+      <div class="stage-view-animate">
+        <header class="stage-block-header">
+          <div class="block-tag">
+            <span class="tag-num">DEI</span>
+            <span>Contacto Directo</span>
+            <button type="button" class="block-anchor-btn" data-view-hash="contacto" title="Copiar enlace a Contacto">${ICONS.link}</button>
+          </div>
+          <h1 class="block-title">¿Tienes alguna duda?</h1>
+          <div class="block-lead-wrap">
+            <p class="block-lead">
+              Si requieres mayor detalle o información adicional sobre la estadística institucional, no dudes en ponerte
+              en contacto con nosotros.
+            </p>
+          </div>
+        </header>
+
+        <div class="stage-grid">
+          <article class="card span-12" style="padding: clamp(30px, 4.5vw, 48px) clamp(20px, 3.5vw, 38px); display: flex; flex-direction: column; gap: 34px; align-items: center; text-align: center;">
+            <div>
+              <div class="icon-box lg icon-navy" style="margin: 0 auto 16px; width: 62px; height: 62px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 30px; height: 30px;">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <h2 class="card-title xl" style="margin-bottom: 10px;">Escríbenos a nuestro correo</h2>
+              <a href="mailto:${escapeHTML(DATA.contacto.correo)}" class="email-link">${escapeHTML(DATA.contacto.correo)}</a>
+              <div style="margin-top: 12px;">
+                <button type="button" id="stageCopyEmailBtn" class="drawer-toggle-btn">Copiar dirección de correo</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; width: 100%; border-top: 1px solid rgba(22,48,114,0.1); padding-top: 30px;">
+              <div style="flex: 1; min-width: 210px;">
+                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Dirección</div>
+                <div class="metric-subtext">Av. Universidad # 940, Ciudad Universitaria, C.P. 20100<br>Aguascalientes, Ags., México.</div>
+              </div>
+              <div style="flex: 1; min-width: 210px;">
+                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Teléfono</div>
+                <div class="metric-subtext">${escapeHTML(DATA.contacto.telefono)}<br>${escapeHTML(DATA.contacto.extension)}</div>
+              </div>
+              <div style="flex: 1; min-width: 210px;">
+                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Ubicación Física</div>
+                <div class="metric-subtext">${escapeHTML(DATA.contacto.ubicacion)}<br>Ciudad Universitaria</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    `;
+
+    bindStageCopyAnchor(stageEl);
+    document.getElementById('stageCopyEmailBtn')?.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(DATA.contacto.correo).then(() => {
+          showCopyToast(`Correo copiado: ${DATA.contacto.correo}`);
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // 4. CONTROLADOR CENTRAL DE CAMBIO DE MÓDULO
+  // =========================================================================
+  function selectView(viewKey, options = {}) {
+    const validViews = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat', 'nosotros', 'organigrama', 'contacto']);
+    const next = validViews.has(viewKey) ? viewKey : 'inicio';
+    activeView = next;
+
+    updateNavHighlight(next);
+
+    if (!options.skipHash) {
+      window.history.replaceState(null, '', next === 'inicio' ? window.location.pathname + window.location.search : `${window.location.pathname}${window.location.search}#${next}`);
+    }
+
+    switch (next) {
+      case 'trimestrales':
+        renderViewTrimestrales(Boolean(options.highlightInstitucional));
+        break;
+      case 'reportes':
+        if (options.resetGroup) currentRepGroup = 'todos';
+        renderViewReportes(options.highlightSlug || null);
+        break;
+      case 'estudios':
+        renderViewEstudios(options.highlightSlug || null);
+        break;
+      case 'publicaciones':
+        renderViewPublicaciones();
+        break;
+      case 'siiat':
+        renderViewSiiat();
+        break;
+      case 'nosotros':
+        renderViewNosotros();
+        break;
+      case 'organigrama':
+        renderViewOrganigrama();
+        break;
+      case 'contacto':
+        renderViewContacto();
+        break;
+      case 'inicio':
+      default:
+        renderViewInicio();
+        break;
+    }
+
+    // En móvil/tablet, desplazar suavemente al escenario derecho al elegir un módulo
+    if (options.fromUserClick && window.innerWidth <= 1060) {
+      document.getElementById('detailStageWrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Eventos de los módulos agrupados a la izquierda
+  const modulesSidebar = document.querySelector('.modules-sidebar');
+  const sidebarPinToggle = document.getElementById('sidebarPinToggle');
+  const workspaceSplit = document.querySelector('.workspace-split');
+  const SIDEBAR_PIN_KEY = 'dei.sidebarPinned';
+  const SIDEBAR_OPEN_DELAY = 140;   // intención de hover: evita aperturas al pasar de largo
+  const SIDEBAR_CLOSE_DELAY = 220;  // margen para salir y volver sin que el menú parpadee
+  let sidebarPinnedOpen = false;
+  // Tras desfijar con el puntero encima, se ignora el hover hasta que el puntero salga del menú.
+  let sidebarHoverSuppressed = false;
+  let sidebarHoverTimer = 0;
+  try { sidebarPinnedOpen = localStorage.getItem(SIDEBAR_PIN_KEY) === '1'; } catch (e) { /* almacenamiento no disponible */ }
+
+  function saveSidebarPin() {
+    try { localStorage.setItem(SIDEBAR_PIN_KEY, sidebarPinnedOpen ? '1' : '0'); } catch (e) { /* sin persistencia */ }
+  }
+
+  function syncSidebarRail() {
+    if (!modulesSidebar) return;
+    const pointerHover = !sidebarHoverSuppressed && window.matchMedia('(hover: hover)').matches && modulesSidebar.matches(':hover');
+    // Solo el foco por teclado mantiene abierto el menú; un clic con el ratón no debe dejarlo expandido.
+    const focusWithin = !sidebarHoverSuppressed && !!modulesSidebar.querySelector(':focus-visible');
+    const expanded = sidebarPinnedOpen || pointerHover || focusWithin;
+    modulesSidebar.classList.toggle('is-expanded', expanded);
+    modulesSidebar.classList.toggle('is-pinned', sidebarPinnedOpen);
+    workspaceSplit?.classList.toggle('is-sidebar-pinned', sidebarPinnedOpen);
+    if (sidebarPinToggle) {
+      const label = sidebarPinnedOpen ? 'Desfijar menú' : 'Fijar menú abierto';
+      sidebarPinToggle.setAttribute('aria-pressed', sidebarPinnedOpen ? 'true' : 'false');
+      sidebarPinToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      sidebarPinToggle.setAttribute('aria-label', label);
+      sidebarPinToggle.title = label;
+    }
+  }
+
+  function scheduleSidebarSync(delay) {
+    clearTimeout(sidebarHoverTimer);
+    sidebarHoverTimer = setTimeout(syncSidebarRail, delay);
+  }
+
+  syncSidebarRail();
+
+  modulesSidebar?.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    scheduleSidebarSync(SIDEBAR_OPEN_DELAY);
+  });
+  modulesSidebar?.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    sidebarHoverSuppressed = false;
+    if (!sidebarPinnedOpen && modulesSidebar.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    scheduleSidebarSync(SIDEBAR_CLOSE_DELAY);
+  });
+  modulesSidebar?.addEventListener('focusin', () => scheduleSidebarSync(0));
+  modulesSidebar?.addEventListener('focusout', () => scheduleSidebarSync(0));
+  sidebarPinToggle?.addEventListener('click', event => {
+    event.stopPropagation();
+    clearTimeout(sidebarHoverTimer);
+    sidebarPinnedOpen = !sidebarPinnedOpen;
+    // Al desfijar, el menú se contrae aunque el cursor siga encima.
+    sidebarHoverSuppressed = !sidebarPinnedOpen;
+    saveSidebarPin();
+    if (event.detail > 0) sidebarPinToggle.blur();
+    syncSidebarRail();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (sidebarPinnedOpen || modulesSidebar?.contains(event.target)) return;
+    if (modulesSidebar?.contains(document.activeElement)) document.activeElement.blur();
+    scheduleSidebarSync(0);
+  });
+
+  document.querySelectorAll('.module-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Enlaces externos: se abren en otra pestaña sin cambiar el bloque seleccionado.
+      if (btn.dataset.system) return;
+      activeExternalSystem = '';
+      selectView(btn.getAttribute('data-module'), { fromUserClick: true });
+    });
+  });
+
+  // Eventos de la barra superior (Inicio | Nosotros | Organigrama | Contacto)
+  document.querySelectorAll('.top-inst-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-top-view');
+      if (target === 'estadisticas') {
+        selectView('inicio', { fromUserClick: true });
+      } else {
+        selectView(target, { fromUserClick: true });
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-select-view]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectView(el.getAttribute('data-select-view'));
+    });
+  });
+
+  // =========================================================================
+  // 5. MODALES (SPOTLIGHT SEARCH, TABLA TRIMESTRAL, ORGANIGRAMA PDF) Y TOAST
+  // =========================================================================
+  function syncModalScrollLock() {
+    const anyOpen = document.querySelector('.glass-modal-overlay.open') !== null;
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+
+  function openModal(id, onOpen) {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    if (typeof onOpen === 'function') onOpen();
+    modal.classList.add('open');
+    syncModalScrollLock();
+  }
+
+  function bindModalDismiss(id, closeBtnId) {
+    const modal = document.getElementById(id);
+    const closeBtn = document.getElementById(closeBtnId);
+    if (!modal) return;
+    closeBtn?.addEventListener('click', () => {
+      modal.classList.remove('open');
+      syncModalScrollLock();
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('open');
+        syncModalScrollLock();
+      }
+    });
+  }
+
+  bindModalDismiss('modalSpotlight', 'closeModalSpotlight');
+  bindModalDismiss('modalTrimestrales', 'closeModalTrimestrales');
+  bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
+
+  // Spotlight modal
+  const spotlightInput = document.getElementById('spotlightInput');
+  const spotlightMeta = document.getElementById('spotlightMeta');
+  const spotlightResults = document.getElementById('spotlightResults');
+
+  function updateSpotlightResults(val) {
+    if (!spotlightResults || !spotlightMeta) return;
+    if (!val.trim()) {
+      spotlightMeta.textContent = `Escribe para buscar entre los ${TOTAL_OFFICIAL_DOCS} documentos oficiales y sistemas del portal.`;
+      spotlightResults.innerHTML = '';
+      return;
+    }
+    const { count, html } = renderSearchResultsHTML(val, 60);
+    spotlightMeta.textContent = `${count} ${count === 1 ? 'documento encontrado' : 'documentos encontrados'}`;
+    spotlightResults.innerHTML = html;
+  }
+
+  document.getElementById('openSpotlightBtn')?.addEventListener('click', () => {
+    openModal('modalSpotlight', () => {
+      updateSpotlightResults(spotlightInput ? spotlightInput.value : '');
+      setTimeout(() => spotlightInput?.focus(), 60);
+    });
+  });
+
+  spotlightInput?.addEventListener('input', () => updateSpotlightResults(spotlightInput.value));
+
+  document.querySelectorAll('[data-spot-query]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (!spotlightInput) return;
+      const q = chip.getAttribute('data-spot-query') || '';
+      spotlightInput.value = q;
+      updateSpotlightResults(q);
+      spotlightInput.focus();
+    });
+  });
+
+  // Tabla comparativa trimestral en modal
+  function renderModalTrimestrales(filterText = '') {
+    const tbody = document.querySelector('#tablaTrimestrales tbody');
+    const countEl = document.getElementById('modalTrimCount');
+    if (!tbody) return;
+
+    const q = normalizeText(filterText);
+    const rows = [];
+    let totalDocsShown = 0;
+
+    DATA.informesTrimestrales.forEach(amb => {
+      const byYear = groupDocsByYear(amb.docs);
+      byYear.forEach(([yr, list]) => {
+        const rowText = normalizeText(`${amb.ambito} ${yr} ${list.map(d => d.quarter).join(' ')}`);
+        if (q && !q.split(' ').every(tok => rowText.includes(tok))) return;
+        totalDocsShown += list.length;
+        rows.push(`
+          <tr>
+            <td>${escapeHTML(amb.ambito)}</td>
+            <td style="font-weight: 700; color: var(--uaa-teal); font-variant-numeric: tabular-nums;">${escapeHTML(yr)}</td>
+            <td>
+              <div class="doc-pills-grid">
+                ${list.map(doc => docPillHTML(doc, { customLabel: doc.quarter })).join('')}
+              </div>
+            </td>
+          </tr>
+        `);
+      });
+    });
+
+    tbody.innerHTML = rows.join('') || `<tr><td colspan="3" style="text-align:center; padding: 24px;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</td></tr>`;
+    if (countEl) countEl.textContent = `${totalDocsShown} informes mostrados`;
+  }
+
+  const modalTrimSearch = document.getElementById('modalTrimSearch');
+  modalTrimSearch?.addEventListener('input', () => renderModalTrimestrales(modalTrimSearch.value));
+
+  // Atajos de teclado: "/" o Ctrl+K para buscador, Escape para cerrar modales
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.glass-modal-overlay.open').forEach(m => m.classList.remove('open'));
+      syncModalScrollLock();
+      return;
+    }
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+    if ((e.key === '/' && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      const inlineInput = document.getElementById('inlineSearchInput');
+      if (activeView === 'inicio' && inlineInput) {
+        inlineInput.focus();
+        inlineInput.select();
+      } else {
+        document.getElementById('openSpotlightBtn')?.click();
+      }
+    }
+  });
+
+  let toastTimer = null;
+  function showCopyToast(msg) {
+    const toast = document.getElementById('copyToast');
+    const text = document.getElementById('copyToastText');
+    if (!toast || !text) return;
+    text.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // =========================================================================
+  // 6. RETROCOMPATIBILIDAD CON PARÁMETROS URL Y HASHES
+  // =========================================================================
+  function initInitialRoute() {
+    const params = new URLSearchParams(window.location.search);
+    const banner = document.getElementById('queryFilterBanner');
+    const bannerLabel = document.getElementById('queryFilterLabel');
+    const resetBtn = document.getElementById('queryFilterResetBtn');
+
+    function showBanner(txt) {
+      if (banner && bannerLabel) {
+        bannerLabel.textContent = txt;
+        banner.classList.add('is-visible');
+      }
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      banner?.classList.remove('is-visible');
+      window.history.replaceState(null, '', window.location.pathname);
+      selectView('inicio');
+    });
+
+    if (params.get('ofe_edu') === '1') {
+      showBanner('Acceso directo: Reportes Educativos • Oferta Educativa');
+      selectView('reportes', { highlightSlug: 'oferta-educativa', resetGroup: true, skipHash: true });
+      return;
+    }
+    if (params.get('mat_est') === '1') {
+      showBanner('Acceso directo: Reportes Educativos • Matrícula Estudiantil');
+      selectView('reportes', { highlightSlug: 'matricula-estudiantil', resetGroup: true, skipHash: true });
+      return;
+    }
+    if (params.get('inf_trim_inst') === '1') {
+      showBanner('Acceso directo: Informe Trimestral Institucional');
+      selectView('trimestrales', { highlightInstitucional: true, skipHash: true });
+      return;
+    }
+    if (params.get('est_esp') === '1') {
+      showBanner('Acceso directo: Estudios Especiales • Nivel Socioeconómico');
+      selectView('estudios', { highlightSlug: 'nivel-socioeconomico', skipHash: true });
+      return;
+    }
+    if (params.get('info_trim') === '1') {
+      selectView('trimestrales', { skipHash: true });
+      return;
+    }
+    if (params.get('rep_ed') === '1') {
+      selectView('reportes', { skipHash: true });
+      return;
+    }
+    if (params.get('pub_esp') === '1') {
+      selectView('publicaciones', { skipHash: true });
+      return;
+    }
+
+    const hash = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+    const hashMap = {
+      inicio: 'inicio',
+      trimestrales: 'trimestrales',
+      'bloque-01': 'trimestrales',
+      reportes: 'reportes',
+      'bloque-02': 'reportes',
+      estudios: 'estudios',
+      'bloque-03': 'estudios',
+      publicaciones: 'publicaciones',
+      'bloque-04': 'publicaciones',
+      siiat: 'siiat',
+      'bloque-05': 'siiat',
+      nosotros: 'nosotros',
+      organigrama: 'organigrama',
+      contacto: 'contacto',
+      contact: 'contacto'
+    };
+    selectView(hashMap[hash] || 'inicio', { skipHash: true });
+  }
+
+  initInitialRoute();
+})();
