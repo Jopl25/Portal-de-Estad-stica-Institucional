@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DGPD | Departamento de Estadística Institucional — UAA</title>
+  <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
+
+  <!-- Fuentes tipográficas oficiales (mismo sistema de diseño que UAA en Números) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Georama:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/portal-dei.css?v=2026-12-10">
+</head>
+
+<body>
+
+  <div class="container" id="inicio">
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="main-dashboard-header reveal">
+      <div class="header-logo-wrap">
+        <a href="index.html" aria-label="Inicio — Departamento de Estadística Institucional">
+          <img src="images/DGPD-Estadistica-Institucional/DGPD-Estadistica_Institucional-mono-Nivel2_Hor_1.png"
+            alt="Universidad Autónoma de Aguascalientes | Dirección General de Planeación y Desarrollo | Departamento de Estadística Institucional"
+            class="header-logo">
+        </a>
+      </div>
+      <div class="header-portal-badge">
+        <span class="header-portal-dot" aria-hidden="true"></span>
+        <span class="header-portal-label">Portal de Estadística Institucional</span>
+      </div>
+    </header>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR LIQUID GLASS -->
+    <nav class="top-glass-navbar" aria-label="Navegación principal del portal">
+      <div class="top-nav-links">
+        <a href="#inicio" class="top-nav-link active" data-nav-target="inicio">Inicio</a>
+        <a href="#bloque-01" class="top-nav-link" data-nav-target="bloque-01">Informes Trimestrales</a>
+        <a href="#bloque-02" class="top-nav-link" data-nav-target="bloque-02">Reportes Educativos</a>
+        <a href="#bloque-03" class="top-nav-link" data-nav-target="bloque-03">Estudios Especiales</a>
+        <a href="#bloque-04" class="top-nav-link" data-nav-target="bloque-04">Publicaciones</a>
+        <a href="#bloque-06" class="top-nav-link" data-nav-target="bloque-06">Nosotros</a>
+        <a href="#organigrama-card" class="top-nav-link" data-nav-target="bloque-06">Organigrama</a>
+        <a href="#bloque-07" class="top-nav-link" data-nav-target="bloque-07">Contacto</a>
+      </div>
+      <div class="top-nav-cta-group">
+        <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer"
+          class="top-nav-pill-ext top-nav-pill-ext--uaa">UAA en Números &#8599;</a>
+        <a href="https://esiima.uaa.mx/siiat/" target="_blank" rel="noopener noreferrer"
+          class="top-nav-pill-ext top-nav-pill-ext--siiat">SIIAT &#8599;</a>
+      </div>
+    </nav>
+
+    <!-- BANNER DE ACCESO DIRECTO POR PARÁMETRO URL (COMPATIBILIDAD CON ENLACES INSTITUCIONALES) -->
+    <div id="queryFilterBanner" class="query-filter-banner" role="status" aria-live="polite">
+      <div class="query-filter-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <span id="queryFilterLabel">Mostrando sección seleccionada por enlace directo.</span>
+      </div>
+      <button type="button" id="queryFilterResetBtn" class="query-filter-reset">Explorar todo el portal</button>
+    </div>
+
+    <!-- HERO Y BUSCADOR GLOBAL DEL ACERVO ESTADÍSTICO -->
+    <section class="grid">
+      <article class="card card-hero-metric reveal">
+        <div class="hero-metric-content">
+          <div>
+            <div class="hero-metric-label">
+              Dirección General de Planeación y Desarrollo &bull; DEI
+            </div>
+            <h1 class="block-title" style="margin-bottom: 10px;">Acervo de Estadística Institucional</h1>
+            <p class="hero-metric-desc">
+              Repositorio oficial de informes trimestrales, reportes educativos, estudios especiales, cohortes
+              generacionales y folletos estadísticos para el análisis, la transparencia y la toma de decisiones en la
+              <strong>Universidad Autónoma de Aguascalientes</strong>.
+            </p>
+          </div>
+          <div class="hero-metric-num-wrap">
+            <div class="hero-metric-num counter" id="heroTotalDocs" data-target="554">0</div>
+            <div class="metric-unit" style="margin-top: 4px;">Documentos oficiales disponibles</div>
+            <div class="hero-metric-bar-yellow"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TIRA DE ACCESO RÁPIDO A LAS COLECCIONES -->
+      <div class="kpi-strip reveal">
+        <a href="#bloque-01" class="card-mini">
+          <div>
+            <div class="mini-num counter" data-target="212">0</div>
+            <div class="mini-label">Informes Trimestrales</div>
+          </div>
+          <div class="mini-sub"><span>Institucional y 10 Centros</span><span>&#8594;</span></div>
+        </a>
+        <a href="#bloque-02" class="card-mini">
+          <div>
+            <div class="mini-num counter" data-target="292">0</div>
+            <div class="mini-label">Reportes Educativos</div>
+          </div>
+          <div class="mini-sub"><span>12 series estadísticas</span><span>&#8594;</span></div>
+        </a>
+        <a href="#bloque-03" class="card-mini">
+          <div>
+            <div class="mini-num counter" data-target="31">0</div>
+            <div class="mini-label">Estudios Especiales</div>
+          </div>
+          <div class="mini-sub"><span>PDF y bases Excel</span><span>&#8594;</span></div>
+        </a>
+        <a href="#bloque-04" class="card-mini">
+          <div>
+            <div class="mini-num counter" data-target="19">0</div>
+            <div class="mini-label">Publicaciones</div>
+          </div>
+          <div class="mini-sub"><span>Folletos 2005 – 2026</span><span>&#8594;</span></div>
+        </a>
+        <a href="#bloque-05" class="card-mini">
+          <div>
+            <div class="mini-num counter" data-target="2">0</div>
+            <div class="mini-label">Plataformas Digitales</div>
+          </div>
+          <div class="mini-sub"><span>UAA en Números y SIIAT</span><span>&#8594;</span></div>
+        </a>
+      </div>
+
+      <!-- BUSCADOR INSTANTÁNEO -->
+      <article class="card global-search-card reveal">
+        <div class="global-search-bar">
+          <svg class="global-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="globalSearchInput" class="global-search-input"
+            placeholder="Buscar cualquier informe, reporte, centro académico, año o formato (ej. Matrícula 2026, Planta Física Excel, Salud, Folleto)..."
+            aria-label="Buscar documentos en todo el Portal de Estadística Institucional" autocomplete="off">
+          <button type="button" id="globalSearchClear" class="global-search-clear"
+            aria-label="Limpiar búsqueda">&times;</button>
+          <span class="global-search-kbd" title="Presiona / para buscar">/</span>
+        </div>
+
+        <div class="quick-chips-row" aria-label="Búsquedas rápidas sugeridas">
+          <span class="quick-chips-label">Consultas frecuentes:</span>
+          <button type="button" class="quick-chip" data-query="Oferta Educativa 2026-2027">Oferta Educativa 2026-2027</button>
+          <button type="button" class="quick-chip" data-query="Matrícula Estudiantil 2026">Matrícula 2026</button>
+          <button type="button" class="quick-chip" data-query="Informe Trimestral Institucional 2026">Trimestral Institucional 2026</button>
+          <button type="button" class="quick-chip" data-query="Planta Física Excel">Planta Física (Excel)</button>
+          <button type="button" class="quick-chip" data-query="Folleto de Información 2026">Folleto 2026</button>
+          <button type="button" class="quick-chip" data-query="Nivel Socioeconómico 2025-2026">Nivel Socioeconómico</button>
+          <button type="button" class="quick-chip" data-query="Costo Alumno">Costo Alumno</button>
+        </div>
+
+        <div id="searchResultsWrap" class="search-results-wrap" aria-live="polite">
+          <div class="search-results-meta">
+            <strong id="searchResultsCount">0 resultados</strong>
+            <span>Haz clic sobre cualquier documento para abrirlo en una nueva pestaña</span>
+          </div>
+          <div id="searchResultsPanel" class="search-results-panel"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 01: INFORMES TRIMESTRALES
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-01" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-01">
+        <span>01</span> <span>Estadísticas Disponibles</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-01" aria-label="Copiar enlace a Informes Trimestrales" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Informes Trimestrales</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Seguimiento periódico de las actividades e indicadores sustantivos a nivel <strong>Institucional</strong> y en
+          cada uno de los <strong>10 Centros Académicos</strong> de la Universidad.
+        </p>
+        <div class="block-date">2021 – 2026 &bull; 212 Informes</div>
+      </div>
+    </header>
+
+    <section class="grid" id="info_trim">
+      <!-- Controles de filtro por año -->
+      <div class="card-12 reveal" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="segmented-control" id="trimYearFilter" role="group" aria-label="Filtrar informes trimestrales por año">
+          <button type="button" class="segment-btn active" data-year="todos">Todos los años</button>
+          <button type="button" class="segment-btn" data-year="2026">2026</button>
+          <button type="button" class="segment-btn" data-year="2025">2025</button>
+          <button type="button" class="segment-btn" data-year="2024">2024</button>
+          <button type="button" class="segment-btn" data-year="2023">2023</button>
+          <button type="button" class="segment-btn" data-year="2022">2022</button>
+          <button type="button" class="segment-btn" data-year="2021">2021</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="trimExpandAllBtn" class="drawer-toggle-btn">Expandir centros</button>
+          <button type="button" id="trimCollapseAllBtn" class="drawer-toggle-btn">Contraer centros</button>
+        </div>
+      </div>
+
+      <!-- Tarjeta destacada: Informe Trimestral Institucional -->
+      <article class="card card-12 reveal" id="trimInstitucionalCard"
+        style="background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(22,48,114,0.04) 100%);">
+        <!-- Renderizado por JS -->
+      </article>
+
+      <!-- Árbol desplegable: 10 Centros Académicos -->
+      <article class="card card-12 reveal">
+        <div class="flex-row-between" style="flex-wrap: wrap; margin-bottom: 18px;">
+          <div>
+            <div class="card-section-tag">Desglose por Centro Académico</div>
+            <h3 class="card-title xl">Informes Trimestrales de los Centros Académicos</h3>
+          </div>
+          <span class="metric-subtext" style="font-size: 12.5px;">Haz clic en cualquier centro para desplegar sus periodos o abre directo el más reciente</span>
+        </div>
+        <div id="trimCentersTree" class="centers-tree-list">
+          <!-- Renderizado por JS -->
+        </div>
+      </article>
+
+      <div class="card-12 reveal" style="display: flex; justify-content: flex-end;">
+        <button type="button" id="openModalTrimestrales" class="block-action-link">
+          Consultar Tabla Comparativa de Informes Trimestrales por Ámbito y Periodo &#8599;
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 02: REPORTES EDUCATIVOS
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-02" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-02">
+        <span>02</span> <span>Estadísticas Disponibles</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-02" aria-label="Copiar enlace a Reportes Educativos" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Reportes Educativos</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Series históricas sobre oferta educativa, demanda cubierta, matrícula, índices de aprobación y reprobación,
+          <strong>cohortes generacionales</strong>, costo por alumno y plantilla universitaria.
+        </p>
+        <div class="block-date">12 Series &bull; 292 Reportes</div>
+      </div>
+    </header>
+
+    <section class="grid" id="rep_ed">
+      <div class="card-12 reveal" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="segmented-control" id="repGroupFilter" role="group" aria-label="Filtrar reportes educativos por eje temático">
+          <button type="button" class="segment-btn active" data-group="todos">Todas las series (12)</button>
+          <button type="button" class="segment-btn" data-group="admision">Admisión y Matrícula (3)</button>
+          <button type="button" class="segment-btn" data-group="aprobacion">Desempeño y Aprobación (3)</button>
+          <button type="button" class="segment-btn" data-group="cohortes">Cohortes y Trayectoria (4)</button>
+          <button type="button" class="segment-btn" data-group="gestion">Gestión y Personal (2)</button>
+        </div>
+      </div>
+
+      <!-- Contenedor dinámico de las 12 series de Reportes Educativos -->
+      <div id="repEducativosGrid" class="card-12 grid">
+        <!-- Renderizado por JS -->
+      </div>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 03: ESTUDIOS ESPECIALES
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-03" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-03">
+        <span>03</span> <span>Estadísticas Disponibles</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-03" aria-label="Copiar enlace a Estudios Especiales" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Estudios Especiales</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Investigaciones institucionales focalizadas en el perfil socioeconómico y demográfico estudiantil, capacidad de
+          <strong>planta física</strong> (en PDF y Excel) y comportamiento de la demanda por carrera.
+        </p>
+        <div class="block-date">2011 – 2026 &bull; 31 Documentos</div>
+      </div>
+    </header>
+
+    <section class="grid" id="est_esp">
+      <!-- Renderizado por JS -->
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 04: PUBLICACIONES (FOLLETOS DE INFORMACIÓN)
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-04" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-04">
+        <span>04</span> <span>Folletos de Información</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-04" aria-label="Copiar enlace a Publicaciones" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Publicaciones</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Compendios anuales de bolsillo (<strong>Folletos de Información</strong>) con la síntesis estadística más
+          relevante del quehacer universitario desde 2005 hasta 2026.
+        </p>
+        <div class="block-date">2005 – 2026 &bull; 19 Ediciones</div>
+      </div>
+    </header>
+
+    <section class="grid" id="pub_esp">
+      <article class="card card-12 reveal" id="folletosCard">
+        <!-- Renderizado por JS -->
+      </article>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 05: PLATAFORMAS Y SISTEMAS INSTITUCIONALES
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-05" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-05">
+        <span>05</span> <span>Ecosistema Estadístico Digital</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-05" aria-label="Copiar enlace a Sistemas Institucionales" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Plataformas y Sistemas Institucionales</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Acceso directo a las plataformas interactivas de consulta pública y seguimiento académico vinculadas al
+          Departamento de Estadística Institucional.
+        </p>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- Tarjeta UAA en Números -->
+      <article class="card card-6 flex-col-between reveal"
+        style="background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(249,177,34,0.07) 100%);">
+        <div>
+          <div class="flex-row-between" style="margin-bottom: 18px; align-items: center;">
+            <div class="flex-row-start" style="margin-bottom: 0;">
+              <div class="icon-box lg icon-gold">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <div>
+                <div class="card-section-tag">Tablero Ejecutivo Interactivo</div>
+                <h3 class="card-title lg">UAA en Números</h3>
+              </div>
+            </div>
+            <img src="images/logo-med.png" alt="UAA en Números" style="height: 38px; width: auto; object-fit: contain;">
+          </div>
+          <p class="metric-subtext" style="font-size: 14.5px; margin-bottom: 22px;">
+            Consulta visual e interactiva de los principales indicadores institucionales: matrícula activa, oferta
+            educativa, calidad académica, becas, egresados, investigación, infraestructura y vinculación.
+          </p>
+        </div>
+        <div>
+          <div class="hero-metric-bar-yellow" style="max-width: 120px; margin-bottom: 16px;"></div>
+          <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer"
+            class="cta-btn-navy">
+            Ir a UAA en Números &#8599;
+          </a>
+        </div>
+      </article>
+
+      <!-- Tarjeta SIIAT -->
+      <article class="card card-6 flex-col-between reveal"
+        style="background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(21,96,130,0.06) 100%);">
+        <div>
+          <div class="flex-row-between" style="margin-bottom: 18px; align-items: center;">
+            <div class="flex-row-start" style="margin-bottom: 0;">
+              <div class="icon-box lg icon-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                  <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                  <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                </svg>
+              </div>
+              <div>
+                <div class="card-section-tag">Plataforma Institucional &bull; ESIIMA</div>
+                <h3 class="card-title lg">Sistema de Información Institucional de Alerta Temprana (SIIAT)</h3>
+              </div>
+            </div>
+            <img src="images/DEI.png" alt="DEI" style="height: 36px; width: auto; object-fit: contain;">
+          </div>
+          <p class="metric-subtext" style="font-size: 14.5px; margin-bottom: 22px;">
+            Plataforma especializada para la identificación temprana de indicadores de trayectoria escolar, apoyo a la
+            tutoría académica y estrategias institucionales de retención estudiantil.
+          </p>
+        </div>
+        <div>
+          <div class="hero-metric-bar-yellow" style="max-width: 120px; margin-bottom: 16px;"></div>
+          <a href="https://esiima.uaa.mx/siiat/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+            Ingresar al SIIAT &#8599;
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 06: NOSOTROS Y ORGANIGRAMA
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-06" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-06">
+        <span>06</span> <span>Marco Institucional</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-06" aria-label="Copiar enlace a Nosotros y Organigrama" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">Nosotros y Estructura Organizacional</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Fundamento normativo y estructura orgánica auxiliar del Departamento de Estadística Institucional adscrito a la
+          Dirección General de Planeación y Desarrollo.
+        </p>
+      </div>
+    </header>
+
+    <section class="grid">
+      <!-- NOSOTROS -->
+      <article class="card card-5 flex-col-between reveal" id="nosotros-card"
+        style="background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(22,48,114,0.05) 100%);">
+        <div>
+          <div class="flex-row-start" style="margin-bottom: 18px;">
+            <div class="icon-box lg icon-navy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="card-section-tag">Marco Normativo</div>
+              <h3 class="card-title xl">Nosotros</h3>
+            </div>
+          </div>
+
+          <div style="padding: 18px 20px; border-radius: 20px; background: rgba(255,255,255,0.78); border: 1px solid rgba(22,48,114,0.1); border-left: 4px solid var(--uaa-navy);">
+            <div style="font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--uaa-teal); margin-bottom: 6px;">
+              De acuerdo al Estatuto de la Ley Orgánica de la UAA
+            </div>
+            <div style="font-family: var(--font-display); font-size: 17px; font-weight: 800; color: var(--uaa-navy); margin-bottom: 10px;">
+              ARTÍCULO 32
+            </div>
+            <p style="font-size: 15px; line-height: 1.68; color: var(--text-primary); text-align: justify;">
+              <strong>II.</strong> Establecer un sistema de estadística que permita obtener un conjunto de resultados y
+              datos cuantitativos de las funciones institucionales, realizando proyecciones y evaluaciones estadísticas
+              que permitan apoyar la toma de decisiones y la formulación de los planes de desarrollo institucionales.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <div class="hero-metric-bar-yellow" style="max-width: 130px;"></div>
+        </div>
+      </article>
+
+      <!-- ORGANIGRAMA -->
+      <article class="card card-7 flex-col-between reveal" id="organigrama-card">
+        <div>
+          <div class="flex-row-between" style="flex-wrap: wrap; margin-bottom: 18px;">
+            <div class="flex-row-start" style="margin-bottom: 0;">
+              <div class="icon-box lg icon-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="5" rx="1"></rect>
+                  <rect x="2" y="17" width="6" height="5" rx="1"></rect>
+                  <rect x="16" y="17" width="6" height="5" rx="1"></rect>
+                  <path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="card-section-tag">Código: DI-PL-NO-100 &bull; Actualización: 01 &bull; Emisión: 25/11/19</div>
+                <h3 class="card-title lg">Carta de Organización Auxiliar del Departamento de Estadística Institucional</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagrama interactivo fiel al documento oficial DI-PL-NO-100 -->
+          <div class="org-chart-stage" role="img" aria-label="Organigrama del Departamento de Estadística Institucional">
+            <div class="org-node org-node--top">
+              <span class="org-node-tag">Dirección General</span>
+              <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+            </div>
+
+            <div class="org-stem-v"></div>
+
+            <div class="org-node org-node--chief">
+              <span class="org-node-tag">Jefatura de Departamento</span>
+              <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+            </div>
+
+            <!-- Ramificación de apoyo administrativo -->
+            <div class="org-staff-branch">
+              <div></div>
+              <div class="org-staff-center-line"></div>
+              <div class="org-staff-right">
+                <div class="org-stem-h"></div>
+                <div class="org-node org-node--staff">
+                  <span class="org-node-tag">Apoyo Administrativo</span>
+                  <div class="org-node-role" style="font-size: 12.5px;">Auxiliar Administrativo</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="org-node">
+              <span class="org-node-tag">Área Operativa</span>
+              <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+            </div>
+
+            <div class="org-stem-v"></div>
+
+            <div class="org-node" style="max-width: 290px;">
+              <span class="org-node-tag">Soporte Operativo</span>
+              <div class="org-node-role" style="font-size: 13px;">Asistente del Departamento</div>
+            </div>
+          </div>
+
+          <div class="org-meta-footer">
+            <div>
+              <strong>Elaborado por:</strong> Jefe de la Sección de Organización &nbsp;&bull;&nbsp;
+              <strong>Revisado por:</strong> Jefe del Depto. de Gestión de Calidad &nbsp;&bull;&nbsp;
+              <strong>Aprobado por:</strong> Director Gral. de Planeación y Desarrollo
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <button type="button" id="openModalOrganigrama" class="drawer-toggle-btn">
+            Vista previa del documento oficial
+          </button>
+          <a href="assets/doc/dei_Organigrama.pdf" target="_blank" rel="noopener noreferrer" class="block-action-link">
+            Abrir PDF oficial (dei_Organigrama.pdf) &#8599;
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================
+         BLOQUE 07: DUDAS Y CONTACTO (IDÉNTICO A UAA EN NÚMEROS)
+         ===================================================== -->
+    <div class="block-divider"></div>
+    <header id="bloque-07" class="block-header reveal">
+      <div class="block-tag" data-copy-anchor="bloque-07">
+        <span>07</span> <span>Contacto</span>
+        <button type="button" class="block-anchor-btn" data-anchor="bloque-07" aria-label="Copiar enlace a Contacto" title="Copiar enlace de sección">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="block-title">¿Tienes alguna duda?</h2>
+      <div class="block-lead-wrap">
+        <p class="block-lead">
+          Si requieres mayor detalle o información adicional sobre la estadística institucional, no dudes en ponerte en
+          contacto con nosotros.
+        </p>
+      </div>
+    </header>
+
+    <section class="grid" id="contact">
+      <article class="card card-12 reveal"
+        style="padding: clamp(32px, 5vw, 50px) clamp(20px, 4vw, 40px); display: flex; flex-direction: column; gap: 36px; align-items: center; text-align: center;">
+
+        <!-- Correo Principal -->
+        <div>
+          <div class="icon-box lg icon-navy" style="margin: 0 auto 18px; width: 64px; height: 64px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" style="width: 32px; height: 32px;">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <h3 class="card-title xl" style="margin-bottom: 10px;">Escríbenos a nuestro correo</h3>
+          <a href="mailto:rosalva.ortega@edu.uaa.mx" class="email-link" id="contactoCorreoLink">
+            rosalva.ortega@edu.uaa.mx
+          </a>
+          <div style="margin-top: 12px;">
+            <button type="button" id="copyEmailBtn" class="drawer-toggle-btn">
+              Copiar dirección de correo
+            </button>
+          </div>
+        </div>
+
+        <!-- Detalles de ubicación y teléfono -->
+        <div
+          style="display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; width: 100%; border-top: 1px solid rgba(22, 48, 114, 0.1); padding-top: 34px;">
+
+          <div style="flex: 1; min-width: 220px; text-align: center;">
+            <div
+              style="font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
+              Dirección</div>
+            <div style="font-size: 14.5px; color: var(--text-secondary); line-height: 1.6; max-width: 300px; margin: 0 auto;">
+              Av. Universidad # 940, Ciudad Universitaria, C.P. 20100<br>
+              Aguascalientes, Ags., México.
+            </div>
+          </div>
+
+          <div style="flex: 1; min-width: 220px; text-align: center;">
+            <div
+              style="font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
+              Teléfono</div>
+            <div style="font-size: 14.5px; color: var(--text-secondary); line-height: 1.6;">
+              (449) 910-7400<br>
+              Extensión: 35112
+            </div>
+          </div>
+
+          <div style="flex: 1; min-width: 220px; text-align: center;">
+            <div
+              style="font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.05em;">
+              Ubicación Física</div>
+            <div style="font-size: 14.5px; color: var(--text-secondary); line-height: 1.6;">
+              Edificio 222, Tercer Piso (Piso 3)<br>
+              Ciudad Universitaria
+            </div>
+          </div>
+
+        </div>
+      </article>
+    </section>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL -->
+    <footer class="portal-footer">
+      <div>
+        <strong>Universidad Autónoma de Aguascalientes</strong> &bull; Dirección General de Planeación y Desarrollo &bull; Departamento de Estadística Institucional
+      </div>
+      <div>
+        Av. Universidad # 940, Edificio 222, Piso 3 &bull; Tel. (449) 910-7400 Ext. 35112
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- =====================================================
+       MODAL 1: MATRIZ COMPARATIVA DE INFORMES TRIMESTRALES
+       ===================================================== -->
+  <div class="glass-modal-overlay" id="modalTrimestrales" role="dialog" aria-modal="true" aria-labelledby="modalTrimTitle">
+    <div class="glass-modal">
+      <div class="modal-header">
+        <div>
+          <div class="card-section-tag">Informes Trimestrales &bull; 2021 – 2026</div>
+          <h2 class="modal-title" id="modalTrimTitle">Tabla General de Informes Trimestrales por Ámbito y Periodo</h2>
+        </div>
+        <button type="button" id="closeModalTrimestrales" class="close-btn" aria-label="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-toolbar">
+        <input type="search" id="modalTrimSearch" class="modal-search-input"
+          placeholder="Filtrar por centro académico, año o trimestre..." aria-label="Filtrar informes trimestrales">
+        <span id="modalTrimCount" class="metric-subtext" style="font-size: 12.5px; font-weight: 600;"></span>
+      </div>
+      <div class="modal-body">
+        <table class="glass-table" id="tablaTrimestrales">
+          <thead>
+            <tr>
+              <th>Ámbito / Centro Académico</th>
+              <th>Año</th>
+              <th>Trimestres Disponibles (PDF)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL 2: VISTA PREVIA DEL ORGANIGRAMA OFICIAL (PDF)
+       ===================================================== -->
+  <div class="glass-modal-overlay" id="modalOrganigrama" role="dialog" aria-modal="true" aria-labelledby="modalOrgTitle">
+    <div class="glass-modal" style="max-width: 960px; height: 86vh;">
+      <div class="modal-header">
+        <div>
+          <div class="card-section-tag">Documento Oficial &bull; DI-PL-NO-100</div>
+          <h2 class="modal-title" id="modalOrgTitle">Carta de Organización Auxiliar del Departamento de Estadística Institucional</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <a href="assets/doc/dei_Organigrama.pdf" target="_blank" rel="noopener noreferrer" class="drawer-toggle-btn">
+            Abrir en pestaña nueva &#8599;
+          </a>
+          <button type="button" id="closeModalOrganigrama" class="close-btn" aria-label="Cerrar ventana">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column;">
+        <iframe id="organigramaIframe" data-src="assets/doc/dei_Organigrama.pdf" title="Organigrama Oficial DEI"
+          style="width: 100%; flex: 1; border: none; min-height: 520px; background: #f8fafc;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MENÚ FLOTANTE ARRASTRABLE (IDÉNTICO A UAA EN NÚMEROS)
+       ===================================================== -->
+  <div id="floatingNav" class="floating-nav-wrapper">
+    <div id="navMenu" class="nav-glass-menu">
+      <div class="nav-menu-header">
+        <span class="nav-menu-title">Índice Institucional</span>
+      </div>
+      <ul class="nav-menu-list">
+        <li class="nav-menu-item"><a href="#inicio"><span class="nav-badge-num">00</span> Inicio y Buscador</a></li>
+        <li class="nav-menu-item"><a href="#bloque-01"><span class="nav-badge-num">01</span> Informes Trimestrales</a></li>
+        <li class="nav-menu-item"><a href="#bloque-02"><span class="nav-badge-num">02</span> Reportes Educativos</a></li>
+        <li class="nav-menu-item"><a href="#bloque-03"><span class="nav-badge-num">03</span> Estudios Especiales</a></li>
+        <li class="nav-menu-item"><a href="#bloque-04"><span class="nav-badge-num">04</span> Publicaciones (Folletos)</a></li>
+        <li class="nav-menu-item"><a href="#bloque-05"><span class="nav-badge-num">05</span> Sistemas Institucionales</a></li>
+        <li class="nav-menu-item"><a href="#bloque-06"><span class="nav-badge-num">06</span> Nosotros y Organigrama</a></li>
+        <li class="nav-menu-item"><a href="#bloque-07"><span class="nav-badge-num">07</span> Dudas y Contacto</a></li>
+      </ul>
+    </div>
+
+    <div id="navTooltip" class="nav-tooltip">Índice Institucional</div>
+
+    <button id="navBubble" class="nav-bubble" type="button" aria-label="Abrir menú de navegación" title="Navegar por los bloques">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN PARA COPIADO -->
+  <div id="copyToast" class="copy-toast" aria-live="polite">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="copyToastText">Enlace copiado al portapapeles</span>
+  </div>
+
+  <script src="assets/js/portal-dei-data.js?v=2026-12-10"></script>
+  <script src="assets/js/portal-dei.js?v=2026-12-10"></script>
+</body>
+
+</html>

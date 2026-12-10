@@ -459,109 +459,6 @@ color:red ;
             /* == */
         }
 
-        /* On touch devices, disable CSS hover submenu behavior */
-        .touch-device .mcd-menu li:hover>ul,
-        .touch-device .mcd-menu li ul li:hover>ul {
-            display: none;
-            opacity: 0;
-            visibility: hidden;
-        }
-        .touch-device .mcd-menu li>ul.submenu-open,
-        .touch-device .mcd-menu li ul li>ul.submenu-open {
-            display: block !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
-
-        /* Touch device: stack submenus below on small screens */
-        @media only screen and (max-width: 959px) {
-            .touch-device .mcd-menu li>ul.submenu-open {
-                position: relative !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                min-width: 100% !important;
-                border-left: 4px solid #163072 !important;
-                border-top: none !important;
-                z-index: 1000;
-            }
-            .touch-device .mcd-menu li ul li>ul.submenu-open {
-                position: relative !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                min-width: 100% !important;
-                border-left: 4px solid #163072 !important;
-                border-top: none !important;
-            }
-            .touch-device .mcd-menu li a {
-                border-bottom: 4px solid #EEE !important;
-            }
-            .touch-device .mcd-menu {
-                width: 100% !important;
-                max-width: 400px;
-            }
-        }
-
-        /* Landscape phone: reduce spacing */
-        @media only screen and (max-width: 959px) and (orientation: landscape) {
-            .mcd-menu li a {
-                border-bottom: 4px solid #EEE !important;
-                height: auto !important;
-                padding: 8px 16px !important;
-            }
-            .mcd-menu li a i {
-                font-size: 16px !important;
-            }
-            .mcd-menu li a strong {
-                font-size: 11px !important;
-            }
-            .mcd-menu li a small {
-                font-size: 9px !important;
-            }
-        }
-
-        /* Responsive icons for all breakpoints */
-        @media only screen and (min-width: 768px) and (max-width: 959px) {
-            .mcd-menu li a i {
-                font-size: 18px !important;
-            }
-            .mcd-menu li ul li a i {
-                font-size: 14px !important;
-            }
-            .mcd-menu li.scroll-btn a i {
-                font-size: 12px !important;
-            }
-        }
-
-        @media only screen and (min-width: 480px) and (max-width: 767px) {
-            .mcd-menu li a i {
-                font-size: 16px !important;
-                margin: 0 6px 0 0 !important;
-            }
-            .mcd-menu li ul li a i {
-                font-size: 13px !important;
-                margin: 0 6px 0 0 !important;
-            }
-            .mcd-menu li.scroll-btn a i {
-                font-size: 12px !important;
-            }
-        }
-
-        @media only screen and (max-width: 479px) {
-            .mcd-menu li a i {
-                font-size: 14px !important;
-                margin: 0 5px 0 0 !important;
-            }
-            .mcd-menu li ul li a i {
-                font-size: 12px !important;
-                margin: 0 5px 0 0 !important;
-            }
-            .mcd-menu li.scroll-btn a i {
-                font-size: 11px !important;
-            }
-        }
-
         /*.mcd-menu li ul li {
   float: none;
 }*/
@@ -610,12 +507,8 @@ color:red ;
         .mcd-menu li ul li:hover>ul {
             top: 0px;
             left: 250px;
-        }
-
-        .touch-device .mcd-menu li ul li:hover>ul {
-            display: none;
-            opacity: 0;
-            visibility: hidden;
+			
+			
         }
 
 
@@ -774,24 +667,16 @@ color:red ;
 			
 			
             .mcd-menu {
-                width: fit-content;
+                width: 50px;
+				width: fit-content;
+				
+				
             }
 
             .mcd-menu li a {
                 position: relative;
-                padding: 10px 16px;
-                height: auto;
-                min-height: 36px;
-                display: flex;
-                align-items: center;
-                overflow: visible;
-            }
-
-            .mcd-menu li a i {
-                float: none;
-                flex-shrink: 0;
-                font-size: 18px;
-                line-height: 1;
+                padding: 12px 16px;
+                height: 20px;
             }
 
             .mcd-menu li a small {
@@ -799,15 +684,23 @@ color:red ;
             }
 
             .mcd-menu li a strong {
-                display: inline;
-                font-size: 11px;
-                margin-left: 8px;
+                display: none;
             }
 
             .mcd-menu li a:hover strong,
             .mcd-menu li a.active strong {
-                display: inline;
-                font-size: 11px;
+                display: block;
+                font-size: 10px;
+                padding: 3px 0;
+                position: absolute;
+                bottom: 0px;
+                left: 0;
+                background: #163072;
+                /*color: red;*/
+                min-width: 100%;
+                text-transform: capitalize;
+                font-weight: normal;
+                text-align: center;
             }
 
             .mcd-menu li .search {
@@ -877,24 +770,20 @@ color:red ;
 			
 
             .mcd-menu {
-                width: fit-content !important;
+                width: 50px !important;
+				width: fit-content !important;
+				
+			
+			
+				
             }
 
             .mcd-menu li a {
                 position: relative !important;
-                padding: 8px 14px !important;
-                height: auto !important;
-                min-height: 32px !important;
-                display: flex !important;
-                align-items: center !important;
-                overflow: visible !important;
-            }
-
-            .mcd-menu li a i {
-                float: none !important;
-                flex-shrink: 0 !important;
-                font-size: 16px !important;
-                line-height: 1 !important;
+                padding: 12px 16px !important;
+                height: 20px !important;
+				
+				
             }
 
             .mcd-menu li a small {
@@ -902,26 +791,25 @@ color:red ;
             }
 
             .mcd-menu li a strong {
-                display: inline !important;
-                font-size: 10px !important;
-                margin-left: 6px !important;
-                position: static !important;
-                background: none !important;
-                padding: 0 !important;
-                min-width: auto !important;
-                text-transform: none !important;
-                font-weight: bold !important;
-                color: #FFF !important;
+                display: none !important;
             }
 
             .mcd-menu li a:hover strong,
             .mcd-menu li a.active strong {
-                display: inline !important;
+                display: block !important;
                 font-size: 10px !important;
-                position: static !important;
-                background: none !important;
-                padding: 0 !important;
-                min-width: auto !important;
+                padding: 3px 0 !important;
+                position: absolute !important;
+                bottom: 0px !important;
+                left: 0 !important;
+                background: #163072 !important;
+                color: #FFF ;
+                min-width: 100% !important;
+                text-transform: capitalize !important;
+                font-weight: normal !important;
+                text-align: center !important;
+				
+				
             }
 
             .mcd-menu li .search {
@@ -1024,46 +912,6 @@ color: #E0005B !important;
 color: #E0005B !important;
 }
 
-
-/* === Scroll buttons for submenus === */
-.mcd-menu li ul li.scroll-btn,
-.mcd-menu li ul li ul li.scroll-btn {
-    background: #163072 !important;
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-    min-height: auto !important;
-}
-.mcd-menu li ul li.scroll-btn > a {
-    background: #163072 !important;
-    background-color: #163072 !important;
-    color: #FFF !important;
-    text-align: center !important;
-    padding: 4px 10px !important;
-    height: auto !important;
-    border-bottom: 1px solid #0d1f4a !important;
-    display: block;
-    font-size: 14px !important;
-    line-height: 1.2 !important;
-}
-.mcd-menu li ul li.scroll-btn > a i {
-    color: #FFF !important;
-    float: none !important;
-    margin: 0 !important;
-    font-size: 14px !important;
-}
-.mcd-menu li ul li.scroll-btn:hover > a {
-    background: #0d1f4a !important;
-    background-color: #0d1f4a !important;
-}
-.mcd-menu li ul li.scroll-btn:hover {
-    background: #0d1f4a !important;
-    background-color: #0d1f4a !important;
-}
-/* Hide nested ul trigger on scroll buttons */
-.mcd-menu li ul li.scroll-btn > ul {
-    display: none !important;
-}
 
 
         /* Estilo para Firefox */
@@ -1411,7 +1259,7 @@ color: #E0005B !important;
 										   -->
 
                                         <li id="info_trim">
-                                            <a href="javascript:void(0)" class="active">
+                                            <a href="" class="active">
                                                 <i class="fa fa-line-chart"></i>
                                                 <strong>Informes Trimestrales </strong>
                                                 <small>Estad&iacute;sticas disponibles</small>
@@ -1421,6 +1269,9 @@ color: #E0005B !important;
                                                     <a href="#"><i class="fa fa-angle-double-right"></i>Institucional </a>
                                                    
                                                         <ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>                    
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT01202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1448,6 +1299,9 @@ color: #E0005B !important;
                                                 <li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. Agropecuarias</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT02202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1469,6 +1323,9 @@ color: #E0005B !important;
                                                 <li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. B&aacute;sicas</a>
 													<ul class="scrollable" >
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT03202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1490,6 +1347,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. de la Ingenier&iacute;a</a>
 													<ul class="scrollable" >
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT04202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1511,6 +1371,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. de la Salud</a>
 													<ul class="scrollable" >
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT05202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1532,6 +1395,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. del Dise&ntilde;o y de la Construcci&oacute;n</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT06202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1553,6 +1419,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. Econ&oacute;micas y Administrativas</a>
 													<ul class="scrollable" >
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT07202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1574,6 +1443,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. Empresariales</a>
 													<ul class="scrollable" >
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT08202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1595,6 +1467,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C.C. Sociales y Humanidades</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT09202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1616,6 +1491,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C. de las Artes y la Cultura</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT10202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1636,6 +1514,9 @@ color: #E0005B !important;
 												<li >
 													<a href="#"><i class="fa fa-angle-double-right"></i>C. de Educaci&oacute;n Media</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202603.pdf"><i class="fa-regular fa-file-lines"></i>2026    Jul.-Sep.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202602.pdf"><i class="fa-regular fa-file-lines"></i>2026    Abr.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202601.pdf"><i class="fa-regular fa-file-lines"></i>2026    Ene.-Mar.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202504.pdf"><i class="fa-regular fa-file-lines"></i>2025    Oct.-Nov.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202503.pdf"><i class="fa-regular fa-file-lines"></i>2025    Jul.-Sep.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Informes_Trimestrales/IT11202502.pdf"><i class="fa-regular fa-file-lines"></i>2025    Abr.-Jun.</a></li>
@@ -1658,7 +1539,7 @@ color: #E0005B !important;
                                         </li>
 
                                         <li id="rep_ed">
-                                            <a href="javascript:void(0)" class="active">
+                                            <a href="#" class="active">
                                                 <i class="fa fa-tachometer"></i>
                                                 <strong>Reportes Educativos </strong>
                                                 <small>Estad&iacute;sticas disponibles</small>
@@ -1682,6 +1563,7 @@ color: #E0005B !important;
                                                 <li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Demanda Real Cubierta</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE022026.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2026-2027</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE022025.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2025-2026</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE022024.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2024-2025</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE022023.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2023-2024</a></li>
@@ -1696,6 +1578,8 @@ color: #E0005B !important;
                                                 <li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Matr&iacute;cula Estudiantil</a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE03202602.pdf"><i class="fa-regular fa-file-lines"></i>2026  Ago.-Dic.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE03202601.pdf"><i class="fa-regular fa-file-lines"></i>2026  Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE03202502.pdf"><i class="fa-regular fa-file-lines"></i>2025  Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE03202501.pdf"><i class="fa-regular fa-file-lines"></i>2025  Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE03202402.pdf"><i class="fa-regular fa-file-lines"></i>2024  Ago.-Dic.</a></li>
@@ -1719,6 +1603,8 @@ color: #E0005B !important;
 												<li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Reprobaci&oacute;n por Departamento (Examen Ordinario) </a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE04202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE04202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE04202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE04202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE04202401.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun.</a></li>
@@ -1735,6 +1621,8 @@ color: #E0005B !important;
 												<li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Reprobaci&oacute;n por Carrera (Examen Ordinario)  </a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE05202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE05202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE05202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE05202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE05202401.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun.</a></li>
@@ -1751,6 +1639,7 @@ color: #E0005B !important;
 												<li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>5 Materias + Reprobadas por Carrera  </a>
 													<ul class="scrollable">
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE06202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE06202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE06202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE06202401.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun.</a></li>
@@ -1770,7 +1659,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>Institucional  </a>
 															<ul>
-                                                                
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0701202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0701202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0701202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0701202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1788,6 +1677,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Agropecuarias  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0702202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0702202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0702202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0702202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1800,6 +1690,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. B&aacute;sicas  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0703202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0703202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0703202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0703202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1812,6 +1703,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. de la Ingenier&iacute;a  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0704202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0704202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0704202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0704202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1824,6 +1716,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. de la Salud  </a>
 															<ul>
+                                                                
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0705202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0705202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0705202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0705202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1836,6 +1730,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. del Dise&ntilde;o y de la Construcci&oacute;n  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0706202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0706202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0706202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0706202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1848,6 +1743,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Econ&oacute;micas y Administrativas  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0707202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0707202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0707202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0707202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1860,6 +1756,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Empresariales  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0708202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>   
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0708202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0708202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0708202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1872,6 +1769,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Sociales y Humanidades   </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0709202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0709202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0709202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0709202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1884,6 +1782,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C. de las Artes y la Cultura  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0710202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0710202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0710202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0710202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1896,6 +1795,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C. de Educaci&oacute;n Media  </a>
 															<ul>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0711202601.pdf"><i class="fa-regular fa-file-lines"></i>2026 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0711202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0711202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE0711202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
@@ -1915,7 +1815,7 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>Institucional  </a>
 															<ul>
-                                                    
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
@@ -1931,8 +1831,9 @@ color: #E0005B !important;
 														</li>
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Agropecuarias.  </a>
-															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501AG.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+															<ul>                                                                
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502AG.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501AG.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402AG.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401AG.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302AG.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -1944,7 +1845,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C. de Ciencias B&aacute;sicas  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501BA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502BA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501BA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402BA.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic.</a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401BA.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302BA.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic.</a></li>
@@ -1956,7 +1858,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. de la Ingenier&iacute;a  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501IN.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502IN.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501IN.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402IN.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401IN.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302IN.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -1968,7 +1871,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. de la Salud  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501SA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502SA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501SA.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402SA.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401SA.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302SA.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -1980,7 +1884,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. del Dise&ntilde;o y de la Construcci&oacute;n  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501DI.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502DI.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501DI.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402DI.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401DI.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302DI.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -1992,7 +1897,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Econ&oacute;micas y Administrativas  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EC.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502EC.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EC.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402EC.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401EC.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302EC.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -2004,7 +1910,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Empresariales </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EP.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502EP.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EP.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402EP.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401EP.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302EP.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -2016,7 +1923,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C.C. Sociales y Humanidades </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501SO.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502SO.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501SO.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402SO.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401SO.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302SO.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -2028,7 +1936,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C. de las Artes y la Cultura </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501AR.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502AR.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501AR.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402AR.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401AR.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302AR.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic. </a></li>
@@ -2040,7 +1949,8 @@ color: #E0005B !important;
 														<li>
 															<a ><i class="fa fa-angle-double-right"></i>C. de Educaci&oacute;n Media  </a>
 															<ul>
-                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EM.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202502EM.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ago.-Dic. </a></li>
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202501EM.pdf"><i class="fa-regular fa-file-lines"></i>2025 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202402EM.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ago.-Dic </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202401EM.pdf"><i class="fa-regular fa-file-lines"></i>2024 Ene.-Jun. </a></li>
                                                                 <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE08202302EM.pdf"><i class="fa-regular fa-file-lines"></i>2023 Ago.-Dic </a></li>
@@ -2068,6 +1978,7 @@ color: #E0005B !important;
 															<a ><i class="fa fa-angle-double-right"></i>Licenciatura  </a>
 															<ul>
 																<!--<li><a ><i class="fa-regular fa-file-lines"></i>2022 Ene.-Jun.</a></li>-->
+                                                                <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE10202501.pdf"><i class="fa-regular fa-file-lines"></i>2025  Ene.-Jun. </a></li>
 																<li><a target="_blank" href="assets/doc/Reportes_Educativos/RE10202002.pdf"><i class="fa-regular fa-file-lines"></i>2020  Ago.-Dic. </a></li>
 																<li><a target="_blank" href="assets/doc/Reportes_Educativos/RE10202001.pdf"><i class="fa-regular fa-file-lines"></i>2020  Ene.-Jun.  </a></li>
 																<li><a target="_blank" href="assets/doc/Reportes_Educativos/RE10201902.pdf"><i class="fa-regular fa-file-lines"></i>2019  Ago.-Dic.  </a></li>
@@ -2090,6 +2001,7 @@ color: #E0005B !important;
 												<li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Costo Alumno  </a>
 													<ul>
+                                                        <!--<li><a target="_blank" href="assets/doc/Reportes_Educativos/RE112025.pdf"><i class="fa-regular fa-file-lines"></i>2025</a></li>-->
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE112024.pdf"><i class="fa-regular fa-file-lines"></i>2024</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE112023.pdf"><i class="fa-regular fa-file-lines"></i>2023</a></li>
 													    <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE112022.pdf"><i class="fa-regular fa-file-lines"></i>2022</a></li> 
@@ -2103,6 +2015,8 @@ color: #E0005B !important;
                                                 <li>
 													<a href="#"><i class="fa fa-angle-double-right"></i>Personal Docente y Administrativo  </a>
 													<ul>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE12202602.pdf"><i class="fa-regular fa-file-lines"></i>2026  Ago.-Dic.</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE12202601.pdf"><i class="fa-regular fa-file-lines"></i>2026  Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE12202502.pdf"><i class="fa-regular fa-file-lines"></i>2025  Ago.-Dic.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE12202501.pdf"><i class="fa-regular fa-file-lines"></i>2025  Ene.-Jun.</a></li>
                                                         <li><a target="_blank" href="assets/doc/Reportes_Educativos/RE12202402.pdf"><i class="fa-regular fa-file-lines"></i>2024  Ago.-Dic.</a></li>
@@ -2113,7 +2027,7 @@ color: #E0005B !important;
                                         </li>
 
                                         <li id="est_esp">
-                                            <a href="javascript:void(0)" class="active">
+                                            <a href="#" class="active">
                                                 <i class="fa fa-chart-pie"></i>
                                                 <strong>Estudios Especiales </strong>
                                                 <small>Estad&iacute;sticas disponibles</small>
@@ -2144,6 +2058,12 @@ color: #E0005B !important;
 														<li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022019.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2019-2020</a></li>
 														<li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022018.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2018-2019</a></li>
 														<li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022017.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2017-2018</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022016.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2016-2017</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022015.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2015-2016</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022014.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2014-2015</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022013.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2013-2014</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022012.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2012-2013</a></li>
+                                                        <li><a target="_blank" href="assets/doc/Reportes_Educativos/EE022011.pdf"><i class="fa-regular fa-file-lines"></i>Ciclo Escolar 2011-2012</a></li>
 													</ul>
 												</li>
                                                 <li>
@@ -2162,6 +2082,13 @@ color: #E0005B !important;
                                                 <li>
                                                     <a href="#"><i class="fa fa-angle-double-right"></i>Planta Fisica </a>
 													<ul>
+                                                        <li>
+                                                            <a href="#"><i class="fa fa-angle-double-right"></i>2026</a>
+                                                            <ul>
+                                                                <li><a target="_blank" href="assets/doc/Planta_Fisica/Estudio_de_Planta_Fisica_2026.xlsx"><i class="fa-regular fa-file-lines"></i>Excel</a></li>
+                                                                <li><a target="_blank" href="assets/doc/Planta_Fisica/Estudio_de_Planta_Fisica_2026.pdf"><i class="fa-regular fa-file-lines"></i>PDF</a></li>
+                                                            </ul>
+                                                        </li>
                                                         <li>
                                                             <a href="#"><i class="fa fa-angle-double-right"></i>2025</a>
                                                             <ul>
@@ -2185,12 +2112,13 @@ color: #E0005B !important;
                                             </ul>
                                         </li>
 										<li id="pub_esp">
-                                            <a href="javascript:void(0)" class="active">
+                                            <a href="#" class="active">
                                                 <i class="fa-solid fa-file-pdf" style="color: #ffffff;"></i>
                                                 <strong>Publicaciones </strong>
                                                 <small>Folletos de informaci&oacute;n</small>
                                             </a>
                                             <ul>
+                                                <li><a target="_blank" href="assets/doc/FI/FI2026.pdf"><i class="fa-regular fa-file-lines"></i>Folleto de Informaci&oacute;n 2026</a></li>
                                                 <li><a target="_blank" href="assets/doc/FI/FI2025.pdf"><i class="fa-regular fa-file-lines"></i>Folleto de Informaci&oacute;n 2025</a></li>
                                                 <li><a target="_blank" href="assets/doc/FI/FI2024.pdf"><i class="fa-regular fa-file-lines"></i>Folleto de Informaci&oacute;n 2024</a></li>
                                                 <li><a target="_blank" href="assets/doc/FI/FI2023.pdf"><i class="fa-regular fa-file-lines"></i>Folleto de Informaci&oacute;n 2023</a></li>
@@ -2903,182 +2831,6 @@ iframe {
 		}
 
         //$('#two').hide();
-
-
-		/* === Submenu scroll: show 5 items with up/down buttons === */
-		(function() {
-			var VISIBLE = 5;
-
-			function initScrollableMenu($ul) {
-				var $allItems = $ul.children('li').not('.scroll-btn');
-				if ($allItems.length <= VISIBLE) return;
-
-				$ul.data('scrollIndex', 0);
-
-				var $upBtn = $('<li class="scroll-btn scroll-up"><a href="javascript:void(0)"><i class="fa fa-chevron-up"></i></a></li>');
-				var $downBtn = $('<li class="scroll-btn scroll-down"><a href="javascript:void(0)"><i class="fa fa-chevron-down"></i></a></li>');
-
-				$ul.prepend($upBtn);
-				$ul.append($downBtn);
-
-				function updateVisibility() {
-					var idx = $ul.data('scrollIndex');
-					var $realItems = $ul.children('li').not('.scroll-btn');
-
-					$realItems.each(function(i) {
-						if (i >= idx && i < idx + VISIBLE) {
-							$(this).css('display', '');
-						} else {
-							$(this).css('display', 'none');
-						}
-					});
-
-					if (idx <= 0) {
-						$upBtn.css('display', 'none');
-					} else {
-						$upBtn.css('display', '');
-					}
-					if (idx + VISIBLE >= $realItems.length) {
-						$downBtn.css('display', 'none');
-					} else {
-						$downBtn.css('display', '');
-					}
-				}
-
-				function scrollUp(e) {
-					e.preventDefault();
-					e.stopPropagation();
-					var idx = $ul.data('scrollIndex');
-					if (idx > 0) {
-						$ul.data('scrollIndex', idx - 1);
-						updateVisibility();
-					}
-					return false;
-				}
-
-				function scrollDown(e) {
-					e.preventDefault();
-					e.stopPropagation();
-					var idx = $ul.data('scrollIndex');
-					var $realItems = $ul.children('li').not('.scroll-btn');
-					if (idx + VISIBLE < $realItems.length) {
-						$ul.data('scrollIndex', idx + 1);
-						updateVisibility();
-					}
-					return false;
-				}
-
-				$upBtn.on('click touchend', scrollUp);
-				$upBtn.find('a').on('click touchend', scrollUp);
-				$downBtn.on('click touchend', scrollDown);
-				$downBtn.find('a').on('click touchend', scrollDown);
-
-				updateVisibility();
-			}
-
-			// Initialize on all submenu ULs inside .mcd-menu
-			$('.mcd-menu ul').each(function() {
-				initScrollableMenu($(this));
-			});
-
-			/* === Mobile: prevent page refresh on parent menu links === */
-			$('.mcd-menu li').each(function() {
-				var $li = $(this);
-				var $childUl = $li.children('ul');
-				if ($childUl.length > 0) {
-					$li.children('a').on('click', function(e) {
-						var href = $(this).attr('href');
-						if (!href || href === '' || href === '#' || href === 'javascript:void(0)') {
-							e.preventDefault();
-							e.stopPropagation();
-						}
-					});
-				}
-			});
-
-			/* === Mobile: toggle submenus on tap === */
-			var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-			if (isTouchDevice) {
-				// Add class to body so CSS can disable :hover submenu behavior
-				document.documentElement.classList.add('touch-device');
-
-				// Close all open submenus
-				function closeAllSubmenus($except) {
-					$('.mcd-menu ul.submenu-open').each(function() {
-						var $ul = $(this);
-						if ($except && $ul[0] === $except[0]) return;
-						$ul.removeClass('submenu-open');
-						$ul.css({
-							'opacity': '0',
-							'visibility': 'hidden',
-							'display': 'none'
-						});
-					});
-				}
-
-				$('.mcd-menu li').each(function() {
-					var $li = $(this);
-					var $childUl = $li.children('ul');
-					if ($childUl.length > 0 && !$li.hasClass('scroll-btn')) {
-						$li.children('a').on('touchstart', function(e) {
-							// Mark that we're handling touch
-							$(this).data('touchHandled', true);
-						});
-						$li.children('a').on('touchend', function(e) {
-							if (!$(this).data('touchHandled')) return;
-							$(this).data('touchHandled', false);
-
-							var href = $(this).attr('href');
-							// If real document link, let it navigate
-							if (href && href !== '' && href !== '#' && href.indexOf('void') === -1) {
-								return true;
-							}
-							e.preventDefault();
-							e.stopPropagation();
-
-							// Close sibling submenus (and their descendants)
-							$li.siblings('li').find('ul.submenu-open').removeClass('submenu-open').css({
-								'opacity': '0',
-								'visibility': 'hidden',
-								'display': 'none'
-							});
-
-							// Toggle this submenu
-							if ($childUl.hasClass('submenu-open')) {
-								// Close this and all descendant submenus
-								$childUl.find('ul.submenu-open').removeClass('submenu-open').css({
-									'opacity': '0',
-									'visibility': 'hidden',
-									'display': 'none'
-								});
-								$childUl.removeClass('submenu-open');
-								$childUl.css({
-									'opacity': '0',
-									'visibility': 'hidden',
-									'display': 'none'
-								});
-							} else {
-								$childUl.addClass('submenu-open');
-								$childUl.css({
-									'opacity': '1',
-									'visibility': 'visible',
-									'display': 'block',
-									'top': '0px'
-								});
-							}
-							return false;
-						});
-					}
-				});
-
-				// Tap outside menus closes all submenus
-				$(document).on('touchstart', function(e) {
-					if (!$(e.target).closest('.mcd-menu').length) {
-						closeAllSubmenus();
-					}
-				});
-			}
-		})();
 
     </script>
 
