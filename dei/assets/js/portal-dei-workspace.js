@@ -430,6 +430,9 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px;">
               ${quickRecent.map(item => `
                 <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
+                  <span class="quick-doc-icon ${item.format === 'XLSX' ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
+                    ${item.format === 'XLSX' ? ICONS.xlsx : ICONS.pdf}
+                  </span>
                   <div style="min-width: 0; flex: 1;">
                     <div class="search-result-cat">${escapeHTML(item.cat)}</div>
                     <div class="search-result-title">${escapeHTML(item.label)}</div>
@@ -1435,18 +1438,16 @@
                   <h2 class="card-title xl">Folletos de Información Institucional</h2>
                 </div>
               </div>
-              <span class="center-count-badge">${DATA.publicaciones.length} Ediciones PDF</span>
             </div>
 
             <div class="folletos-featured-grid">
               ${featured.map((pub, idx) => `
                 <a href="${escapeHTML(safeHref(pub.href))}" target="_blank" rel="noopener noreferrer" class="folleto-feature-card">
-                  <div class="flex-row-between" style="align-items: center;">
-                    <span class="doc-format-badge doc-format-badge--pdf">PDF</span>
-                    ${idx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.24); color: var(--uaa-navy);">Vigente</span>' : ''}
-                  </div>
                   <div>
-                    <div class="folleto-year">${escapeHTML(pub.year)}</div>
+                    <div class="flex-row-between" style="align-items: center; gap: 8px;">
+                      <div class="folleto-year">${escapeHTML(pub.year)}</div>
+                      ${idx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.24); color: var(--uaa-navy);">Vigente</span>' : ''}
+                    </div>
                     <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${escapeHTML(pub.label)}</div>
                   </div>
                   <div style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--uaa-teal);">
@@ -1814,14 +1815,17 @@
   const modulesSidebar = document.querySelector('.modules-sidebar');
   const sidebarPinToggle = document.getElementById('sidebarPinToggle');
   const workspaceSplit = document.querySelector('.workspace-split');
-  const SIDEBAR_PIN_KEY = 'dei.sidebarPinned';
+  const SIDEBAR_PIN_KEY = 'dei.sidebarPinned.v2';
   const SIDEBAR_OPEN_DELAY = 140;   // intención de hover: evita aperturas al pasar de largo
   const SIDEBAR_CLOSE_DELAY = 220;  // margen para salir y volver sin que el menú parpadee
-  let sidebarPinnedOpen = false;
+  let sidebarPinnedOpen = true;
   // Tras desfijar con el puntero encima, se ignora el hover hasta que el puntero salga del menú.
   let sidebarHoverSuppressed = false;
   let sidebarHoverTimer = 0;
-  try { sidebarPinnedOpen = localStorage.getItem(SIDEBAR_PIN_KEY) === '1'; } catch (e) { /* almacenamiento no disponible */ }
+  try {
+    const savedPin = localStorage.getItem(SIDEBAR_PIN_KEY);
+    if (savedPin !== null) sidebarPinnedOpen = savedPin === '1';
+  } catch (e) { /* almacenamiento no disponible */ }
 
   function saveSidebarPin() {
     try { localStorage.setItem(SIDEBAR_PIN_KEY, sidebarPinnedOpen ? '1' : '0'); } catch (e) { /* sin persistencia */ }
