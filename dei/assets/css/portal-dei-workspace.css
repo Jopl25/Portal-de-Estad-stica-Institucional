@@ -250,7 +250,7 @@ body::after {
 /* ==================== LAYOUT PRINCIPAL DIVIDIDO (IZQUIERDA MÓDULOS / DERECHA DETALLES) ==================== */
 .workspace-split {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: clamp(18px, 2vw, 26px);
     align-items: start;
     flex: 1;
@@ -357,6 +357,12 @@ body::after {
 
     .modules-sidebar.is-expanded .sidebar-glass-panel {
         width: 304px;
+    }
+
+    .modules-sidebar.is-pinned,
+    .modules-sidebar.is-pinned .sidebar-content,
+    .modules-sidebar.is-pinned .sidebar-glass-panel {
+        width: 100%;
     }
 
     .modules-sidebar.is-expanded:not(.is-pinned) .sidebar-glass-panel {
