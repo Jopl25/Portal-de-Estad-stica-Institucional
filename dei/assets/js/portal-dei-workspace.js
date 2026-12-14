@@ -566,14 +566,14 @@
             ? `<div>
                 <div class="card-section-tag" style="margin-bottom: 10px;">Trimestres publicados en ${escapeHTML(currentTrimYear)}</div>
                 <div class="trim-quarters-grid">
-                  ${yearGroups[0][1].map((doc, idx) => quarterTileHTML(doc, currentTrimYear === latestDoc?.year && idx === 0)).join('')}
+                  ${yearGroups[0][1].map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href)).join('')}
                 </div>
               </div>`
             : `<p class="metric-subtext">Sin registros institucionales para ${escapeHTML(currentTrimYear)}.</p>`)
         : `<div class="trim-year-accordion" id="instYearAccordion">
             ${yearGroups.map(([yr, list], gIdx) => `
-              <div class="trim-year-acc-item ${gIdx === 0 ? 'is-open' : ''}">
-                <button type="button" class="trim-year-acc-trigger" aria-expanded="${gIdx === 0 ? 'true' : 'false'}">
+              <div class="trim-year-acc-item">
+                <button type="button" class="trim-year-acc-trigger" aria-expanded="false">
                   <span class="trim-year-acc-title">
                     Año ${escapeHTML(yr)}
                     ${gIdx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Actual</span>' : ''}
@@ -585,7 +585,7 @@
                 </button>
                 <div class="trim-year-acc-body">
                   <div class="trim-quarters-grid">
-                    ${list.map((doc, dIdx) => quarterTileHTML(doc, gIdx === 0 && dIdx === 0)).join('')}
+                    ${list.map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href)).join('')}
                   </div>
                 </div>
               </div>
@@ -649,11 +649,12 @@
         shownCount += docs.length;
 
         const yearGroups = groupDocsByYear(docs);
-        const isFirstOpen = cIdx === 0;
+        const isFirstOpen = false;
 
+        const latestCenterDoc = center.docs[0];
         const innerBody = currentTrimYear !== 'todos'
           ? `<div class="trim-quarters-grid" style="margin-top: 4px;">
-              ${docs.map(doc => quarterTileHTML(doc, false)).join('')}
+              ${orderPeriods(docs, doc => doc.quarter || doc.label).map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href)).join('')}
             </div>`
           : `<div class="trim-inline-year-tabs" role="tablist">
               ${yearGroups.map(([yr], yIdx) => `
@@ -665,7 +666,7 @@
             ${yearGroups.map(([yr, list], yIdx) => `
               <div class="trim-year-pane ${yIdx === 0 ? 'is-active' : ''}" data-yr-pane="${escapeHTML(yr)}">
                 <div class="trim-quarters-grid">
-                  ${list.map((doc, dIdx) => quarterTileHTML(doc, yIdx === 0 && dIdx === 0)).join('')}
+                  ${list.map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href)).join('')}
                 </div>
               </div>
             `).join('')}`;
@@ -759,10 +760,25 @@
         <div class="report-browser">
           <nav class="report-filter-sidebar" id="repGroupFilter" aria-label="Filtrar reportes por eje temático">
               <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" aria-pressed="${currentRepGroup === 'todos'}" data-group="todos">Todas (12)</button>
-              <button type="button" class="segment-btn ${currentRepGroup === 'admision' ? 'active' : ''}" data-group="admision">Admisión y Matrícula (3)</button>
-              <button type="button" class="segment-btn ${currentRepGroup === 'aprobacion' ? 'active' : ''}" data-group="aprobacion">Desempeño y Aprobación (3)</button>
-              <button type="button" class="segment-btn ${currentRepGroup === 'cohortes' ? 'active' : ''}" data-group="cohortes">Cohortes y Trayectoria (4)</button>
-              <button type="button" class="segment-btn ${currentRepGroup === 'gestion' ? 'active' : ''}" data-group="gestion">Gestión y Personal (2)</button>
+              ${[
+                { key: 'admision', label: 'Admisión y Matrícula (3)' },
+                { key: 'aprobacion', label: 'Desempeño y Aprobación (3)' },
+                { key: 'cohortes', label: 'Cohortes y Trayectoria (4)' },
+                { key: 'gestion', label: 'Gestión y Personal (2)' }
+              ].map(grp => {
+                const items = DATA.reportesEducativos.filter(r => r.group === grp.key);
+                const isGroupOpen = currentRepGroup === grp.key;
+                return `
+                  <div class="report-filter-group ${isGroupOpen ? 'is-open' : ''}" data-filter-group="${grp.key}">
+                    <button type="button" class="segment-btn ${isGroupOpen ? 'active' : ''}" aria-pressed="${isGroupOpen}" aria-expanded="${isGroupOpen}" data-group="${grp.key}">${grp.label}</button>
+                    <div class="report-filter-sublist">
+                      ${items.map(rep => `
+                        <button type="button" class="report-sub-btn" data-slug="${escapeHTML(rep.slug)}">${escapeHTML(rep.title)}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
           </nav>
 
           <section class="report-carousel" aria-label="Reportes educativos disponibles">
@@ -780,6 +796,17 @@
     `;
 
     bindStageCopyAnchor(stageEl);
+    reportCarouselCtrl = createCarouselController({
+      viewportId: 'repCarouselViewport',
+      trackId: 'repSeriesContainer',
+      prevBtnId: 'repCarouselPrev',
+      nextBtnId: 'repCarouselNext',
+      positionId: 'repCarouselPosition',
+      unitLabel: 'reportes',
+      idPrefix: 'series-',
+      menuBtnSelector: '#repGroupFilter .report-sub-btn',
+      menuAttr: 'data-slug'
+    });
     populateReportesSeries(highlightSlug);
 
     stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
@@ -787,70 +814,268 @@
     });
     stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        const selectedGroup = btn.getAttribute('data-group') || 'todos';
+        currentRepGroup = selectedGroup;
         stageEl.querySelectorAll('#repGroupFilter .segment-btn').forEach(b => {
-          b.classList.remove('active');
-          b.setAttribute('aria-pressed', 'false');
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (b.hasAttribute('aria-expanded')) {
+            b.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+          }
         });
-        btn.classList.add('active');
-        btn.setAttribute('aria-pressed', 'true');
-        currentRepGroup = btn.getAttribute('data-group') || 'todos';
+        stageEl.querySelectorAll('#repGroupFilter .report-filter-group').forEach(grpEl => {
+          grpEl.classList.toggle('is-open', grpEl.getAttribute('data-filter-group') === selectedGroup);
+        });
         populateReportesSeries(null);
       });
     });
 
+    stageEl.querySelectorAll('#repGroupFilter .report-sub-btn').forEach(subBtn => {
+      subBtn.addEventListener('click', () => {
+        const targetSlug = subBtn.getAttribute('data-slug');
+        if (targetSlug) reportCarouselCtrl?.jumpToSlug(targetSlug);
+      });
+    });
+  }
+
+  let activeCarouselCleanup = null;
+
+  function createCarouselController({
+    viewportId,
+    trackId,
+    prevBtnId,
+    nextBtnId,
+    positionId,
+    unitLabel = 'reportes',
+    idPrefix = 'series-',
+    menuBtnSelector = '#repGroupFilter .report-sub-btn',
+    menuAttr = 'data-slug',
+    initialIndex = 0
+  }) {
+    if (activeCarouselCleanup) {
+      activeCarouselCleanup();
+      activeCarouselCleanup = null;
+    }
+
+    let currentSlide = Math.max(0, initialIndex);
+    let pendingWrap = null;
     let dragStartX = null;
-    const viewport = document.getElementById('repCarouselViewport');
-    viewport?.addEventListener('pointerdown', event => { dragStartX = event.clientX; });
-    viewport?.addEventListener('pointerup', event => {
+    let suppressSlideClick = false;
+
+    const getTrack = () => document.getElementById(trackId);
+    const getViewport = () => document.getElementById(viewportId);
+    const getRealSlides = (track) => [...track.children].filter(el => !el.classList.contains('is-clone'));
+
+    function cancelPendingWrap() {
+      if (!pendingWrap) return;
+      const { track, timer } = pendingWrap;
+      clearTimeout(timer);
+      pendingWrap = null;
+      if (track) track.style.transition = '';
+    }
+
+    function position(targetTrackIndex = null, instant = false) {
+      const viewport = getViewport();
+      const track = getTrack();
+      if (!viewport || !track) return;
+      const realSlides = getRealSlides(track);
+      const totalReal = realSlides.length;
+      if (!totalReal) return;
+
+      currentSlide = ((currentSlide % totalReal) + totalReal) % totalReal;
+      const activeRealSlide = realSlides[currentSlide];
+      const allSlides = [...track.children];
+      const visualIndex = targetTrackIndex !== null ? targetTrackIndex : allSlides.indexOf(activeRealSlide);
+      const visualSlide = allSlides[visualIndex] || activeRealSlide;
+
+      if (instant) track.style.transition = 'none';
+      const leftOffset = totalReal > 1
+        ? -visualSlide.offsetLeft
+        : Math.max(Math.min(0, viewport.clientWidth - track.scrollWidth), -visualSlide.offsetLeft);
+      track.style.transform = `translateX(${leftOffset}px)`;
+      if (instant) {
+        track.offsetHeight;
+        track.style.transition = '';
+      }
+
+      allSlides.forEach((item, index) => {
+        const isCurrent = index === visualIndex;
+        item.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
+        item.classList.toggle('is-current', isCurrent);
+      });
+
+      const posEl = document.getElementById(positionId);
+      if (posEl) posEl.textContent = `${currentSlide + 1} de ${totalReal} ${unitLabel}`;
+      const prev = document.getElementById(prevBtnId);
+      const next = document.getElementById(nextBtnId);
+      if (prev) prev.disabled = totalReal <= 1;
+      if (next) next.disabled = totalReal <= 1;
+
+      const activeSlug = activeRealSlide.id.replace(new RegExp(`^${idPrefix}`), '');
+      document.querySelectorAll(menuBtnSelector).forEach(btn => {
+        const match = btn.getAttribute(menuAttr) === activeSlug;
+        btn.classList.toggle('is-active', match);
+        btn.classList.toggle('active', match && btn.classList.contains('segment-btn'));
+      });
+    }
+
+    function move(delta) {
+      const track = getTrack();
+      if (!track) return;
+      const realSlides = getRealSlides(track);
+      const totalReal = realSlides.length;
+      if (totalReal <= 1) return;
+
+      if (pendingWrap) {
+        const { snapIndex } = pendingWrap;
+        cancelPendingWrap();
+        currentSlide = snapIndex;
+        position(null, true);
+      }
+
+      const nextLogical = currentSlide + delta;
+      if (nextLogical >= 0 && nextLogical < totalReal) {
+        currentSlide = nextLogical;
+        position();
+        return;
+      }
+
+      const allSlides = [...track.children];
+      const currentVisualIndex = allSlides.indexOf(realSlides[currentSlide]);
+      const targetVisualIndex = currentVisualIndex + delta;
+      const snapIndex = ((nextLogical % totalReal) + totalReal) % totalReal;
+      if (targetVisualIndex < 0 || targetVisualIndex >= allSlides.length) {
+        currentSlide = snapIndex;
+        position();
+        return;
+      }
+
+      currentSlide = snapIndex;
+      position(targetVisualIndex, false);
+
+      const finishWrap = () => {
+        if (!pendingWrap) return;
+        cancelPendingWrap();
+        position(null, true);
+      };
+      const onEnd = (e) => {
+        if (e.target !== track || e.propertyName !== 'transform') return;
+        track.removeEventListener('transitionend', onEnd);
+        finishWrap();
+      };
+      track.addEventListener('transitionend', onEnd);
+      const timer = setTimeout(() => {
+        track.removeEventListener('transitionend', onEnd);
+        finishWrap();
+      }, 420);
+      pendingWrap = { track, timer, snapIndex };
+    }
+
+    function jumpToSlug(slug) {
+      const track = getTrack();
+      if (!track) return;
+      const idx = getRealSlides(track).findIndex(el => el.id === `${idPrefix}${slug}`);
+      if (idx >= 0) {
+        cancelPendingWrap();
+        currentSlide = idx;
+        position();
+      }
+    }
+
+    function setupClones(initialIdx = 0) {
+      cancelPendingWrap();
+      currentSlide = Math.max(0, initialIdx);
+      const track = getTrack();
+      if (!track) return;
+      const realSlides = getRealSlides(track);
+      if (realSlides.length > 1) {
+        const makeClone = (node) => {
+          const clone = node.cloneNode(true);
+          clone.classList.add('is-clone');
+          clone.removeAttribute('id');
+          clone.setAttribute('aria-hidden', 'true');
+          return clone;
+        };
+        track.insertBefore(makeClone(realSlides[realSlides.length - 1]), track.firstChild);
+        track.appendChild(makeClone(realSlides[0]));
+        track.appendChild(makeClone(realSlides[1 % realSlides.length]));
+      }
+      requestAnimationFrame(() => position(null, true));
+    }
+
+    const viewport = getViewport();
+    const onPointerDown = (event) => {
+      dragStartX = event.clientX;
+      suppressSlideClick = false;
+    };
+    const onPointerUp = (event) => {
       if (dragStartX === null) return;
       const delta = event.clientX - dragStartX;
       dragStartX = null;
-      if (Math.abs(delta) > 45) moveReportCarousel(delta < 0 ? 1 : -1);
+      if (Math.abs(delta) > 8) suppressSlideClick = true;
+      if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
+    };
+    const onPointerCancel = () => { dragStartX = null; };
+    const onViewportClick = (event) => {
+      if (suppressSlideClick) {
+        suppressSlideClick = false;
+        return;
+      }
+      const clickedSlide = event.target.closest('.report-carousel-slide');
+      if (!clickedSlide || clickedSlide.classList.contains('is-current')) return;
+      const track = getTrack();
+      if (!track) return;
+      const allSlides = [...track.children];
+      const clickedVisualIndex = allSlides.indexOf(clickedSlide);
+      const currentVisualIndex = allSlides.findIndex(el => el.classList.contains('is-current'));
+      if (clickedVisualIndex >= 0 && currentVisualIndex >= 0 && clickedVisualIndex !== currentVisualIndex) {
+        move(clickedVisualIndex - currentVisualIndex);
+      }
+    };
+    const onResize = () => position(null, true);
+
+    viewport?.addEventListener('pointerdown', onPointerDown);
+    viewport?.addEventListener('pointerup', onPointerUp);
+    viewport?.addEventListener('pointercancel', onPointerCancel);
+    viewport?.addEventListener('click', onViewportClick);
+    viewport?.closest('.report-carousel')?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
     });
-    viewport?.addEventListener('pointercancel', () => { dragStartX = null; });
-    stageEl.querySelector('.report-carousel')?.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft') { event.preventDefault(); moveReportCarousel(-1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); moveReportCarousel(1); }
-    });
-    document.getElementById('repCarouselPrev')?.addEventListener('click', () => moveReportCarousel(-1));
-    document.getElementById('repCarouselNext')?.addEventListener('click', () => moveReportCarousel(1));
-    if (!reportCarouselResizeBound) {
-      window.addEventListener('resize', positionReportCarousel);
-      reportCarouselResizeBound = true;
-    }
+    document.getElementById(prevBtnId)?.addEventListener('click', () => move(-1));
+    document.getElementById(nextBtnId)?.addEventListener('click', () => move(1));
+    window.addEventListener('resize', onResize);
+
+    activeCarouselCleanup = () => {
+      cancelPendingWrap();
+      window.removeEventListener('resize', onResize);
+    };
+
+    return { setupClones, jumpToSlug, position, move };
   }
 
-  let currentReportSlide = 0;
-  let reportCarouselResizeBound = false;
+  let reportCarouselCtrl = null;
 
-  function positionReportCarousel() {
-    const viewport = document.getElementById('repCarouselViewport');
-    const track = document.getElementById('repSeriesContainer');
-    if (!viewport || !track) return;
-    const slides = [...track.children];
-    if (!slides.length) return;
-    currentReportSlide = Math.max(0, Math.min(currentReportSlide, slides.length - 1));
-    const slide = slides[currentReportSlide];
-    const centerOffset = (viewport.clientWidth - slide.offsetWidth) / 2 - slide.offsetLeft;
-    track.style.transform = `translateX(${centerOffset}px)`;
-    slides.forEach((item, index) => {
-      item.setAttribute('aria-hidden', index === currentReportSlide ? 'false' : 'true');
-      item.inert = index !== currentReportSlide;
-      item.classList.toggle('is-current', index === currentReportSlide);
+  function renderPairedSemestersHTML(orderedDocs, latestDoc) {
+    const byYear = new Map();
+    orderedDocs.forEach(doc => {
+      const yr = (doc.label.match(/(?:19|20)\d{2}/) || ['Otros'])[0];
+      if (!byYear.has(yr)) byYear.set(yr, []);
+      byYear.get(yr).push(doc);
     });
-    const position = document.getElementById('repCarouselPosition');
-    if (position) position.textContent = `${currentReportSlide + 1} de ${slides.length} reportes`;
-    const prev = document.getElementById('repCarouselPrev');
-    const next = document.getElementById('repCarouselNext');
-    if (prev) prev.disabled = currentReportSlide === 0;
-    if (next) next.disabled = currentReportSlide === slides.length - 1;
-  }
-
-  function moveReportCarousel(delta) {
-    const track = document.getElementById('repSeriesContainer');
-    if (!track) return;
-    currentReportSlide = Math.max(0, Math.min(currentReportSlide + delta, track.children.length - 1));
-    positionReportCarousel();
+    const years = Array.from(byYear.keys()).sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
+    return years.map(yr => {
+      const list = byYear.get(yr);
+      const eneJun = list.find(d => periodOrder(d.label) === 1);
+      const agoDic = list.find(d => periodOrder(d.label) === 2);
+      const others = list.filter(d => d !== eneJun && d !== agoDic);
+      return `
+        ${eneJun ? docPillHTML(eneJun, { isLatest: eneJun === latestDoc }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
+        ${agoDic ? docPillHTML(agoDic, { isLatest: agoDic === latestDoc }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
+        ${others.map(doc => docPillHTML(doc, { isLatest: doc === latestDoc })).join('')}
+      `;
+    }).join('');
   }
 
   function populateReportesSeries(highlightSlug) {
@@ -861,32 +1086,50 @@
       ? DATA.reportesEducativos
       : DATA.reportesEducativos.filter(r => r.group === currentRepGroup);
 
-    currentReportSlide = Math.max(0, list.findIndex(rep => rep.slug === highlightSlug));
+    const initialIdx = Math.max(0, list.findIndex(rep => rep.slug === highlightSlug));
     container.innerHTML = list.map(rep => {
       const iconSvg = ICONS[rep.icon] || ICONS.file;
       const toneClass = `icon-${rep.tone || 'navy'}`;
       const isHighlighted = highlightSlug === rep.slug;
+      const sampleDocs = rep.hasSubgroups
+        ? rep.subgroups.flatMap(sg => sg.docs)
+        : rep.docs;
+      const isPairedSemesters = sampleDocs.some(d => {
+        const ord = periodOrder(d.label);
+        return ord === 1 || ord === 2;
+      });
+      const isWideSlide = isPairedSemesters;
+      const slideClasses = [
+        'card',
+        'report-series-card',
+        'report-carousel-slide',
+        isWideSlide ? 'is-wide-slide' : '',
+        isPairedSemesters ? 'is-paired-semesters' : '',
+        isHighlighted ? 'is-highlighted' : ''
+      ].filter(Boolean).join(' ');
 
       if (!rep.hasSubgroups) {
         const previewCount = 4;
         const orderedDocs = orderPeriods(rep.docs);
-        const topDocs = orderedDocs.slice(0, previewCount);
-        const olderDocs = orderedDocs.slice(previewCount);
+        const topDocs = isPairedSemesters ? orderedDocs : orderedDocs.slice(0, previewCount);
+        const olderDocs = isPairedSemesters ? [] : orderedDocs.slice(previewCount);
         const drawerId = `drawer-${rep.slug}`;
+        const pillsHTML = isPairedSemesters
+          ? renderPairedSemestersHTML(orderedDocs, rep.docs[0])
+          : topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0] })).join('');
 
         return `
-          <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+          <article class="${slideClasses}" id="series-${escapeHTML(rep.slug)}">
             <div>
-              <div class="flex-row-start" style="align-items: flex-start;">
+              <div class="flex-row-start" style="align-items: center;">
                 <div class="icon-box lg ${toneClass}">${iconSvg}</div>
                 <div>
-                  <div class="card-section-tag">${escapeHTML(rep.groupLabel)} &bull; ${rep.docs.length} ediciones</div>
-                  <h2 class="card-title lg">${escapeHTML(rep.title)}</h2>
+                  <h2 class="card-title lg">${escapeHTML(rep.title)} <span class="card-section-tag card-inline-meta">&bull; ${rep.docs.length} ediciones</span></h2>
                 </div>
               </div>
               <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(rep.desc)}</p>
               <div class="doc-pills-grid">
-                ${topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0] })).join('')}
+                ${pillsHTML}
               </div>
               ${olderDocs.length > 0 ? `
                 <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
@@ -916,13 +1159,12 @@
       const treeId = `tree-${rep.slug}`;
 
       return `
-        <article class="card report-series-card report-carousel-slide ${isHighlighted ? 'is-highlighted' : ''}" id="series-${escapeHTML(rep.slug)}">
+        <article class="${slideClasses} has-subgroups" id="series-${escapeHTML(rep.slug)}">
           <div class="flex-row-between" style="flex-wrap: wrap; align-items: center;">
-            <div class="flex-row-start">
+            <div class="flex-row-start" style="align-items: center;">
               <div class="icon-box lg ${toneClass}">${iconSvg}</div>
               <div>
-                <div class="card-section-tag">${escapeHTML(rep.groupLabel)} &bull; ${rep.subgroups.length} Ámbitos &bull; ${totalSubDocs} Reportes</div>
-                <h2 class="card-title xl">${escapeHTML(rep.title)}</h2>
+                <h2 class="card-title xl">${escapeHTML(rep.title)} <span class="card-section-tag card-inline-meta">&bull; ${totalSubDocs} Reportes</span></h2>
               </div>
             </div>
             <div style="display: flex; gap: 8px;">
@@ -932,10 +1174,13 @@
           </div>
           <p class="metric-subtext">${escapeHTML(rep.desc)}</p>
           <div id="${escapeHTML(treeId)}" class="centers-tree-list">
-            ${rep.subgroups.map((sg, sIdx) => {
-              const isOpen = sIdx === 0;
+            ${rep.subgroups.map((sg) => {
+              const isOpen = false;
               const orderedDocs = orderPeriods(sg.docs);
               const latest = sg.docs[0];
+              const pillsHTML = isPairedSemesters
+                ? renderPairedSemestersHTML(orderedDocs, latest)
+                : orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest })).join('');
               return `
                 <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
                   <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -954,7 +1199,7 @@
                   <div class="center-tree-body">
                     <div class="year-row-group">
                       <div class="doc-pills-grid">
-                        ${orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest })).join('')}
+                        ${pillsHTML}
                       </div>
                     </div>
                   </div>
@@ -966,7 +1211,7 @@
       `;
     }).join('');
 
-    requestAnimationFrame(positionReportCarousel);
+    reportCarouselCtrl?.setupClones(initialIdx);
 
     container.querySelectorAll('[data-drawer-target]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1025,91 +1270,137 @@
           </div>
         </header>
 
-        <div class="stage-grid">
-          ${DATA.estudiosEspeciales.map(est => {
-            const iconSvg = ICONS[est.icon] || ICONS.file;
-            const toneClass = `icon-${est.tone || 'navy'}`;
-            const orderedEntries = orderPeriods(est.entries, entry => entry.period);
-            const hasMultiFormat = orderedEntries.some(e => e.files.length > 1);
-            const totalFiles = orderedEntries.reduce((acc, e) => acc + e.files.length, 0);
-            const isHigh = highlightSlug === est.slug;
+        <div class="report-browser">
+          <nav class="report-filter-sidebar" id="estMenuFilter" aria-label="Seleccionar estudio especial">
+            ${DATA.estudiosEspeciales.map((est, idx) => {
+              const isSelected = highlightSlug ? est.slug === highlightSlug : idx === 0;
+              return `<button type="button" class="segment-btn ${isSelected ? 'active' : ''}" data-est-slug="${escapeHTML(est.slug)}">${escapeHTML(est.displayTitle)}</button>`;
+            }).join('')}
+          </nav>
 
-            let bodyHTML = '';
-            if (hasMultiFormat) {
-              bodyHTML = `
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                  ${orderedEntries.map((entry, eIdx) => `
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid rgba(22,48,114,0.08);">
-                      <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-family: var(--font-display); font-size: 14.5px; font-weight: 800; color: var(--uaa-navy);">Edición ${escapeHTML(entry.period)}</span>
-                        ${entry === est.entries[0] ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Vigente</span>' : ''}
+          <section class="report-carousel" aria-label="Estudios especiales disponibles">
+            <button type="button" class="report-carousel-arrow" id="estCarouselPrev" aria-label="Ver estudio anterior">&#8592;</button>
+            <div class="report-carousel-viewport" id="estCarouselViewport">
+              <div id="estSeriesContainer" class="report-carousel-track" aria-live="polite">
+                ${DATA.estudiosEspeciales.map(est => {
+                  const iconSvg = ICONS[est.icon] || ICONS.file;
+                  const toneClass = `icon-${est.tone || 'navy'}`;
+                  const orderedEntries = orderPeriods(est.entries, entry => entry.period);
+                  const hasMultiFormat = orderedEntries.some(e => e.files.length > 1);
+                  const totalFiles = orderedEntries.reduce((acc, e) => acc + e.files.length, 0);
+                  const isHigh = highlightSlug === est.slug;
+
+                  let bodyHTML = '';
+                  let footerHTML = '<div style="padding-top: 6px;"><div class="hero-metric-bar-yellow" style="max-width: 90px;"></div></div>';
+
+                  if (hasMultiFormat) {
+                    bodyHTML = `
+                      <div style="display: flex; flex-direction: column; gap: 8px;">
+                        ${orderedEntries.map((entry) => `
+                          <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid rgba(22,48,114,0.08);">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                              <span style="font-family: var(--font-display); font-size: 14px; font-weight: 800; color: var(--uaa-navy);">Edición ${escapeHTML(entry.period)}</span>
+                              ${entry === est.entries[0] ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Vigente</span>' : ''}
+                            </div>
+                            <div class="doc-pills-grid">
+                              ${entry.files.map(f => docPillHTML(f, {
+                                customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label
+                              })).join('')}
+                            </div>
+                          </div>
+                        `).join('')}
                       </div>
+                    `;
+                  } else {
+                    const allFiles = orderedEntries.map(e => e.files[0]);
+                    const previewCount = 4;
+                    const recent = allFiles.slice(0, previewCount);
+                    const older = allFiles.slice(previewCount);
+                    const drawerId = `drawer-est-${est.slug}`;
+
+                    bodyHTML = `
                       <div class="doc-pills-grid">
-                        ${entry.files.map(f => docPillHTML(f, {
-                          customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label
-                        })).join('')}
+                        ${recent.map(f => docPillHTML(f, { isLatest: f === est.entries[0]?.files[0] })).join('')}
                       </div>
-                    </div>
-                  `).join('')}
-                </div>
-              `;
-            } else {
-              const allFiles = orderedEntries.map(e => e.files[0]);
-              const previewCount = 6;
-              const recent = allFiles.slice(0, previewCount);
-              const older = allFiles.slice(previewCount);
-              const drawerId = `drawer-est-${est.slug}`;
+                      ${older.length > 0 ? `
+                        <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHigh ? 'is-open' : ''}">
+                          <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
+                          <div class="doc-pills-grid">
+                            ${older.map(f => docPillHTML(f)).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+                    `;
+                    if (older.length > 0) {
+                      footerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(22,48,114,0.08);">
+                          <span class="metric-subtext" style="font-size: 12px;">${totalFiles} ediciones</span>
+                          <button type="button" class="drawer-toggle-btn" data-est-drawer="${escapeHTML(drawerId)}"
+                            data-open-text="Ver ${older.length} anteriores" data-close-text="Ocultar anteriores">
+                            ${isHigh ? 'Ocultar anteriores' : `Ver ${older.length} anteriores`}
+                          </button>
+                        </div>
+                      `;
+                    }
+                  }
 
-              bodyHTML = `
-                <div class="doc-pills-grid">
-                  ${recent.map(f => docPillHTML(f, { isLatest: f === est.entries[0]?.files[0] })).join('')}
-                </div>
-                ${older.length > 0 ? `
-                  <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHigh ? 'is-open' : ''}">
-                    <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
-                    <div class="doc-pills-grid">
-                      ${older.map(f => docPillHTML(f)).join('')}
-                    </div>
-                  </div>
-                  <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(22,48,114,0.08); display: flex; justify-content: space-between; align-items: center;">
-                    <span class="metric-subtext" style="font-size: 12px;">${totalFiles} ediciones</span>
-                    <button type="button" class="drawer-toggle-btn" data-est-drawer="${escapeHTML(drawerId)}"
-                      data-open-text="Ver ${older.length} anteriores" data-close-text="Ocultar anteriores">
-                      ${isHigh ? 'Ocultar anteriores' : `Ver ${older.length} anteriores`}
-                    </button>
-                  </div>
-                ` : ''}
-              `;
-            }
-
-            return `
-              <article class="card span-6 report-series-card ${isHigh ? 'is-highlighted' : ''}" id="estudio-${escapeHTML(est.slug)}">
-                <div>
-                  <div class="flex-row-start" style="align-items: flex-start;">
-                    <div class="icon-box lg ${toneClass}">${iconSvg}</div>
-                    <div>
-                      <div class="card-section-tag">Estudio Especial &bull; ${totalFiles} archivos</div>
-                      <h2 class="card-title lg">${escapeHTML(est.displayTitle)}</h2>
-                    </div>
-                  </div>
-                  <p class="metric-subtext" style="margin: 10px 0 15px;">${escapeHTML(est.desc)}</p>
-                  ${bodyHTML}
-                </div>
-              </article>
-            `;
-          }).join('')}
+                  return `
+                    <article class="card report-series-card report-carousel-slide ${isHigh ? 'is-highlighted' : ''}" id="estudio-${escapeHTML(est.slug)}">
+                      <div>
+                        <div class="flex-row-start" style="align-items: center;">
+                          <div class="icon-box lg ${toneClass}">${iconSvg}</div>
+                          <div>
+                            <h2 class="card-title lg">${escapeHTML(est.displayTitle)} <span class="card-section-tag card-inline-meta">&bull; ${totalFiles} archivos</span></h2>
+                          </div>
+                        </div>
+                        <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(est.desc)}</p>
+                        ${bodyHTML}
+                      </div>
+                      ${footerHTML}
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <button type="button" class="report-carousel-arrow" id="estCarouselNext" aria-label="Ver estudio siguiente">&#8594;</button>
+            <div class="report-carousel-footer">
+              <span id="estCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+            </div>
+          </section>
         </div>
       </div>
     `;
 
     bindStageCopyAnchor(stageEl);
-    stageEl.querySelectorAll('[data-est-drawer]').forEach(btn => {
+    const estInitialIdx = Math.max(0, DATA.estudiosEspeciales.findIndex(e => e.slug === highlightSlug));
+    const estCarouselCtrl = createCarouselController({
+      viewportId: 'estCarouselViewport',
+      trackId: 'estSeriesContainer',
+      prevBtnId: 'estCarouselPrev',
+      nextBtnId: 'estCarouselNext',
+      positionId: 'estCarouselPosition',
+      unitLabel: 'estudios',
+      idPrefix: 'estudio-',
+      menuBtnSelector: '#estMenuFilter .segment-btn',
+      menuAttr: 'data-est-slug'
+    });
+    estCarouselCtrl.setupClones(estInitialIdx);
+
+    stageEl.querySelectorAll('#estMenuFilter .segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const drawer = document.getElementById(btn.getAttribute('data-est-drawer'));
-        if (!drawer) return;
-        const open = drawer.classList.toggle('is-open');
-        btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
+        const slug = btn.getAttribute('data-est-slug');
+        if (slug) estCarouselCtrl.jumpToSlug(slug);
       });
+    });
+
+    stageEl.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-est-drawer]');
+      if (!btn) return;
+      const slide = btn.closest('.report-carousel-slide');
+      const drawer = slide?.querySelector('.report-history-drawer');
+      if (!drawer) return;
+      const open = drawer.classList.toggle('is-open');
+      btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
     });
   }
 
@@ -1213,7 +1504,7 @@
                     <h2 class="card-title lg">SIIAT — Alerta Temprana</h2>
                   </div>
                 </div>
-                <img src="images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 128px; width: auto; object-fit: contain;">
+                <img src="dei/images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 128px; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
                 Herramienta institucional desarrollada en la Dirección General de Planeación y Desarrollo (DGDP) para la detección oportuna de indicadores de riesgo académico, acompañamiento
@@ -1238,7 +1529,7 @@
                     <h2 class="card-title lg">UAA en Números</h2>
                   </div>
                 </div>
-                <img src="images/logo-med.png" alt="UAA en Números" style="height: 128px; width: auto; object-fit: contain;">
+                <img src="dei/images/logo-med.png" alt="UAA en Números" style="height: 128px; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
                 Visualización interactiva de los principales estadísticos de la Universidad Autónoma de Aguascalientes como matrícula, oferta,
@@ -1287,7 +1578,7 @@
                   <h2 class="card-title xl">${escapeHTML(DATA.nosotros.articulo)}</h2>
                 </div>
               </div>
-              <img src="images/DEI.png" alt="Departamento de Estadística Institucional" style="height: 40px; width: auto; object-fit: contain;">
+              <img src="dei/images/DEI.png" alt="Departamento de Estadística Institucional" style="height: 40px; width: auto; object-fit: contain;">
             </div>
 
             <div style="padding: 22px 26px; border-radius: 22px; background: rgba(255,255,255,0.88); border: 1px solid rgba(22,48,114,0.1); border-left: 5px solid var(--uaa-navy);">
