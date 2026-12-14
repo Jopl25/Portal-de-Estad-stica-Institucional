@@ -358,7 +358,7 @@
           <div class="block-lead-wrap">
             <p class="block-lead">
               Bienvenido al Portal de Estadística Institucional. Aquí podrás consultar información estadística sobre la Universidad Autónoma de Aguascalientes. Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
-              instantáneo para localizar cualquier documento oficial de la UAA.
+              de la barra superior para localizar cualquier documento oficial.
             </p>
             <div class="block-date">Acervo Vigente 2005 – 2027</div>
           </div>
@@ -412,7 +412,7 @@
             <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
               <div>
                 <div class="mini-num counter" data-target="19">0</div>
-                <div class="mini-label">Publicaciones</div>
+                <div class="mini-label">Folletos de Información Institucional</div>
               </div>
               <div class="mini-sub"><span>Folletos 2005 – 2026</span><span>Ver detalle &#8594;</span></div>
             </button>
@@ -503,7 +503,6 @@
                 <div class="flex-row-start">
                   <div class="icon-box icon-teal">${ICONS.building}</div>
                   <div>
-                    <div class="card-section-tag">10 Centros Académicos</div>
                     <h2 class="card-title lg">Por Centro Académico</h2>
                   </div>
                 </div>
@@ -597,7 +596,6 @@
           <div class="flex-row-start">
             <div class="icon-box icon-navy">${ICONS['chart-bar']}</div>
             <div>
-              <div class="card-section-tag">Alcance General Universitario</div>
               <h2 class="card-title lg">Informe Institucional</h2>
             </div>
           </div>

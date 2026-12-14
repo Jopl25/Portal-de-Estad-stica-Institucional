@@ -2219,7 +2219,7 @@ body::after {
 .trim-split-cards {
     grid-column: span 12;
     display: grid;
-    grid-template-columns: minmax(290px, 0.65fr) minmax(0, 1.35fr);
+    grid-template-columns: minmax(320px, 0.72fr) minmax(0, 1.28fr);
     gap: clamp(16px, 1.8vw, 22px);
     align-items: stretch;
 }
@@ -2234,11 +2234,17 @@ body::after {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: 10px;
+    padding: 12px 14px;
     border-radius: 18px;
     background: linear-gradient(135deg, rgba(22, 48, 114, 0.07) 0%, rgba(249, 177, 34, 0.12) 100%);
     border: 1px solid rgba(22, 48, 114, 0.11);
+}
+
+.trim-featured-latest .cta-btn-navy,
+.trim-card-col .center-count-badge {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .trim-latest-eyebrow {
@@ -2252,7 +2258,7 @@ body::after {
 
 .trim-latest-period {
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
     color: var(--uaa-navy);
     margin-top: 2px;
