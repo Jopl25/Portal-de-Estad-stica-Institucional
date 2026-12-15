@@ -3858,7 +3858,7 @@ window.PORTAL_DEI_DATA = {
     "aprobadoPor": "Director Gral. de Planeación y Desarrollo"
   },
   "contacto": {
-    "correo": "rosalva.ortega@edu.uaa.mx",
+    "correo": "estadistica.institucional@edu.uaa.mx",
     "telefono": "(449) 910-7400",
     "extension": "Extensión: 35112",
     "direccion": "Av. Universidad # 940, Ciudad Universitaria, C.P. 20100, Aguascalientes, Ags., México.",

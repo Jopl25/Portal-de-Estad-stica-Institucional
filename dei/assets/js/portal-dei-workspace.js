@@ -53,6 +53,8 @@
     'bar-chart-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
     server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>',
     org: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
+    laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
   };
@@ -343,16 +345,18 @@
       latestOferta && { cat: 'Oferta Educativa', label: latestOferta.label, href: latestOferta.href, format: 'PDF' },
       latestMat && { cat: 'Matrícula Estudiantil', label: latestMat.label.replace(/\s+/g, ' '), href: latestMat.href, format: 'PDF' },
       latestFolleto && { cat: 'Publicaciones', label: latestFolleto.label, href: latestFolleto.href, format: 'PDF' },
-      latestPlanta && latestPlanta.files[0] && { cat: `Planta Física ${latestPlanta.period}`, label: `Base de datos Excel (${latestPlanta.period})`, href: latestPlanta.files[0].href, format: 'XLSX' },
-      latestSocio && { cat: 'Nivel Socioeconómico', label: latestSocio.label, href: latestSocio.href, format: 'PDF' }
+      latestPlanta && latestPlanta.files[0] && { cat: `Planta Física ${latestPlanta.period}`, label: `Base de datos Excel (${latestPlanta.period})`, href: latestPlanta.files[0].href, format: 'XLSX' }
     ].filter(Boolean);
 
     stageEl.innerHTML = `
       <div class="stage-view-animate">
         <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">DEI</span>
-            <span>Dirección General de Planeación y Desarrollo</span>
+          <div class="block-header-top">
+            <div class="block-tag">
+              <span class="tag-num">DEI</span>
+              <span>Dirección General de Planeación y Desarrollo</span>
+            </div>
+            <div class="block-date">Acervo Vigente 2005 – 2027</div>
           </div>
           <h1 class="block-title">Portal de Estadística Institucional</h1>
           <div class="block-lead-wrap">
@@ -360,7 +364,6 @@
               Bienvenido al Portal de Estadística Institucional. Aquí podrás consultar información estadística sobre la Universidad Autónoma de Aguascalientes. Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
               de la barra superior para localizar cualquier documento oficial.
             </p>
-            <div class="block-date">Acervo Vigente 2005 – 2027</div>
           </div>
         </header>
 
@@ -368,7 +371,7 @@
           <!-- Hero métrico estilo UAA en Números -->
           <article class="card span-12 card-hero-metric">
             <div class="hero-metric-content">
-              <div style="max-width: 580px;">
+              <div style="flex: 1; min-width: 260px;">
                 <div class="card-section-tag" style="color: var(--uaa-teal);">Repositorio Estadístico Oficial</div>
                 <h2 class="card-title xl" style="font-size: clamp(20px, 2.2vw, 24px); margin-bottom: 8px;">
                   Información cuantitativa para la planeación y toma de decisiones
@@ -378,7 +381,7 @@
                   generacionales, estudios especiales y folletos anuales de información.
                 </p>
               </div>
-              <div style="text-align: right;">
+              <div style="text-align: right; flex-shrink: 0;">
                 <div class="hero-metric-num counter" data-target="${TOTAL_OFFICIAL_DOCS}">0</div>
                 <div style="font-size: 13px; font-weight: 700; color: var(--uaa-teal); margin-top: 2px;">Documentos oficiales disponibles</div>
                 <div class="hero-metric-bar-yellow"></div>
@@ -390,28 +393,40 @@
           <div class="overview-modules-grid">
             <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
               <div>
-                <div class="mini-num counter" data-target="212">0</div>
+                <div class="mini-top-row">
+                  <div class="mini-num counter" data-target="212">0</div>
+                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
+                </div>
                 <div class="mini-label">Informes Trimestrales</div>
               </div>
               <div class="mini-sub"><span>Institucional y 10 Centros</span><span>Ver detalle &#8594;</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="reportes">
               <div>
-                <div class="mini-num counter" data-target="292">0</div>
+                <div class="mini-top-row">
+                  <div class="mini-num counter" data-target="292">0</div>
+                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
+                </div>
                 <div class="mini-label">Reportes Educativos</div>
               </div>
               <div class="mini-sub"><span>12 series estadísticas</span><span>Ver detalle &#8594;</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="estudios">
               <div>
-                <div class="mini-num counter" data-target="31">0</div>
+                <div class="mini-top-row">
+                  <div class="mini-num counter" data-target="31">0</div>
+                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
+                </div>
                 <div class="mini-label">Estudios Especiales</div>
               </div>
               <div class="mini-sub"><span>PDF y bases Excel</span><span>Ver detalle &#8594;</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
               <div>
-                <div class="mini-num counter" data-target="19">0</div>
+                <div class="mini-top-row">
+                  <div class="mini-num counter" data-target="19">0</div>
+                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
+                </div>
                 <div class="mini-label">Folletos de Información Institucional</div>
               </div>
               <div class="mini-sub"><span>Folletos 2005 – 2026</span><span>Ver detalle &#8594;</span></div>
@@ -420,14 +435,11 @@
 
           <!-- Ediciones más recientes destacadas -->
           <article class="card span-12">
-            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 14px;">
-              <div>
+            <div class="quick-recent-grid">
+              <div class="quick-recent-heading">
                 <div class="card-section-tag">Consulta Rápida</div>
                 <h3 class="card-title lg">Últimas Ediciones publicadas</h3>
               </div>
-              <span class="center-count-badge">Acceso en 1 clic</span>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px;">
               ${quickRecent.map(item => `
                 <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
                   <span class="quick-doc-icon ${item.format === 'XLSX' ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
@@ -437,7 +449,6 @@
                     <div class="search-result-cat">${escapeHTML(item.cat)}</div>
                     <div class="search-result-title">${escapeHTML(item.label)}</div>
                   </div>
-                  <span class="doc-format-badge ${item.format === 'XLSX' ? 'doc-format-badge--xlsx' : 'doc-format-badge--pdf'}">${escapeHTML(item.format)}</span>
                 </a>
               `).join('')}
             </div>
@@ -1495,15 +1506,8 @@
         <div class="stage-grid">
           <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
             <div>
-              <div class="flex-row-between" style="align-items: center; margin-bottom: 16px;">
-                <div class="flex-row-start">
-                  <div class="icon-box lg icon-teal">${ICONS.server}</div>
-                  <div>
-                    <div class="card-section-tag">Plataforma ESIIMA</div>
-                    <h2 class="card-title lg">SIIAT — Alerta Temprana</h2>
-                  </div>
-                </div>
-                <img src="dei/images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 128px; width: auto; object-fit: contain;">
+              <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
+                <img src="dei/images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
                 Herramienta institucional desarrollada en la Dirección General de Planeación y Desarrollo (DGDP) para la detección oportuna de indicadores de riesgo académico, acompañamiento
@@ -1520,15 +1524,8 @@
 
           <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
             <div>
-              <div class="flex-row-between" style="align-items: center; margin-bottom: 16px;">
-                <div class="flex-row-start">
-                  <div class="icon-box lg icon-gold">${ICONS['chart-bar']}</div>
-                  <div>
-                    <div class="card-section-tag">Tablero Ejecutivo Público</div>
-                    <h2 class="card-title lg">UAA en Números</h2>
-                  </div>
-                </div>
-                <img src="dei/images/logo-med.png" alt="UAA en Números" style="height: 128px; width: auto; object-fit: contain;">
+              <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
+                <img src="dei/images/logo-med.png" alt="UAA en Números" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
               </div>
               <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
                 Visualización interactiva de los principales estadísticos de la Universidad Autónoma de Aguascalientes como matrícula, oferta,
@@ -1638,15 +1635,21 @@
 
             <div class="org-chart-stage" role="img" aria-label="Organigrama del Departamento de Estadística Institucional">
               <div class="org-node org-node--top">
-                <span class="org-node-tag">Dirección General</span>
-                <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+                <div class="org-node-icon" aria-hidden="true">${ICONS.building}</div>
+                <div class="org-node-body">
+                  <span class="org-node-tag">Dirección General</span>
+                  <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+                </div>
               </div>
 
               <div class="org-stem-v"></div>
 
               <div class="org-node org-node--chief">
-                <span class="org-node-tag">Jefatura de Departamento</span>
-                <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+                <div class="org-node-icon" aria-hidden="true">${ICONS.org}</div>
+                <div class="org-node-body">
+                  <span class="org-node-tag">Jefatura de Departamento</span>
+                  <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+                </div>
               </div>
 
               <div class="org-staff-branch">
@@ -1655,22 +1658,31 @@
                 <div class="org-staff-right">
                   <div class="org-stem-h"></div>
                   <div class="org-node org-node--staff">
-                    <span class="org-node-tag">Apoyo Administrativo</span>
-                    <div class="org-node-role" style="font-size: 12.5px;">Auxiliar Administrativo</div>
+                    <div class="org-node-icon" aria-hidden="true">${ICONS.folder}</div>
+                    <div class="org-node-body">
+                      <span class="org-node-tag">Apoyo Administrativo</span>
+                      <div class="org-node-role">Auxiliar Administrativo</div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div class="org-node">
-                <span class="org-node-tag">Área Operativa</span>
-                <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+              <div class="org-node org-node--ops">
+                <div class="org-node-icon" aria-hidden="true">${ICONS['chart-bar']}</div>
+                <div class="org-node-body">
+                  <span class="org-node-tag">Área Operativa</span>
+                  <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+                </div>
               </div>
 
               <div class="org-stem-v"></div>
 
-              <div class="org-node" style="max-width: 280px;">
-                <span class="org-node-tag">Soporte Operativo</span>
-                <div class="org-node-role" style="font-size: 12.5px;">Asistente del Departamento</div>
+              <div class="org-node org-node--support">
+                <div class="org-node-icon" aria-hidden="true">${ICONS.laptop}</div>
+                <div class="org-node-body">
+                  <span class="org-node-tag">Soporte Operativo</span>
+                  <div class="org-node-role">Asistente del Departamento</div>
+                </div>
               </div>
             </div>
 
