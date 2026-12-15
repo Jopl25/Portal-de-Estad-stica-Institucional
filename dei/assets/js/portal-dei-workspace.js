@@ -165,31 +165,39 @@
     }
   });
 
+  function getOfficeViewerUrl(localPath, mode = 'embed') {
+    const cleanPath = String(localPath || '').replace(/ /g, '%20');
+    const absoluteUrl = new URL(cleanPath, window.location.href).href;
+    const endpoint = mode === 'view' ? 'view.aspx' : 'embed.aspx';
+    return `https://view.officeapps.live.com/op/${endpoint}?src=${encodeURIComponent(absoluteUrl)}`;
+  }
+
   const NSE_PRESENTATIONS = [
     {
       id: 'nse-amai',
       title: 'NSE Regla AMAI 2015-2025',
       tag: 'Impacto NSE en Eficiencia Terminal • Presentación 1 de 3',
       subtitle: 'Estudio de Nivel Socioeconómico que analiza las cohortes 2015–2025.',
-      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={640ec0e8-e896-4c97-b8c6-83d210969f46}&action=embedview&wdAr=1.7777777777777777'
+      localPath: 'dei/assets/doc/Presentaciones/NSE UAA REGLA AMAI - larga.pptx'
     },
     {
       id: 'nse-ml',
       title: 'Modelo ML: NSE y Eficiencia Terminal',
       tag: 'Impacto NSE en Eficiencia Terminal • Presentación 2 de 3',
       subtitle: 'Modelo de Machine Learning para entender la relación entre NSE y su impacto en la eficiencia terminal.',
-      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={d09401ba-d5dc-47a2-a4ea-c51f3cc834ca}&action=embedview&wdAr=1.7777777777777777'
+      localPath: 'dei/assets/doc/Presentaciones/ML - NSE Y EFICIENCIA TERMINAL v3.pptx'
     },
     {
       id: 'et-factores',
       title: 'Exploración de Factores Asociados a la Eficiencia Terminal',
       tag: 'Impacto NSE en Eficiencia Terminal • Presentación 3 de 3',
       subtitle: 'Estudio inicial para determinar si los factores asociados a la eficiencia terminal son determinantes o no.',
-      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={ef765723-eaf5-4897-97c3-01af484c0aea}&action=embedview&wdAr=1.7777777777777777'
+      localPath: 'dei/assets/doc/Presentaciones/NSE HIGHLIGHTS - larga.pptx'
     }
   ];
 
   NSE_PRESENTATIONS.forEach(pres => {
+    const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
     registerSearchItem({
       category: 'Estudios Especiales',
       moduleKey: 'estudios',
@@ -197,9 +205,9 @@
       title: `Impacto NSE en Eficiencia Terminal — ${pres.title}`,
       scope: 'Proyecto de Investigación',
       period: 'Presentación Interactiva',
-      href: pres.embedUrl,
+      href: isLocalHost ? pres.localPath : getOfficeViewerUrl(pres.localPath, 'view'),
       format: 'WEB',
-      keywords: `nivel socioeconomico amai ml machine learning eficiencia terminal factores determinantes presentacion ${pres.title}`
+      keywords: `nivel socioeconomico amai ml machine learning eficiencia terminal factores determinantes presentacion pptx ${pres.title}`
     });
   });
 
@@ -1499,10 +1507,13 @@
           const extLink = document.getElementById('presentacionExternalLink');
           const titleEl = document.getElementById('modalPresTitle');
           const tagEl = document.getElementById('modalPresTag');
+          const embedUrl = getOfficeViewerUrl(pres.localPath, 'embed');
+          const viewUrl = getOfficeViewerUrl(pres.localPath, 'view');
+          const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
           if (titleEl) titleEl.textContent = pres.title;
           if (tagEl) tagEl.textContent = pres.tag;
-          if (extLink) extLink.href = pres.embedUrl;
-          if (iframe) iframe.setAttribute('src', pres.embedUrl);
+          if (extLink) extLink.href = isLocalHost ? safeHref(pres.localPath) : viewUrl;
+          if (iframe) iframe.setAttribute('src', embedUrl);
         });
         return;
       }
