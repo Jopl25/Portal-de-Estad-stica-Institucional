@@ -55,6 +55,7 @@
     org: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"></rect><rect x="2" y="17" width="6" height="5" rx="1"></rect><rect x="16" y="17" width="6" height="5" rx="1"></rect><path d="M12 7v5M5 17v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path></svg>',
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
     laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>',
+    presentation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><polygon points="10 7 15 10 10 13 10 7"></polygon></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
   };
@@ -164,6 +165,44 @@
     }
   });
 
+  const NSE_PRESENTATIONS = [
+    {
+      id: 'nse-amai',
+      title: 'NSE Regla AMAI 2015-2025',
+      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 1 de 3',
+      subtitle: 'Estudio de Nivel Socioeconómico que analiza las cohortes 2015–2025.',
+      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={640ec0e8-e896-4c97-b8c6-83d210969f46}&action=embedview&wdAr=1.7777777777777777'
+    },
+    {
+      id: 'nse-ml',
+      title: 'Modelo ML: NSE y Eficiencia Terminal',
+      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 2 de 3',
+      subtitle: 'Modelo de Machine Learning para entender la relación entre NSE y su impacto en la eficiencia terminal.',
+      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={d09401ba-d5dc-47a2-a4ea-c51f3cc834ca}&action=embedview&wdAr=1.7777777777777777'
+    },
+    {
+      id: 'et-factores',
+      title: 'Exploración de Factores Asociados a la Eficiencia Terminal',
+      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 3 de 3',
+      subtitle: 'Estudio inicial para determinar si los factores asociados a la eficiencia terminal son determinantes o no.',
+      embedUrl: 'https://eduuaa-my.sharepoint.com/personal/estadistica_institucional_edu_uaa_mx/_layouts/15/Doc.aspx?sourcedoc={ef765723-eaf5-4897-97c3-01af484c0aea}&action=embedview&wdAr=1.7777777777777777'
+    }
+  ];
+
+  NSE_PRESENTATIONS.forEach(pres => {
+    registerSearchItem({
+      category: 'Estudios Especiales',
+      moduleKey: 'estudios',
+      slug: 'impacto-nse-et',
+      title: `Impacto NSE en Eficiencia Terminal — ${pres.title}`,
+      scope: 'Proyecto de Investigación',
+      period: 'Presentación Interactiva',
+      href: pres.embedUrl,
+      format: 'WEB',
+      keywords: `nivel socioeconomico amai ml machine learning eficiencia terminal factores determinantes presentacion ${pres.title}`
+    });
+  });
+
   DATA.estudiosEspeciales.forEach(est => {
     est.entries.forEach(entry => {
       entry.files.forEach(f => {
@@ -215,7 +254,7 @@
       period: plat.subtitle,
       href: plat.href,
       format: 'WEB',
-      keywords: 'sistema plataforma tablero interactivo alerta temprana siiat uaa en numeros'
+      keywords: 'sistema plataforma tablero interactivo alerta temprana siiat uaa en numeros dashboard eficiencia terminal'
     });
   });
 
@@ -261,11 +300,15 @@
 
   const STATISTICAL_MODULES = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat']);
 
+  let activeSystemItem = 'siiat';
+
   function updateNavHighlight(view) {
     // Actualizar botones de módulos en la barra izquierda
     document.querySelectorAll('.module-nav-btn').forEach(btn => {
-      // Solo un bloque puede verse seleccionado: los enlaces externos (UAA en Números) abren otra pestaña y no se marcan.
-      const isMatch = !btn.dataset.system && btn.getAttribute('data-module') === view;
+      // Solo un bloque puede verse seleccionado a la vez
+      const mod = btn.getAttribute('data-module');
+      const sysId = btn.getAttribute('data-system-id');
+      const isMatch = !btn.dataset.system && mod === view && (!sysId || sysId === activeSystemItem);
       btn.classList.toggle('is-active', isMatch);
       btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
     });
@@ -371,7 +414,17 @@
           <!-- Hero métrico estilo UAA en Números -->
           <article class="card span-12 card-hero-metric">
             <div class="hero-metric-content">
-              <div style="flex: 1; min-width: 260px;">
+              <div class="hero-metric-icon-panel" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 12H28L34 18V38C34 39.6 32.6 41 31 41H12C10.4 41 9 39.6 9 38V15C9 13.4 10.4 12 12 12Z" fill="rgba(21,96,130,0.08)"/>
+                  <path d="M16 7H32L38 13V33C38 34.6 36.6 36 35 36H16C14.4 36 13 34.6 13 33V10C13 8.4 14.4 7 16 7Z" fill="#ffffff"/>
+                  <path d="M32 7V13H38" fill="rgba(21,96,130,0.12)"/>
+                  <line x1="19" y1="19" x2="31" y2="19"/>
+                  <line x1="19" y1="24" x2="31" y2="24"/>
+                  <line x1="19" y1="29" x2="27" y2="29"/>
+                </svg>
+              </div>
+              <div class="hero-metric-text-col">
                 <div class="card-section-tag" style="color: var(--uaa-teal);">Repositorio Estadístico Oficial</div>
                 <h2 class="card-title xl" style="font-size: clamp(20px, 2.2vw, 24px); margin-bottom: 8px;">
                   Información cuantitativa para la planeación y toma de decisiones
@@ -381,7 +434,7 @@
                   generacionales, estudios especiales y folletos anuales de información.
                 </p>
               </div>
-              <div style="text-align: right; flex-shrink: 0;">
+              <div class="hero-metric-count-col">
                 <div class="hero-metric-num counter" data-target="${TOTAL_OFFICIAL_DOCS}">0</div>
                 <div style="font-size: 13px; font-weight: 700; color: var(--uaa-teal); margin-top: 2px;">Documentos oficiales disponibles</div>
                 <div class="hero-metric-bar-yellow"></div>
@@ -394,8 +447,8 @@
             <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
               <div>
                 <div class="mini-top-row">
-                  <div class="mini-num counter" data-target="212">0</div>
                   <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
+                  <div class="mini-num counter" data-target="212">0</div>
                 </div>
                 <div class="mini-label">Informes Trimestrales</div>
               </div>
@@ -404,8 +457,8 @@
             <button type="button" class="card-mini-btn" data-goto-module="reportes">
               <div>
                 <div class="mini-top-row">
-                  <div class="mini-num counter" data-target="292">0</div>
                   <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
+                  <div class="mini-num counter" data-target="292">0</div>
                 </div>
                 <div class="mini-label">Reportes Educativos</div>
               </div>
@@ -414,8 +467,8 @@
             <button type="button" class="card-mini-btn" data-goto-module="estudios">
               <div>
                 <div class="mini-top-row">
-                  <div class="mini-num counter" data-target="31">0</div>
                   <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
+                  <div class="mini-num counter" data-target="31">0</div>
                 </div>
                 <div class="mini-label">Estudios Especiales</div>
               </div>
@@ -424,8 +477,8 @@
             <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
               <div>
                 <div class="mini-top-row">
-                  <div class="mini-num counter" data-target="19">0</div>
                   <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
+                  <div class="mini-num counter" data-target="19">0</div>
                 </div>
                 <div class="mini-label">Folletos de Información Institucional</div>
               </div>
@@ -1278,7 +1331,7 @@
               Investigaciones institucionales sobre el perfil socioeconómico y demográfico estudiantil, inventario de
               <strong>planta física</strong> (en PDF y Excel) y análisis de demanda por carrera.
             </p>
-            <div class="block-date">2011 – 2026 &bull; 31 Documentos</div>
+            <div class="block-date">2011 – 2026 &bull; 31 Documentos &bull; 3 Presentaciones</div>
           </div>
         </header>
 
@@ -1288,6 +1341,7 @@
               const isSelected = highlightSlug ? est.slug === highlightSlug : idx === 0;
               return `<button type="button" class="segment-btn ${isSelected ? 'active' : ''}" data-est-slug="${escapeHTML(est.slug)}">${escapeHTML(est.displayTitle)}</button>`;
             }).join('')}
+            <button type="button" class="segment-btn ${highlightSlug === 'impacto-nse-et' ? 'active' : ''}" data-est-slug="impacto-nse-et">Impacto NSE en Eficiencia Terminal</button>
           </nav>
 
           <section class="report-carousel" aria-label="Estudios especiales disponibles">
@@ -1372,6 +1426,34 @@
                     </article>
                   `;
                 }).join('')}
+                <article class="card report-series-card report-carousel-slide is-wide-slide ${highlightSlug === 'impacto-nse-et' ? 'is-highlighted' : ''}" id="estudio-impacto-nse-et">
+                  <div>
+                    <div class="flex-row-start" style="align-items: center;">
+                      <div class="icon-box lg icon-navy">${ICONS.presentation}</div>
+                      <div>
+                        <h2 class="card-title lg">Impacto NSE en Eficiencia Terminal <span class="card-section-tag card-inline-meta">&bull; 3 presentaciones</span></h2>
+                      </div>
+                    </div>
+                    <p class="metric-subtext" style="margin: 10px 0 14px;">
+                      Proyectos de análisis cuantitativo y modelado sobre la relación entre el nivel socioeconómico y la eficiencia terminal.
+                    </p>
+                    <div class="est-presentations-list">
+                      ${NSE_PRESENTATIONS.map(pres => `
+                        <button type="button" class="est-featured-presentation" data-open-presentation="${escapeHTML(pres.id)}">
+                          <span class="est-pres-left">
+                            <span class="est-pres-icon" aria-hidden="true">${ICONS.presentation}</span>
+                            <span>
+                              <span class="est-pres-title" style="display: block;">${escapeHTML(pres.title)}</span>
+                              <span class="est-pres-sub" style="display: block;">${escapeHTML(pres.subtitle)}</span>
+                            </span>
+                          </span>
+                          <span class="est-pres-cta">Ver &#8599;</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div style="padding-top: 6px;"><div class="hero-metric-bar-yellow" style="max-width: 90px;"></div></div>
+                </article>
               </div>
             </div>
             <button type="button" class="report-carousel-arrow" id="estCarouselNext" aria-label="Ver estudio siguiente">&#8594;</button>
@@ -1384,7 +1466,9 @@
     `;
 
     bindStageCopyAnchor(stageEl);
-    const estInitialIdx = Math.max(0, DATA.estudiosEspeciales.findIndex(e => e.slug === highlightSlug));
+    const estInitialIdx = highlightSlug === 'impacto-nse-et'
+      ? DATA.estudiosEspeciales.length
+      : Math.max(0, DATA.estudiosEspeciales.findIndex(e => e.slug === highlightSlug));
     const estCarouselCtrl = createCarouselController({
       viewportId: 'estCarouselViewport',
       trackId: 'estSeriesContainer',
@@ -1406,6 +1490,22 @@
     });
 
     stageEl.addEventListener('click', (event) => {
+      const presBtn = event.target.closest('[data-open-presentation]');
+      if (presBtn) {
+        const presId = presBtn.getAttribute('data-open-presentation');
+        const pres = NSE_PRESENTATIONS.find(p => p.id === presId) || NSE_PRESENTATIONS[0];
+        openModal('modalPresentacion', () => {
+          const iframe = document.getElementById('presentacionIframe');
+          const extLink = document.getElementById('presentacionExternalLink');
+          const titleEl = document.getElementById('modalPresTitle');
+          const tagEl = document.getElementById('modalPresTag');
+          if (titleEl) titleEl.textContent = pres.title;
+          if (tagEl) tagEl.textContent = pres.tag;
+          if (extLink) extLink.href = pres.embedUrl;
+          if (iframe) iframe.setAttribute('src', pres.embedUrl);
+        });
+        return;
+      }
       const btn = event.target.closest('[data-est-drawer]');
       if (!btn) return;
       const slide = btn.closest('.report-carousel-slide');
@@ -1504,7 +1604,7 @@
         </header>
 
         <div class="stage-grid">
-          <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
+          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
             <div>
               <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
                 <img src="dei/images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
@@ -1522,7 +1622,7 @@
             </div>
           </article>
 
-          <article class="card span-6 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
+          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
             <div>
               <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
                 <img src="dei/images/logo-med.png" alt="UAA en Números" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
@@ -1536,6 +1636,23 @@
               <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
               <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
                 Explorar UAA en Números &#8599;
+              </a>
+            </div>
+          </article>
+
+          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(22,48,114,0.07) 100%);">
+            <div>
+              <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
+                <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" alt="Dashboard Eficiencia Terminal" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
+              </div>
+              <p class="metric-subtext" style="font-size: 14px; margin-bottom: 18px;">
+                Tablero interactivo para el seguimiento de indicadores de eficiencia terminal, rezago y trayectoria académica en la Universidad Autónoma de Aguascalientes.
+              </p>
+            </div>
+            <div>
+              <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
+              <a href="https://prueba-celular-et.vercel.app/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+                Explorar Dashboard &#8599;
               </a>
             </div>
           </article>
@@ -1903,6 +2020,7 @@
       // Enlaces externos: se abren en otra pestaña sin cambiar el bloque seleccionado.
       if (btn.dataset.system) return;
       activeExternalSystem = '';
+      if (btn.dataset.systemId) activeSystemItem = btn.dataset.systemId;
       selectView(btn.getAttribute('data-module'), { fromUserClick: true });
     });
   });
@@ -1961,6 +2079,7 @@
   bindModalDismiss('modalSpotlight', 'closeModalSpotlight');
   bindModalDismiss('modalTrimestrales', 'closeModalTrimestrales');
   bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
+  bindModalDismiss('modalPresentacion', 'closeModalPresentacion');
 
   // Spotlight modal
   const spotlightInput = document.getElementById('spotlightInput');

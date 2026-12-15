@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Georama:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-15a">
+  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-15h">
 </head>
 
 <body>
@@ -173,7 +173,7 @@
           <ul class="module-nav-list">
             <li class="system-nav-item">
               <button type="button" class="module-nav-btn" role="tab" aria-selected="false"
-                data-module="siiat">
+                data-module="siiat" data-system-id="siiat">
                 <span class="module-icon-wrap" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round">
@@ -195,7 +195,7 @@
               
             </li>
             <li class="system-nav-item">
-              <button type="button" class="module-nav-btn system-uaa-btn" role="tab" aria-selected="false" data-module="siiat" title="Ver resumen de Sistemas Institucionales">
+              <button type="button" class="module-nav-btn system-uaa-btn" role="tab" aria-selected="false" data-module="siiat" data-system-id="uaa-en-numeros" title="Ver resumen de Sistemas Institucionales">
                 <span class="module-icon-wrap" aria-hidden="true">
                   <img src="dei/images/logo-med.png" class="system-logo-full system-logo-normal" alt="">
                   <img src="dei/images/DGPD-Estadistica-Institucional/uaa%20en%20numeros-06.png" class="system-logo-short system-logo-normal" alt="">
@@ -208,6 +208,20 @@
                 
               </button>
               <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir UAA en Números en una pestaña nueva" title="Abrir UAA en Números">&#8599;</a>
+            </li>
+            <li class="system-nav-item">
+              <button type="button" class="module-nav-btn system-et-btn" role="tab" aria-selected="false" data-module="siiat" data-system-id="dashboard-eficiencia-terminal" title="Ver resumen de Sistemas Institucionales">
+                <span class="module-icon-wrap" aria-hidden="true">
+                  <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" class="system-logo-full system-logo-normal" alt="">
+                  <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" class="system-logo-short system-logo-normal" alt="">
+                  <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" class="system-logo-full system-logo-white system-logo-invert" alt="">
+                </span>
+                <span class="module-text-wrap">
+                  <span class="module-title">Dashboard · Eficiencia Terminal</span>
+                  <span class="module-sub">Tablero interactivo</span>
+                </span>
+              </button>
+              <a href="https://prueba-celular-et.vercel.app/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir Dashboard Eficiencia Terminal en una pestaña nueva" title="Abrir Dashboard Eficiencia Terminal">&#8599;</a>
             </li>
           </ul>
         </div>
@@ -334,6 +348,30 @@
     </div>
   </div>
 
+  <!-- =====================================================
+       MODAL 4: VISOR DE PRESENTACIÓN (MODO PRESENTACIÓN ONEDRIVE)
+       ===================================================== -->
+  <div class="glass-modal-overlay" id="modalPresentacion" role="dialog" aria-modal="true" aria-labelledby="modalPresTitle">
+    <div class="glass-modal" style="max-width: 1080px; width: 95vw; height: 88vh;">
+      <div class="modal-header">
+        <div>
+          <div class="card-section-tag" id="modalPresTag">Presentación Interactiva &bull; Nivel Socioeconómico</div>
+          <h2 class="modal-title" id="modalPresTitle">NSE Regla AMAI 2015-2025</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <a id="presentacionExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="drawer-toggle-btn">
+            Abrir en pestaña nueva &#8599;
+          </a>
+          <button type="button" id="closeModalPresentacion" class="close-btn" aria-label="Cerrar presentación">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column;">
+        <iframe id="presentacionIframe" title="Presentación NSE Regla AMAI 2015-2025" allowfullscreen
+          style="width: 100%; flex: 1; border: none; min-height: 500px; background: #f8fafc;"></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST DE NOTIFICACIÓN -->
   <div id="copyToast" class="copy-toast" aria-live="polite">
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -344,7 +382,7 @@
   </div>
 
   <script src="dei/assets/js/portal-dei-data.js?v=2026-12-10h"></script>
-  <script src="dei/assets/js/portal-dei-workspace.js?v=2026-12-15a"></script>
+  <script src="dei/assets/js/portal-dei-workspace.js?v=2026-12-15h"></script>
 </body>
 
 </html>

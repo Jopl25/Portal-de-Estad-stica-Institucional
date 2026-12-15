@@ -3840,6 +3840,16 @@ window.PORTAL_DEI_DATA = {
       "desc": "Acceso oficial al sistema para la detección oportuna de factores de riesgo académico, acompañamiento tutorial y fortalecimiento de la permanencia escolar.",
       "href": "https://esiima.uaa.mx/siiat/",
       "cta": "Ingresar al SIIAT"
+    },
+    {
+      "id": "dashboard-eficiencia-terminal",
+      "tag": "Tablero Interactivo",
+      "title": "Dashboard · Eficiencia Terminal",
+      "subtitle": "Indicadores de eficiencia terminal y trayectoria",
+      "desc": "Tablero interactivo para el seguimiento de indicadores de eficiencia terminal, rezago y trayectoria académica en la Universidad Autónoma de Aguascalientes.",
+      "href": "https://prueba-celular-et.vercel.app/",
+      "cta": "Explorar Dashboard",
+      "logo": "dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png"
     }
   ],
   "nosotros": {
