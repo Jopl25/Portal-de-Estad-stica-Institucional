@@ -56,11 +56,13 @@
     folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
     laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>',
     presentation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><polygon points="10 7 15 10 10 13 10 7"></polygon></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
   };
 
-  function docPillHTML(doc, { isLatest = false, customLabel = null } = {}) {
+  function docPillHTML(doc, { isLatest = false, customLabel = null, withQuickPreview = false, withDownload = false, previewScope = '' } = {}) {
     const isXlsx = doc.format === 'XLSX';
     const cls = [
       'doc-pill',
@@ -69,6 +71,17 @@
     ].filter(Boolean).join(' ');
     const icon = isXlsx ? ICONS.xlsx : ICONS.pdf;
     const text = customLabel || doc.label.replace(/\s+/g, ' ').trim();
+    if ((withQuickPreview && !isXlsx) || withDownload) {
+      const safeUrl = escapeHTML(safeHref(doc.href));
+      return `<div class="${cls} doc-pill--split">
+        <span class="doc-pill-main">${icon}<span>${escapeHTML(text)}</span></span>
+        <span class="doc-pill-actions">
+          ${withQuickPreview && !isXlsx ? `<button type="button" class="doc-pill-icon-btn" data-preview-pdf="${safeUrl}" data-preview-title="${escapeHTML(text)}" data-preview-scope="${escapeHTML(previewScope)}" title="Vista rápida" aria-label="Vista rápida de ${escapeHTML(text)}">${ICONS.eye}</button>` : ''}
+          ${!isXlsx ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="doc-pill-icon-btn" title="Abrir en pestaña nueva" aria-label="Abrir ${escapeHTML(text)} en pestaña nueva">&#8599;</a>` : ''}
+          ${withDownload ? `<a href="${safeUrl}" download class="doc-pill-icon-btn" title="Descargar ${escapeHTML(text)}" aria-label="Descargar ${escapeHTML(text)}">${ICONS.download}</a>` : ''}
+        </span>
+      </div>`;
+    }
     return `<a href="${escapeHTML(safeHref(doc.href))}" target="_blank" rel="noopener noreferrer" class="${cls}" title="Abrir ${escapeHTML(text)} (${doc.format})">
       ${icon}
       <span>${escapeHTML(text)}</span>
@@ -165,49 +178,41 @@
     }
   });
 
-  function getOfficeViewerUrl(localPath, mode = 'embed') {
-    const cleanPath = String(localPath || '').replace(/ /g, '%20');
-    const absoluteUrl = new URL(cleanPath, window.location.href).href;
-    const endpoint = mode === 'view' ? 'view.aspx' : 'embed.aspx';
-    return `https://view.officeapps.live.com/op/${endpoint}?src=${encodeURIComponent(absoluteUrl)}`;
-  }
-
   const NSE_PRESENTATIONS = [
     {
       id: 'nse-amai',
       title: 'NSE Regla AMAI 2015-2025',
-      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 1 de 3',
+      tag: 'Impacto NSE en Eficiencia Terminal • Documento 1 de 3',
       subtitle: 'Estudio de Nivel Socioeconómico que analiza las cohortes 2015–2025.',
-      localPath: 'dei/assets/doc/Presentaciones/NSE UAA REGLA AMAI - larga.pptx'
+      localPath: 'dei/assets/doc/NSE y Eficiencia/NSE UAA REGLA AMAI - larga.pdf'
     },
     {
       id: 'nse-ml',
       title: 'Modelo ML: NSE y Eficiencia Terminal',
-      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 2 de 3',
+      tag: 'Impacto NSE en Eficiencia Terminal • Documento 2 de 3',
       subtitle: 'Modelo de Machine Learning para entender la relación entre NSE y su impacto en la eficiencia terminal.',
-      localPath: 'dei/assets/doc/Presentaciones/ML - NSE Y EFICIENCIA TERMINAL v3.pptx'
+      localPath: 'dei/assets/doc/NSE y Eficiencia/ML - NSE Y EFICIENCIA TERMINAL v3.pdf'
     },
     {
       id: 'et-factores',
       title: 'Exploración de Factores Asociados a la Eficiencia Terminal',
-      tag: 'Impacto NSE en Eficiencia Terminal • Presentación 3 de 3',
+      tag: 'Impacto NSE en Eficiencia Terminal • Documento 3 de 3',
       subtitle: 'Estudio inicial para determinar si los factores asociados a la eficiencia terminal son determinantes o no.',
-      localPath: 'dei/assets/doc/Presentaciones/NSE HIGHLIGHTS - larga.pptx'
+      localPath: 'dei/assets/doc/NSE y Eficiencia/NSE HIGHLIGHTS - larga.pdf'
     }
   ];
 
   NSE_PRESENTATIONS.forEach(pres => {
-    const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
     registerSearchItem({
       category: 'Estudios Especiales',
       moduleKey: 'estudios',
       slug: 'impacto-nse-et',
       title: `Impacto NSE en Eficiencia Terminal — ${pres.title}`,
       scope: 'Proyecto de Investigación',
-      period: 'Presentación Interactiva',
-      href: isLocalHost ? pres.localPath : getOfficeViewerUrl(pres.localPath, 'view'),
-      format: 'WEB',
-      keywords: `nivel socioeconomico amai ml machine learning eficiencia terminal factores determinantes presentacion pptx ${pres.title}`
+      period: 'Estudio PDF',
+      href: pres.localPath,
+      format: 'PDF',
+      keywords: `nivel socioeconomico amai ml machine learning eficiencia terminal factores determinantes pdf ${pres.title}`
     });
   });
 
@@ -1378,7 +1383,10 @@
                             </div>
                             <div class="doc-pills-grid">
                               ${entry.files.map(f => docPillHTML(f, {
-                                customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label
+                                customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label,
+                                withQuickPreview: true,
+                                withDownload: true,
+                                previewScope: est.displayTitle
                               })).join('')}
                             </div>
                           </div>
@@ -1394,13 +1402,22 @@
 
                     bodyHTML = `
                       <div class="doc-pills-grid">
-                        ${recent.map(f => docPillHTML(f, { isLatest: f === est.entries[0]?.files[0] })).join('')}
+                        ${recent.map(f => docPillHTML(f, {
+                          isLatest: f === est.entries[0]?.files[0],
+                          withQuickPreview: true,
+                          withDownload: true,
+                          previewScope: est.displayTitle
+                        })).join('')}
                       </div>
                       ${older.length > 0 ? `
                         <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHigh ? 'is-open' : ''}">
                           <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
                           <div class="doc-pills-grid">
-                            ${older.map(f => docPillHTML(f)).join('')}
+                            ${older.map(f => docPillHTML(f, {
+                              withQuickPreview: true,
+                              withDownload: true,
+                              previewScope: est.displayTitle
+                            })).join('')}
                           </div>
                         </div>
                       ` : ''}
@@ -1446,18 +1463,40 @@
                       Proyectos de análisis cuantitativo y modelado sobre la relación entre el nivel socioeconómico y la eficiencia terminal.
                     </p>
                     <div class="est-presentations-list">
-                      ${NSE_PRESENTATIONS.map(pres => `
-                        <button type="button" class="est-featured-presentation" data-open-presentation="${escapeHTML(pres.id)}">
+                      ${NSE_PRESENTATIONS.map(pres => {
+                        const pdfUrl = escapeHTML(safeHref(pres.localPath));
+                        return `
+                        <div class="est-featured-presentation">
                           <span class="est-pres-left">
-                            <span class="est-pres-icon" aria-hidden="true">${ICONS.presentation}</span>
+                            <span class="est-pres-icon" aria-hidden="true">${ICONS.pdf}</span>
                             <span>
                               <span class="est-pres-title" style="display: block;">${escapeHTML(pres.title)}</span>
                               <span class="est-pres-sub" style="display: block;">${escapeHTML(pres.subtitle)}</span>
                             </span>
                           </span>
-                          <span class="est-pres-cta">Ver &#8599;</span>
-                        </button>
-                      `).join('')}
+                          <span class="doc-pill-actions">
+                            <button type="button" class="doc-pill-icon-btn"
+                              data-open-presentation="${escapeHTML(pres.id)}"
+                              title="Vista rápida de ${escapeHTML(pres.title)}"
+                              aria-label="Vista rápida de ${escapeHTML(pres.title)}">
+                              ${ICONS.eye}
+                            </button>
+                            <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer"
+                              class="doc-pill-icon-btn"
+                              title="Abrir ${escapeHTML(pres.title)} en otra ventana"
+                              aria-label="Abrir ${escapeHTML(pres.title)} en otra ventana">
+                              &#8599;
+                            </a>
+                            <a href="${pdfUrl}" download
+                              class="doc-pill-icon-btn"
+                              title="Descargar ${escapeHTML(pres.title)}"
+                              aria-label="Descargar ${escapeHTML(pres.title)}">
+                              ${ICONS.download}
+                            </a>
+                          </span>
+                        </div>
+                      `;
+                      }).join('')}
                     </div>
                   </div>
                   <div style="padding-top: 6px;"><div class="hero-metric-bar-yellow" style="max-width: 90px;"></div></div>
@@ -1498,6 +1537,23 @@
     });
 
     stageEl.addEventListener('click', (event) => {
+      const pdfBtn = event.target.closest('[data-preview-pdf]');
+      if (pdfBtn) {
+        const href = pdfBtn.getAttribute('data-preview-pdf');
+        const title = pdfBtn.getAttribute('data-preview-title') || 'Estudio Especial';
+        const scope = pdfBtn.getAttribute('data-preview-scope') || '';
+        openModal('modalFolleto', () => {
+          const iframe = document.getElementById('folletoIframe');
+          const extLink = document.getElementById('folletoExternalLink');
+          const titleEl = document.getElementById('modalFolletoTitle');
+          const tagEl = document.getElementById('modalFolletoTag');
+          if (titleEl) titleEl.textContent = title;
+          if (tagEl) tagEl.textContent = scope ? `Estudio Especial • ${scope}` : 'Estudio Especial';
+          if (extLink && href) extLink.href = href;
+          if (iframe && href) iframe.setAttribute('src', href);
+        });
+        return;
+      }
       const presBtn = event.target.closest('[data-open-presentation]');
       if (presBtn) {
         const presId = presBtn.getAttribute('data-open-presentation');
@@ -1507,13 +1563,11 @@
           const extLink = document.getElementById('presentacionExternalLink');
           const titleEl = document.getElementById('modalPresTitle');
           const tagEl = document.getElementById('modalPresTag');
-          const embedUrl = getOfficeViewerUrl(pres.localPath, 'embed');
-          const viewUrl = getOfficeViewerUrl(pres.localPath, 'view');
-          const isLocalHost = window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+          const pdfUrl = safeHref(pres.localPath);
           if (titleEl) titleEl.textContent = pres.title;
           if (tagEl) tagEl.textContent = pres.tag;
-          if (extLink) extLink.href = isLocalHost ? safeHref(pres.localPath) : viewUrl;
-          if (iframe) iframe.setAttribute('src', embedUrl);
+          if (extLink) extLink.href = pdfUrl;
+          if (iframe) iframe.setAttribute('src', pdfUrl);
         });
         return;
       }
@@ -1564,7 +1618,7 @@
 
             <div class="folletos-featured-grid">
               ${featured.map((pub, idx) => `
-                <a href="${escapeHTML(safeHref(pub.href))}" target="_blank" rel="noopener noreferrer" class="folleto-feature-card">
+                <div class="folleto-feature-card">
                   <div>
                     <div class="flex-row-between" style="align-items: center; gap: 8px;">
                       <div class="folleto-year">${escapeHTML(pub.year)}</div>
@@ -1572,18 +1626,40 @@
                     </div>
                     <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 4px;">${escapeHTML(pub.label)}</div>
                   </div>
-                  <div style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-size: 12px; font-weight: 700; color: var(--uaa-teal);">
-                    <span>Abrir folleto</span>
-                    <span>&#8599;</span>
+                  <div class="folleto-actions-row">
+                    <button type="button" class="doc-pill-icon-btn"
+                      data-preview-folleto="${escapeHTML(safeHref(pub.href))}"
+                      data-folleto-title="${escapeHTML(pub.label)}"
+                      data-folleto-year="${escapeHTML(pub.year)}"
+                      title="Vista rápida de ${escapeHTML(pub.label)}"
+                      aria-label="Vista rápida de ${escapeHTML(pub.label)}">
+                      ${ICONS.eye}
+                    </button>
+                    <a href="${escapeHTML(safeHref(pub.href))}" target="_blank" rel="noopener noreferrer"
+                      class="doc-pill-icon-btn"
+                      title="Abrir ${escapeHTML(pub.label)} en pestaña nueva"
+                      aria-label="Abrir ${escapeHTML(pub.label)} en pestaña nueva">
+                      &#8599;
+                    </a>
+                    <a href="${escapeHTML(safeHref(pub.href))}" download
+                      class="doc-pill-icon-btn"
+                      title="Descargar ${escapeHTML(pub.label)}"
+                      aria-label="Descargar ${escapeHTML(pub.label)}">
+                      ${ICONS.download}
+                    </a>
                   </div>
-                </a>
+                </div>
               `).join('')}
             </div>
 
             <div style="padding-top: 18px; border-top: 1px solid rgba(22,48,114,0.1);">
               <div class="card-section-tag" style="margin-bottom: 10px;">Colección Histórica (2005 – 2019)</div>
               <div class="doc-pills-grid">
-                ${archive.map(pub => docPillHTML(pub)).join('')}
+                ${archive.map(pub => docPillHTML(pub, {
+                  withQuickPreview: true,
+                  withDownload: true,
+                  previewScope: 'Folletos de Información'
+                })).join('')}
               </div>
             </div>
           </article>
@@ -1592,6 +1668,26 @@
     `;
 
     bindStageCopyAnchor(stageEl);
+    stageEl.querySelectorAll('[data-preview-folleto], [data-preview-pdf]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const href = btn.getAttribute('data-preview-folleto') || btn.getAttribute('data-preview-pdf');
+        const title = btn.getAttribute('data-folleto-title') || btn.getAttribute('data-preview-title') || 'Folleto de Información';
+        const year = btn.getAttribute('data-folleto-year') || '';
+        const scope = btn.getAttribute('data-preview-scope') || '';
+        openModal('modalFolleto', () => {
+          const iframe = document.getElementById('folletoIframe');
+          const extLink = document.getElementById('folletoExternalLink');
+          const titleEl = document.getElementById('modalFolletoTitle');
+          const tagEl = document.getElementById('modalFolletoTag');
+          if (titleEl) titleEl.textContent = title;
+          if (tagEl) tagEl.textContent = year
+            ? `Folleto de Información Institucional • Edición ${year}`
+            : (scope || 'Folleto de Información Institucional');
+          if (extLink && href) extLink.href = href;
+          if (iframe && href) iframe.setAttribute('src', href);
+        });
+      });
+    });
   }
 
   // --- VISTA F: SISTEMA DE INFORMACIÓN INSTITUCIONAL DE ALERTA TEMPRANA (SIIAT) Y PLATAFORMAS ---
@@ -1706,6 +1802,7 @@
             </div>
 
             <div style="padding: 22px 26px; border-radius: 22px; background: rgba(255,255,255,0.88); border: 1px solid rgba(22,48,114,0.1); border-left: 5px solid var(--uaa-navy);">
+              ${DATA.nosotros.intro ? `<p style="font-size: clamp(14.5px, 1.35vw, 16.5px); font-weight: 700; color: var(--uaa-navy); margin-bottom: 10px;">${escapeHTML(DATA.nosotros.intro)}</p>` : ''}
               <p style="font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.72; color: var(--text-primary); text-align: justify;">
                 ${escapeHTML(DATA.nosotros.fraccion)}
               </p>
@@ -1713,7 +1810,10 @@
 
             <div style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
               <div class="hero-metric-bar-yellow" style="max-width: 140px;"></div>
-              <button type="button" class="drawer-toggle-btn" id="gotoOrgFromNosotros">Ver estructura organizacional (Organigrama) &#8594;</button>
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                ${DATA.nosotros.referenciaHref ? `<a href="${escapeHTML(safeHref(DATA.nosotros.referenciaHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy" style="padding: 8px 16px; font-size: 12.5px;">${escapeHTML(DATA.nosotros.referenciaLabel || 'Consultar documento normativo')} &#8599;</a>` : ''}
+                <button type="button" class="drawer-toggle-btn" id="gotoOrgFromNosotros">Ver estructura organizacional (Organigrama) &#8594;</button>
+              </div>
             </div>
           </article>
         </div>
@@ -2091,6 +2191,7 @@
   bindModalDismiss('modalTrimestrales', 'closeModalTrimestrales');
   bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
   bindModalDismiss('modalPresentacion', 'closeModalPresentacion');
+  bindModalDismiss('modalFolleto', 'closeModalFolleto');
 
   // Spotlight modal
   const spotlightInput = document.getElementById('spotlightInput');

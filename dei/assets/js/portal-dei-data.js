@@ -3844,7 +3844,7 @@ window.PORTAL_DEI_DATA = {
     {
       "id": "dashboard-eficiencia-terminal",
       "tag": "Tablero Interactivo",
-      "title": "Dashboard · Eficiencia Terminal",
+      "title": "Dashboard Eficiencia Terminal",
       "subtitle": "Indicadores de eficiencia terminal y trayectoria",
       "desc": "Tablero interactivo para el seguimiento de indicadores de eficiencia terminal, rezago y trayectoria académica en la Universidad Autónoma de Aguascalientes.",
       "href": "https://prueba-celular-et.vercel.app/",
@@ -3855,7 +3855,10 @@ window.PORTAL_DEI_DATA = {
   "nosotros": {
     "marcoLegal": "De acuerdo al Estatuto de la Ley Orgánica de la UAA",
     "articulo": "ARTÍCULO 32",
-    "fraccion": "II. Establecer un sistema de estadística que permita obtener un conjunto de resultados y datos cuantitativos de las funciones institucionales, realizando proyecciones y evaluaciones estadísticas que permitan apoyar la toma de decisiones y la formulación de los planes de desarrollo institucionales."
+    "intro": "La Dirección General de Planeación y Desarrollo se encargará de:",
+    "fraccion": "II. Establecer un sistema de estadística que permita obtener un conjunto de resultados y datos cuantitativos de las funciones institucionales, realizando proyecciones y evaluaciones estadísticas que permitan apoyar la toma de decisiones y la formulación de los planes de desarrollo institucionales.",
+    "referenciaLabel": "Consultar Estatuto de la Ley Orgánica (DI-PL-NO-01-18.pdf)",
+    "referenciaHref": "https://www.uaa.mx/consejo/wp-content/uploads/2025/10/DI-PL-NO-01-18.pdf"
   },
   "organigrama": {
     "titulo": "Carta de Organización Auxiliar del Departamento de Estadística Institucional",
