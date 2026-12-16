@@ -3829,7 +3829,7 @@ window.PORTAL_DEI_DATA = {
       "subtitle": "Indicadores sustantivos en tiempo real",
       "desc": "Explora visualizaciones dinámicas de matrícula, oferta educativa, calidad académica, investigación, infraestructura, personal y vinculación institucional.",
       "href": "https://www.uaa.mx/dgpd/index.php/uaaennumeros/",
-      "cta": "Explorar UAA en Números",
+      "cta": "Explorar sitio",
       "logo": "images/logo-med.png"
     },
     {
@@ -3839,7 +3839,7 @@ window.PORTAL_DEI_DATA = {
       "subtitle": "Seguimiento preventivo de trayectoria estudiantil",
       "desc": "Acceso oficial al sistema para la detección oportuna de factores de riesgo académico, acompañamiento tutorial y fortalecimiento de la permanencia escolar.",
       "href": "https://esiima.uaa.mx/siiat/",
-      "cta": "Ingresar al SIIAT"
+      "cta": "Ingresar al sitio"
     },
     {
       "id": "dashboard-eficiencia-terminal",

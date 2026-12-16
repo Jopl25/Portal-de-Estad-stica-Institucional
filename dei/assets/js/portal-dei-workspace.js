@@ -1700,13 +1700,12 @@
             <span>Sistemas Institucionales</span>
             <button type="button" class="block-anchor-btn" data-view-hash="siiat" title="Copiar enlace a Sistemas">${ICONS.link}</button>
           </div>
-          <h1 class="block-title">Sistema de Información Institucional de Alerta Temprana</h1>
+          <h1 class="block-title">Sistemas y Tableros Institucionales</h1>
           <div class="block-lead-wrap">
             <p class="block-lead">
-              Acceso oficial a la plataforma <strong>SIIAT</strong> y al ecosistema digital de consulta estadística de la
-              Universidad Autónoma de Aguascalientes.
+              Ecosistema digital de plataformas, sitios de consulta estadística y tableros interactivos
+              de la Universidad Autónoma de Aguascalientes.
             </p>
-            <div class="block-date">Plataformas ESIIMA &bull; DGPD</div>
           </div>
         </header>
 
@@ -1724,7 +1723,7 @@
             <div>
               <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
               <a href="https://esiima.uaa.mx/siiat/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
-                Ingresar al SIIAT &#8599;
+                Ingresar al sitio &#8599;
               </a>
             </div>
           </article>
@@ -1742,7 +1741,7 @@
             <div>
               <div class="hero-metric-bar-yellow" style="max-width: 110px; margin-bottom: 16px;"></div>
               <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
-                Explorar UAA en Números &#8599;
+                Explorar sitio &#8599;
               </a>
             </div>
           </article>
