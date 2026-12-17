@@ -62,6 +62,17 @@
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
   };
 
+  function trackEvent(eventName, params = {}) {
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({ event: eventName, ...params });
+    }
+    if (typeof window.clarity === 'function') {
+      try {
+        window.clarity('event', eventName);
+      } catch (_) { /* ignore */ }
+    }
+  }
+
   function docPillHTML(doc, { isLatest = false, customLabel = null, withQuickPreview = false, withDownload = false, previewScope = '' } = {}) {
     const isXlsx = doc.format === 'XLSX';
     const cls = [
@@ -532,11 +543,14 @@
   }
 
   // --- VISTA B: 01 INFORMES TRIMESTRALES (212 PDFs — TARJETAS LADO A LADO SIN SATURACIÓN) ---
-  function quarterTileHTML(doc, isLatest = false) {
-    return `<a href="${escapeHTML(safeHref(doc.href))}" target="_blank" rel="noopener noreferrer" class="trim-quarter-tile ${isLatest ? 'is-latest' : ''}" title="Abrir ${escapeHTML(doc.label.replace(/\s+/g, ' '))}">
-      <span>${escapeHTML(doc.quarter)}</span>
-      ${ICONS.pdf}
-    </a>`;
+  function quarterTileHTML(doc, isLatest = false, previewScope = 'Informe Trimestral') {
+    return docPillHTML(doc, {
+      isLatest,
+      customLabel: doc.quarter,
+      withQuickPreview: true,
+      withDownload: true,
+      previewScope
+    });
   }
 
   function renderViewTrimestrales(highlightInstitucional = false) {
@@ -645,7 +659,7 @@
             ? `<div>
                 <div class="card-section-tag" style="margin-bottom: 10px;">Trimestres publicados en ${escapeHTML(currentTrimYear)}</div>
                 <div class="trim-quarters-grid">
-                  ${yearGroups[0][1].map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href)).join('')}
+                  ${yearGroups[0][1].map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
                 </div>
               </div>`
             : `<p class="metric-subtext">Sin registros institucionales para ${escapeHTML(currentTrimYear)}.</p>`)
@@ -664,7 +678,7 @@
                 </button>
                 <div class="trim-year-acc-body">
                   <div class="trim-quarters-grid">
-                    ${list.map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href)).join('')}
+                    ${list.map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
                   </div>
                 </div>
               </div>
@@ -688,9 +702,23 @@
               <div class="trim-latest-eyebrow">Última edición publicada</div>
               <div class="trim-latest-period">${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}</div>
             </div>
-            <a href="${escapeHTML(safeHref(latestDoc.href))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy" style="padding: 8px 15px; font-size: 12.5px;">
-              Abrir PDF &#8599;
-            </a>
+            <div class="doc-pill-actions">
+              <button type="button" class="doc-pill-icon-btn"
+                data-preview-pdf="${escapeHTML(safeHref(latestDoc.href))}"
+                data-preview-title="${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}"
+                data-preview-scope="Informe Trimestral • Institución"
+                title="Vista rápida" aria-label="Vista rápida de ${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}">
+                ${ICONS.eye}
+              </button>
+              <a href="${escapeHTML(safeHref(latestDoc.href))}" target="_blank" rel="noopener noreferrer"
+                class="doc-pill-icon-btn" title="Abrir en pestaña nueva" aria-label="Abrir ${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))} en pestaña nueva">
+                &#8599;
+              </a>
+              <a href="${escapeHTML(safeHref(latestDoc.href))}" download
+                class="doc-pill-icon-btn" title="Descargar" aria-label="Descargar ${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}">
+                ${ICONS.download}
+              </a>
+            </div>
           </div>
         ` : ''}
 
@@ -729,10 +757,11 @@
         const yearGroups = groupDocsByYear(docs);
         const isFirstOpen = false;
 
+        const centerScope = `Informe Trimestral • ${center.ambito}`;
         const latestCenterDoc = center.docs[0];
         const innerBody = currentTrimYear !== 'todos'
           ? `<div class="trim-quarters-grid" style="margin-top: 4px;">
-              ${orderPeriods(docs, doc => doc.quarter || doc.label).map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href)).join('')}
+              ${orderPeriods(docs, doc => doc.quarter || doc.label).map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href, centerScope)).join('')}
             </div>`
           : `<div class="trim-inline-year-tabs" role="tablist">
               ${yearGroups.map(([yr], yIdx) => `
@@ -744,7 +773,7 @@
             ${yearGroups.map(([yr, list], yIdx) => `
               <div class="trim-year-pane ${yIdx === 0 ? 'is-active' : ''}" data-yr-pane="${escapeHTML(yr)}">
                 <div class="trim-quarters-grid">
-                  ${list.map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href)).join('')}
+                  ${list.map(doc => quarterTileHTML(doc, doc.href === latestCenterDoc?.href, centerScope)).join('')}
                 </div>
               </div>
             `).join('')}`;
@@ -1292,7 +1321,7 @@
 
   let reportCarouselCtrl = null;
 
-  function renderPairedSemestersHTML(orderedDocs, latestDoc) {
+  function renderPairedSemestersHTML(orderedDocs, latestDoc, previewScope = '') {
     const byYear = new Map();
     orderedDocs.forEach(doc => {
       const yr = (doc.label.match(/(?:19|20)\d{2}/) || ['Otros'])[0];
@@ -1306,9 +1335,9 @@
       const agoDic = list.find(d => periodOrder(d.label) === 2);
       const others = list.filter(d => d !== eneJun && d !== agoDic);
       return `
-        ${eneJun ? docPillHTML(eneJun, { isLatest: eneJun === latestDoc }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
-        ${agoDic ? docPillHTML(agoDic, { isLatest: agoDic === latestDoc }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
-        ${others.map(doc => docPillHTML(doc, { isLatest: doc === latestDoc })).join('')}
+        ${eneJun ? docPillHTML(eneJun, { isLatest: eneJun === latestDoc, withQuickPreview: true, withDownload: true, previewScope }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
+        ${agoDic ? docPillHTML(agoDic, { isLatest: agoDic === latestDoc, withQuickPreview: true, withDownload: true, previewScope }) : '<span class="doc-pill-spacer" aria-hidden="true"></span>'}
+        ${others.map(doc => docPillHTML(doc, { isLatest: doc === latestDoc, withQuickPreview: true, withDownload: true, previewScope })).join('')}
       `;
     }).join('');
   }
@@ -1349,9 +1378,10 @@
         const topDocs = isPairedSemesters ? orderedDocs : orderedDocs.slice(0, previewCount);
         const olderDocs = isPairedSemesters ? [] : orderedDocs.slice(previewCount);
         const drawerId = `drawer-${rep.slug}`;
+        const repScope = `Reporte Educativo • ${rep.title}`;
         const pillsHTML = isPairedSemesters
-          ? renderPairedSemestersHTML(orderedDocs, rep.docs[0])
-          : topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0] })).join('');
+          ? renderPairedSemestersHTML(orderedDocs, rep.docs[0], repScope)
+          : topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0], withQuickPreview: true, withDownload: true, previewScope: repScope })).join('');
 
         return `
           <article class="${slideClasses}" id="series-${escapeHTML(rep.slug)}">
@@ -1370,7 +1400,7 @@
                 <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
                   <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
                   <div class="doc-pills-grid">
-                    ${olderDocs.map(d => docPillHTML(d)).join('')}
+                    ${olderDocs.map(d => docPillHTML(d, { withQuickPreview: true, withDownload: true, previewScope: repScope })).join('')}
                   </div>
                 </div>
               ` : ''}
@@ -1413,9 +1443,10 @@
               const isOpen = false;
               const orderedDocs = orderPeriods(sg.docs);
               const latest = sg.docs[0];
+              const sgScope = `${rep.title} • ${sg.name}`;
               const pillsHTML = isPairedSemesters
-                ? renderPairedSemestersHTML(orderedDocs, latest)
-                : orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest })).join('');
+                ? renderPairedSemestersHTML(orderedDocs, latest, sgScope)
+                : orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest, withQuickPreview: true, withDownload: true, previewScope: sgScope })).join('');
               return `
                 <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
                   <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -1694,23 +1725,6 @@
     });
 
     stageEl.addEventListener('click', (event) => {
-      const pdfBtn = event.target.closest('[data-preview-pdf]');
-      if (pdfBtn) {
-        const href = pdfBtn.getAttribute('data-preview-pdf');
-        const title = pdfBtn.getAttribute('data-preview-title') || 'Estudio Especial';
-        const scope = pdfBtn.getAttribute('data-preview-scope') || '';
-        openModal('modalFolleto', () => {
-          const iframe = document.getElementById('folletoIframe');
-          const extLink = document.getElementById('folletoExternalLink');
-          const titleEl = document.getElementById('modalFolletoTitle');
-          const tagEl = document.getElementById('modalFolletoTag');
-          if (titleEl) titleEl.textContent = title;
-          if (tagEl) tagEl.textContent = scope ? `Estudio Especial • ${scope}` : 'Estudio Especial';
-          if (extLink && href) extLink.href = href;
-          if (iframe && href) iframe.setAttribute('src', href);
-        });
-        return;
-      }
       const presBtn = event.target.closest('[data-open-presentation]');
       if (presBtn) {
         const presId = presBtn.getAttribute('data-open-presentation');
@@ -1825,7 +1839,7 @@
     `;
 
     bindStageCopyAnchor(stageEl);
-    stageEl.querySelectorAll('[data-preview-folleto], [data-preview-pdf]').forEach(btn => {
+    stageEl.querySelectorAll('[data-preview-folleto]').forEach(btn => {
       btn.addEventListener('click', () => {
         const href = btn.getAttribute('data-preview-folleto') || btn.getAttribute('data-preview-pdf');
         const title = btn.getAttribute('data-folleto-title') || btn.getAttribute('data-preview-title') || 'Folleto de Información';
@@ -2169,6 +2183,14 @@
       window.history.replaceState(null, '', next === 'inicio' ? window.location.pathname + window.location.search : `${window.location.pathname}${window.location.search}#${next}`);
     }
 
+    trackEvent('view_change', {
+      view_name: next,
+      page_path: next === 'inicio' ? '/' : `/#${next}`
+    });
+    if (typeof window.clarity === 'function') {
+      try { window.clarity('set', 'vista', next); } catch (_) { /* ignore */ }
+    }
+
     switch (next) {
       case 'trimestrales':
         renderViewTrimestrales(Boolean(options.highlightInstitucional));
@@ -2354,9 +2376,12 @@
   const spotlightMeta = document.getElementById('spotlightMeta');
   const spotlightResults = document.getElementById('spotlightResults');
 
+  let searchTrackTimer = null;
+
   function updateSpotlightResults(val) {
     if (!spotlightResults || !spotlightMeta) return;
     if (!val.trim()) {
+      clearTimeout(searchTrackTimer);
       spotlightMeta.textContent = `Escribe para buscar entre los ${TOTAL_OFFICIAL_DOCS} documentos oficiales y sistemas del portal.`;
       spotlightResults.innerHTML = '';
       return;
@@ -2364,6 +2389,14 @@
     const { count, html } = renderSearchResultsHTML(val, 60);
     spotlightMeta.textContent = `${count} ${count === 1 ? 'documento encontrado' : 'documentos encontrados'}`;
     spotlightResults.innerHTML = html;
+
+    const term = val.trim();
+    if (term.length >= 2) {
+      clearTimeout(searchTrackTimer);
+      searchTrackTimer = setTimeout(() => {
+        trackEvent('search', { search_term: term, results_count: count });
+      }, 700);
+    }
   }
 
   document.getElementById('openSpotlightBtn')?.addEventListener('click', () => {
@@ -2407,7 +2440,12 @@
             <td style="font-weight: 700; color: var(--uaa-teal); font-variant-numeric: tabular-nums;">${escapeHTML(yr)}</td>
             <td>
               <div class="doc-pills-grid">
-                ${list.map(doc => docPillHTML(doc, { customLabel: doc.quarter })).join('')}
+                ${list.map(doc => docPillHTML(doc, {
+                  customLabel: doc.quarter,
+                  withQuickPreview: true,
+                  withDownload: true,
+                  previewScope: `Informe Trimestral • ${amb.ambito}`
+                })).join('')}
               </div>
             </td>
           </tr>
@@ -2421,6 +2459,74 @@
 
   const modalTrimSearch = document.getElementById('modalTrimSearch');
   modalTrimSearch?.addEventListener('input', () => renderModalTrimestrales(modalTrimSearch.value));
+
+  document.addEventListener('click', (event) => {
+    const pdfBtn = event.target.closest('[data-preview-pdf]');
+    if (!pdfBtn) return;
+    const href = pdfBtn.getAttribute('data-preview-pdf');
+    const title = pdfBtn.getAttribute('data-preview-title') || 'Vista previa';
+    const scope = pdfBtn.getAttribute('data-preview-scope') || '';
+    openModal('modalFolleto', () => {
+      const iframe = document.getElementById('folletoIframe');
+      const extLink = document.getElementById('folletoExternalLink');
+      const titleEl = document.getElementById('modalFolletoTitle');
+      const tagEl = document.getElementById('modalFolletoTag');
+      if (titleEl) titleEl.textContent = title;
+      if (tagEl) tagEl.textContent = scope || 'Documento oficial';
+      if (extLink && href) extLink.href = href;
+      if (iframe && href) iframe.setAttribute('src', href);
+    });
+    if (pdfBtn) {
+      const href = pdfBtn.getAttribute('data-preview-pdf');
+      const title = pdfBtn.getAttribute('data-preview-title') || 'Vista previa';
+      const scope = pdfBtn.getAttribute('data-preview-scope') || '';
+      trackEvent('doc_action', {
+        action_type: 'preview',
+        doc_title: title,
+        doc_href: href || '',
+        doc_section: scope || activeView
+      });
+      openModal('modalFolleto', () => {
+        const iframe = document.getElementById('folletoIframe');
+        const extLink = document.getElementById('folletoExternalLink');
+        const titleEl = document.getElementById('modalFolletoTitle');
+        const tagEl = document.getElementById('modalFolletoTag');
+        if (titleEl) titleEl.textContent = title;
+        if (tagEl) tagEl.textContent = scope || 'Documento oficial';
+        if (extLink && href) extLink.href = href;
+        if (iframe && href) iframe.setAttribute('src', href);
+      });
+      return;
+    }
+
+    const folletoBtn = event.target.closest('[data-preview-folleto]');
+    if (folletoBtn) {
+      trackEvent('doc_action', {
+        action_type: 'preview',
+        doc_title: folletoBtn.getAttribute('data-folleto-title') || 'Folleto de Información',
+        doc_href: folletoBtn.getAttribute('data-preview-folleto') || '',
+        doc_section: activeView
+      });
+      return;
+    }
+
+    const docLink = event.target.closest('.doc-pill a[href], a.doc-pill[href], .search-result-item[href], .center-latest-quick[href], .est-featured-presentation a[href]');
+    if (docLink) {
+      const isDownload = docLink.hasAttribute('download');
+      const pill = docLink.closest('.doc-pill');
+      const title = pill?.querySelector('.doc-pill-main')?.textContent?.trim()
+        || docLink.getAttribute('aria-label')
+        || docLink.getAttribute('title')
+        || docLink.textContent?.trim()
+        || '';
+      trackEvent('doc_action', {
+        action_type: isDownload ? 'download' : 'open',
+        doc_title: title,
+        doc_href: docLink.getAttribute('href') || '',
+        doc_section: activeView
+      });
+    }
+  });
 
   // Atajos de teclado: "/" o Ctrl+K para buscador, Escape para cerrar modales
   document.addEventListener('keydown', (e) => {
