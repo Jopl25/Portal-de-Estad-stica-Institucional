@@ -459,9 +459,7 @@ body::after {
 
     .system-logo-full { display: none; }
     .system-logo-short { display: block; width: 34px; height: 34px; }
-    .system-logo-white { display: none !important; }
-    .module-nav-btn.is-active .system-logo-normal { display: none !important; }
-    .module-nav-btn.is-active .system-logo-white { display: block !important; width: 34px; height: 34px; }
+    .module-nav-btn.is-active .system-logo-normal { filter: brightness(0) invert(1); }
 
     .module-nav-btn[data-module="siiat"] .module-icon-wrap,
     .system-uaa-btn .module-icon-wrap,
@@ -469,14 +467,8 @@ body::after {
         background: transparent;
     }
 
-    .system-logo-invert {
-        filter: brightness(0) invert(1);
-    }
-
     .modules-sidebar.is-expanded .system-logo-full { display: block; width: 100%; height: auto; }
     .modules-sidebar.is-expanded .system-logo-short { display: none; }
-    .modules-sidebar.is-expanded .system-logo-white { display: none !important; }
-    .modules-sidebar.is-expanded .module-nav-btn.is-active .system-logo-white { display: block !important; width: 100%; height: auto; }
 
     .modules-sidebar.is-expanded .module-nav-btn[data-module="siiat"] .module-icon-wrap {
         width: 92px;
@@ -632,9 +624,7 @@ body::after {
     object-fit: contain;
 }
 
-.system-logo-white { display: none; }
-.module-nav-btn.is-active .system-logo-normal { display: none; }
-.module-nav-btn.is-active .system-logo-white { display: block; }
+.module-nav-btn.is-active .system-logo-normal { filter: brightness(0) invert(1); }
 
 .module-nav-btn[data-module="siiat"] .module-icon-wrap svg {
     display: none;
@@ -653,7 +643,13 @@ body::after {
         background: transparent;
     }
 
-    .system-logo-full { display: block; width: 100%; height: auto; }
+    .system-logo-full {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+    }
+    .system-logo-full.system-logo-normal { display: block; }
     .system-logo-short { display: none; }
 }
 
@@ -1684,6 +1680,16 @@ body::after {
     overflow: hidden;
     padding: 0 0 10px;
     touch-action: pan-y;
+    overscroll-behavior-x: contain;
+}
+
+.report-carousel-viewport.is-dragging {
+    user-select: none;
+    cursor: grabbing;
+}
+
+.report-carousel-viewport.is-dragging * {
+    user-select: none;
 }
 
 .report-carousel-track {

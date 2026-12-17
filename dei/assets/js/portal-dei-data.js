@@ -174,8 +174,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-1",
-      "ambito": "C.C. Agropecuarias",
-      "originalLabel": "C.C. Agropecuarias",
+      "ambito": "Agropecuarias",
+      "originalLabel": "Agropecuarias",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -316,8 +316,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-2",
-      "ambito": "C.C. Básicas",
-      "originalLabel": "C.C. Básicas",
+      "ambito": "Básicas",
+      "originalLabel": "Básicas",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -458,8 +458,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-3",
-      "ambito": "C.C. de la Ingeniería",
-      "originalLabel": "C.C. de la Ingeniería",
+      "ambito": "De la Ingeniería",
+      "originalLabel": "De la Ingeniería",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -600,8 +600,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-4",
-      "ambito": "C.C. de la Salud",
-      "originalLabel": "C.C. de la Salud",
+      "ambito": "De la Salud",
+      "originalLabel": "De la Salud",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -742,8 +742,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-5",
-      "ambito": "C.C. del Diseño y de la Construcción",
-      "originalLabel": "C.C. del Diseño y de la Construcción",
+      "ambito": "Del Diseño y de la Construcción",
+      "originalLabel": "Del Diseño y de la Construcción",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -884,8 +884,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-6",
-      "ambito": "C.C. Económicas y Administrativas",
-      "originalLabel": "C.C. Económicas y Administrativas",
+      "ambito": "Económicas y Administrativas",
+      "originalLabel": "Económicas y Administrativas",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -1026,8 +1026,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-7",
-      "ambito": "C.C. Empresariales",
-      "originalLabel": "C.C. Empresariales",
+      "ambito": "Empresariales",
+      "originalLabel": "Empresariales",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -1168,8 +1168,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-8",
-      "ambito": "C.C. Sociales y Humanidades",
-      "originalLabel": "C.C. Sociales y Humanidades",
+      "ambito": "Sociales y Humanidades",
+      "originalLabel": "Sociales y Humanidades",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -1310,8 +1310,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-9",
-      "ambito": "C. de las Artes y la Cultura",
-      "originalLabel": "C. de las Artes y la Cultura",
+      "ambito": "Las Artes y la Cultura",
+      "originalLabel": "Las Artes y la Cultura",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -1445,8 +1445,8 @@ window.PORTAL_DEI_DATA = {
     },
     {
       "id": "trim-10",
-      "ambito": "C. de Educación Media",
-      "originalLabel": "C. de Educación Media",
+      "ambito": "Educación Media",
+      "originalLabel": "Educación Media",
       "isInstitucional": false,
       "queryKey": null,
       "docs": [
@@ -2135,7 +2135,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-1",
-          "name": "C.C. Agropecuarias",
+          "name": "Agropecuarias",
           "isInstitucional": false,
           "docs": [
             {
@@ -2182,7 +2182,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-2",
-          "name": "C.C. Básicas",
+          "name": "Básicas",
           "isInstitucional": false,
           "docs": [
             {
@@ -2229,7 +2229,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-3",
-          "name": "C.C. de la Ingeniería",
+          "name": "De la Ingeniería",
           "isInstitucional": false,
           "docs": [
             {
@@ -2276,7 +2276,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-4",
-          "name": "C.C. de la Salud",
+          "name": "De la Salud",
           "isInstitucional": false,
           "docs": [
             {
@@ -2323,7 +2323,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-5",
-          "name": "C.C. del Diseño y de la Construcción",
+          "name": "Del Diseño y de la Construcción",
           "isInstitucional": false,
           "docs": [
             {
@@ -2370,7 +2370,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-6",
-          "name": "C.C. Económicas y Administrativas",
+          "name": "Económicas y Administrativas",
           "isInstitucional": false,
           "docs": [
             {
@@ -2417,7 +2417,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-7",
-          "name": "C.C. Empresariales",
+          "name": "Empresariales",
           "isInstitucional": false,
           "docs": [
             {
@@ -2464,7 +2464,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-8",
-          "name": "C.C. Sociales y Humanidades",
+          "name": "Sociales y Humanidades",
           "isInstitucional": false,
           "docs": [
             {
@@ -2511,7 +2511,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-9",
-          "name": "C. de las Artes y la Cultura",
+          "name": "Las Artes y la Cultura",
           "isInstitucional": false,
           "docs": [
             {
@@ -2558,7 +2558,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-vigentes-sg-10",
-          "name": "C. de Educación Media",
+          "name": "Educación Media",
           "isInstitucional": false,
           "docs": [
             {
@@ -2694,7 +2694,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-1",
-          "name": "C.C. Agropecuarias",
+          "name": "Agropecuarias",
           "isInstitucional": false,
           "docs": [
             {
@@ -2741,7 +2741,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-2",
-          "name": "C. de Ciencias Básicas",
+          "name": "Ciencias Básicas",
           "isInstitucional": false,
           "docs": [
             {
@@ -2788,7 +2788,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-3",
-          "name": "C.C. de la Ingeniería",
+          "name": "De la Ingeniería",
           "isInstitucional": false,
           "docs": [
             {
@@ -2835,7 +2835,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-4",
-          "name": "C.C. de la Salud",
+          "name": "De la Salud",
           "isInstitucional": false,
           "docs": [
             {
@@ -2882,7 +2882,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-5",
-          "name": "C.C. del Diseño y de la Construcción",
+          "name": "Del Diseño y de la Construcción",
           "isInstitucional": false,
           "docs": [
             {
@@ -2929,7 +2929,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-6",
-          "name": "C.C. Económicas y Administrativas",
+          "name": "Económicas y Administrativas",
           "isInstitucional": false,
           "docs": [
             {
@@ -2976,7 +2976,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-7",
-          "name": "C.C. Empresariales",
+          "name": "Empresariales",
           "isInstitucional": false,
           "docs": [
             {
@@ -3023,7 +3023,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-8",
-          "name": "C.C. Sociales y Humanidades",
+          "name": "Sociales y Humanidades",
           "isInstitucional": false,
           "docs": [
             {
@@ -3070,7 +3070,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-9",
-          "name": "C. de las Artes y la Cultura",
+          "name": "Las Artes y la Cultura",
           "isInstitucional": false,
           "docs": [
             {
@@ -3117,7 +3117,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "cohortes-egresadas-sg-10",
-          "name": "C. de Educación Media",
+          "name": "Educación Media",
           "isInstitucional": false,
           "docs": [
             {
@@ -3240,7 +3240,7 @@ window.PORTAL_DEI_DATA = {
         },
         {
           "id": "abandono-temprano-sg-1",
-          "name": "C. de Educación Media",
+          "name": "Educación Media",
           "isInstitucional": false,
           "docs": [
             {

@@ -937,9 +937,17 @@
     }
 
     let currentSlide = Math.max(0, initialIndex);
+    let currentTranslateX = 0;
     let pendingWrap = null;
-    let dragStartX = null;
+    let dragState = null;
     let suppressSlideClick = false;
+    let wheelAccumX = 0;
+    let wheelLocked = false;
+    let wheelLockTime = 0;
+    let wheelLockDir = 0;
+    let wheelLastEventTime = 0;
+    let wheelLastDeltaAbs = 0;
+    let wheelIdleTimer = null;
 
     const getTrack = () => document.getElementById(trackId);
     const getViewport = () => document.getElementById(viewportId);
@@ -951,6 +959,14 @@
       clearTimeout(timer);
       pendingWrap = null;
       if (track) track.style.transition = '';
+    }
+
+    function flushPendingWrap() {
+      if (!pendingWrap) return;
+      const { snapIndex } = pendingWrap;
+      cancelPendingWrap();
+      currentSlide = snapIndex;
+      position(null, true);
     }
 
     function position(targetTrackIndex = null, instant = false) {
@@ -971,6 +987,7 @@
       const leftOffset = totalReal > 1
         ? -visualSlide.offsetLeft
         : Math.max(Math.min(0, viewport.clientWidth - track.scrollWidth), -visualSlide.offsetLeft);
+      currentTranslateX = leftOffset;
       track.style.transform = `translateX(${leftOffset}px)`;
       if (instant) {
         track.offsetHeight;
@@ -1083,21 +1100,150 @@
     }
 
     const viewport = getViewport();
+    const hasMultipleSlides = () => {
+      const track = getTrack();
+      return track ? getRealSlides(track).length > 1 : false;
+    };
+
     const onPointerDown = (event) => {
-      dragStartX = event.clientX;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (!hasMultipleSlides()) return;
+      dragState = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startTime: performance.now(),
+        axis: null,
+        deltaX: 0
+      };
       suppressSlideClick = false;
     };
-    const onPointerUp = (event) => {
-      if (dragStartX === null) return;
-      const delta = event.clientX - dragStartX;
-      dragStartX = null;
-      if (Math.abs(delta) > 8) suppressSlideClick = true;
-      if (Math.abs(delta) > 45) move(delta < 0 ? 1 : -1);
+
+    const onPointerMove = (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const dx = event.clientX - dragState.startX;
+      const dy = event.clientY - dragState.startY;
+
+      if (dragState.axis === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) >= Math.abs(dx)) {
+          dragState = null;
+          return;
+        }
+        dragState.axis = 'x';
+        suppressSlideClick = true;
+        flushPendingWrap();
+        viewport?.classList.add('is-dragging');
+        try { viewport?.setPointerCapture(event.pointerId); } catch (_) { /* ignore */ }
+      }
+
+      if (dragState.axis !== 'x') return;
+      dragState.deltaX = dx;
+      const track = getTrack();
+      if (!track) return;
+      track.style.transition = 'none';
+      track.style.transform = `translateX(${currentTranslateX + dx}px)`;
     };
-    const onPointerCancel = () => { dragStartX = null; };
+
+    const finishPointerDrag = (event, cancelled = false) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const { axis, deltaX, startTime, pointerId } = dragState;
+      dragState = null;
+      viewport?.classList.remove('is-dragging');
+      try {
+        if (viewport?.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
+      } catch (_) { /* ignore */ }
+
+      if (axis !== 'x') return;
+      const track = getTrack();
+      if (track) track.style.transition = '';
+
+      if (cancelled) {
+        position();
+        return;
+      }
+
+      const elapsed = Math.max(16, performance.now() - startTime);
+      const velocity = Math.abs(deltaX) / elapsed;
+      if (Math.abs(deltaX) > 45 || (Math.abs(deltaX) > 18 && velocity > 0.35)) {
+        move(deltaX < 0 ? 1 : -1);
+      } else {
+        position();
+      }
+    };
+
+    const onPointerUp = (event) => finishPointerDrag(event, false);
+    const onPointerCancel = (event) => finishPointerDrag(event, true);
+
+    const onWheel = (event) => {
+      if (event.ctrlKey || !hasMultipleSlides()) return;
+      const scale = event.deltaMode === 1 ? 24 : (event.deltaMode === 2 ? (viewport?.clientWidth || 400) : 1);
+      let dx = event.deltaX * scale;
+      const dy = event.deltaY * scale;
+      if (event.shiftKey && Math.abs(dx) < Math.abs(dy)) {
+        dx = dy;
+      }
+      if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) < 0.5) return;
+
+      event.preventDefault();
+
+      const now = performance.now();
+      const gap = now - wheelLastEventTime;
+      const absDx = Math.abs(dx);
+
+      if (wheelLocked) {
+        const reversed = dx * wheelLockDir < 0 && absDx > 4;
+        const paused = gap > 140;
+        const newPush = (now - wheelLockTime > 420) && absDx > wheelLastDeltaAbs + 2;
+        if (!reversed && !paused && !newPush) {
+          wheelLastEventTime = now;
+          wheelLastDeltaAbs = absDx;
+          return;
+        }
+        wheelLocked = false;
+      }
+
+      flushPendingWrap();
+      wheelAccumX += dx;
+      const maxPreview = 180;
+      const clampedAccum = Math.max(-maxPreview, Math.min(maxPreview, wheelAccumX));
+      const track = getTrack();
+      if (track) {
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${currentTranslateX - clampedAccum}px)`;
+      }
+
+      clearTimeout(wheelIdleTimer);
+      if (Math.abs(wheelAccumX) >= 55) {
+        const dir = wheelAccumX > 0 ? 1 : -1;
+        wheelAccumX = 0;
+        wheelLocked = true;
+        wheelLockTime = now;
+        wheelLockDir = dir;
+        if (track) track.style.transition = '';
+        move(dir);
+      } else {
+        wheelIdleTimer = setTimeout(() => {
+          wheelAccumX = 0;
+          const t = getTrack();
+          if (t) t.style.transition = '';
+          position();
+        }, 130);
+      }
+
+      wheelLastEventTime = now;
+      wheelLastDeltaAbs = absDx;
+    };
+
+    const onDragStart = (event) => {
+      if (dragState?.axis === 'x') event.preventDefault();
+    };
+
     const onViewportClick = (event) => {
       if (suppressSlideClick) {
         suppressSlideClick = false;
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       const clickedSlide = event.target.closest('.report-carousel-slide');
@@ -1114,9 +1260,12 @@
     const onResize = () => position(null, true);
 
     viewport?.addEventListener('pointerdown', onPointerDown);
+    viewport?.addEventListener('pointermove', onPointerMove);
     viewport?.addEventListener('pointerup', onPointerUp);
     viewport?.addEventListener('pointercancel', onPointerCancel);
-    viewport?.addEventListener('click', onViewportClick);
+    viewport?.addEventListener('wheel', onWheel, { passive: false });
+    viewport?.addEventListener('dragstart', onDragStart);
+    viewport?.addEventListener('click', onViewportClick, true);
     viewport?.closest('.report-carousel')?.addEventListener('keydown', event => {
       if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
       if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
@@ -1127,6 +1276,14 @@
 
     activeCarouselCleanup = () => {
       cancelPendingWrap();
+      clearTimeout(wheelIdleTimer);
+      viewport?.removeEventListener('pointerdown', onPointerDown);
+      viewport?.removeEventListener('pointermove', onPointerMove);
+      viewport?.removeEventListener('pointerup', onPointerUp);
+      viewport?.removeEventListener('pointercancel', onPointerCancel);
+      viewport?.removeEventListener('wheel', onWheel);
+      viewport?.removeEventListener('dragstart', onDragStart);
+      viewport?.removeEventListener('click', onViewportClick, true);
       window.removeEventListener('resize', onResize);
     };
 
