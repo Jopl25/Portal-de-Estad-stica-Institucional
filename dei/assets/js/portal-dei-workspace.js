@@ -284,6 +284,18 @@
 
   const TOTAL_OFFICIAL_DOCS = SEARCH_INDEX.filter(i => i.format !== 'WEB' && i.href !== DATA.organigrama.pdfHref).length;
 
+  function quickActionsHTML({ href, title, scope = '', format = 'PDF' }) {
+    const safeUrl = escapeHTML(safeHref(href));
+    const safeTitle = escapeHTML(title);
+    const isPdf = format === 'PDF';
+    const isDownloadable = format === 'PDF' || format === 'XLSX';
+    return `<span class="doc-pill-actions">
+      ${isPdf ? `<button type="button" class="doc-pill-icon-btn" data-preview-pdf="${safeUrl}" data-preview-title="${safeTitle}" data-preview-scope="${escapeHTML(scope)}" title="Ver documento" aria-label="Ver ${safeTitle}">${ICONS.eye}</button>` : ''}
+      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="doc-pill-icon-btn" title="Abrir en otra ventana" aria-label="Abrir ${safeTitle} en otra ventana">&#8599;</a>
+      ${isDownloadable ? `<a href="${safeUrl}" download class="doc-pill-icon-btn" title="Descargar" aria-label="Descargar ${safeTitle}">${ICONS.download}</a>` : ''}
+    </span>`;
+  }
+
   function renderSearchResultsHTML(rawQuery, limit = 48) {
     const q = normalizeText(rawQuery);
     if (!q) return { count: 0, html: '' };
@@ -300,14 +312,17 @@
         ? 'doc-format-badge doc-format-badge--xlsx'
         : 'doc-format-badge doc-format-badge--pdf';
       return `
-        <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
+        <div class="search-result-item">
           <div style="min-width: 0; flex: 1;">
             <div class="search-result-cat">${escapeHTML(item.category)}</div>
             <div class="search-result-title">${escapeHTML(item.title)}</div>
             <div class="search-result-period">${escapeHTML(item.period)}</div>
           </div>
-          <span class="${badgeClass}">${escapeHTML(item.format)}</span>
-        </a>
+          <div class="search-result-aside">
+            <span class="${badgeClass}">${escapeHTML(item.format)}</span>
+            ${quickActionsHTML({ href: item.href, title: `${item.title} — ${item.period}`, scope: item.category, format: item.format })}
+          </div>
+        </div>
       `;
     }).join('');
     return { count: matches.length, html };
@@ -398,14 +413,13 @@
   // 3. VISTAS DEL PANEL DERECHO (ESTILO LIQUID DISPLAY DE UAA EN NÚMEROS)
   // =========================================================================
 
-  // --- VISTA A: INICIO (RESUMEN EJECUTIVO + BUSCADOR + EDICIONES RECIENTES) ---
+  // --- VISTA A: INICIO (HERO DINÁMICO + BUSCADOR + MÓDULOS + EDICIONES RECIENTES) ---
   function renderViewInicio() {
     const latestTrim = DATA.informesTrimestrales[0]?.docs[0];
     const latestOferta = DATA.reportesEducativos.find(r => r.slug === 'oferta-educativa')?.docs[0];
     const latestMat = DATA.reportesEducativos.find(r => r.slug === 'matricula-estudiantil')?.docs[0];
     const latestPlanta = DATA.estudiosEspeciales.find(e => e.slug === 'planta-fisica')?.entries[0];
     const latestFolleto = DATA.publicaciones[0];
-    const latestSocio = DATA.estudiosEspeciales.find(e => e.slug === 'nivel-socioeconomico')?.entries[0]?.files[0];
 
     const quickRecent = [
       latestTrim && { cat: 'Informe Trimestral Institucional', label: latestTrim.label.replace(/\s+/g, ' '), href: latestTrim.href, format: 'PDF' },
@@ -416,120 +430,150 @@
     ].filter(Boolean);
 
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-header-top">
-            <div class="block-tag">
-              <span class="tag-num">DEI</span>
-              <span>Dirección General de Planeación y Desarrollo</span>
+      <div class="stage-view-animate home-dynamic">
+        <section class="dynamic-hero" aria-labelledby="dynamicHomeTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              Estadística Institucional · UAA
             </div>
-            <div class="block-date">Acervo Vigente 2005 – 2027</div>
-          </div>
-          <h1 class="block-title">Portal de Estadística Institucional</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
-              Bienvenido al Portal de Estadística Institucional. Aquí podrás consultar información estadística sobre la Universidad Autónoma de Aguascalientes. Selecciona un módulo en el panel izquierdo para explorar sus series históricas, o utiliza el buscador
-              de la barra superior para localizar cualquier documento oficial.
+            <h1 class="dynamic-title" id="dynamicHomeTitle">Datos que mueven<br><span>a la Universidad.</span></h1>
+            <p class="dynamic-lead">
+              Explora informes, reportes y estudios oficiales de la Universidad Autónoma de Aguascalientes en un solo lugar.
             </p>
-          </div>
-        </header>
-
-        <div class="stage-grid">
-          <!-- Hero métrico estilo UAA en Números -->
-          <article class="card span-12 card-hero-metric">
-            <div class="hero-metric-content">
-              <div class="hero-metric-icon-panel" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 12H28L34 18V38C34 39.6 32.6 41 31 41H12C10.4 41 9 39.6 9 38V15C9 13.4 10.4 12 12 12Z" fill="rgba(21,96,130,0.08)"/>
-                  <path d="M16 7H32L38 13V33C38 34.6 36.6 36 35 36H16C14.4 36 13 34.6 13 33V10C13 8.4 14.4 7 16 7Z" fill="#ffffff"/>
-                  <path d="M32 7V13H38" fill="rgba(21,96,130,0.12)"/>
-                  <line x1="19" y1="19" x2="31" y2="19"/>
-                  <line x1="19" y1="24" x2="31" y2="24"/>
-                  <line x1="19" y1="29" x2="27" y2="29"/>
-                </svg>
-              </div>
-              <div class="hero-metric-text-col">
-                <div class="card-section-tag" style="color: var(--uaa-teal);">Repositorio Estadístico Oficial</div>
-                <h2 class="card-title xl" style="font-size: clamp(20px, 2.2vw, 24px); margin-bottom: 8px;">
-                  Información cuantitativa para la planeación y toma de decisiones
-                </h2>
-                <p class="metric-subtext" style="font-size: 14.5px;">
-                  Consulta informes trimestrales por Centro Académico, reportes de matrícula, aprobación y cohortes
-                  generacionales, estudios especiales y folletos anuales de información.
-                </p>
-              </div>
-              <div class="hero-metric-count-col">
-                <div class="hero-metric-num counter" data-target="${TOTAL_OFFICIAL_DOCS}">0</div>
-                <div style="font-size: 13px; font-weight: 700; color: var(--uaa-teal); margin-top: 2px;">Documentos oficiales disponibles</div>
-                <div class="hero-metric-bar-yellow"></div>
-              </div>
+            <form class="dynamic-search" id="homeSearchForm" role="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+              <input type="search" id="inlineSearchInput" aria-label="Buscar en el acervo documental" placeholder="Busca por documento, centro académico o año..." autocomplete="off">
+              <button type="submit" class="dynamic-search-submit">Buscar <span aria-hidden="true">&#8599;</span></button>
+            </form>
+            <div class="dynamic-search-hints">
+              <span>Prueba con</span>
+              <button type="button" data-home-query="Matrícula Estudiantil 2026">Matrícula 2026</button>
+              <button type="button" data-home-query="Informe Trimestral Institucional 2026">Informes 2026</button>
+              <button type="button" data-home-query="Planta Física Excel">Planta Física</button>
             </div>
-          </article>
+          </div>
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Acervo institucional</span>
+              <span>2005—2027</span>
+            </div>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="${TOTAL_OFFICIAL_DOCS}">0</div>
+              <p>documentos oficiales disponibles</p>
+            </div>
+            <div class="hero-bars" aria-hidden="true">
+              <span style="--bar:34%"></span>
+              <span style="--bar:52%"></span>
+              <span style="--bar:43%"></span>
+              <span style="--bar:68%"></span>
+              <span style="--bar:58%"></span>
+              <span style="--bar:82%"></span>
+              <span style="--bar:72%"></span>
+              <span style="--bar:100%"></span>
+            </div>
+            <div class="hero-visual-foot">
+              <span>Información para decidir</span>
+            </div>
+          </div>
+        </section>
 
-          <!-- 4 tarjetas rápidas que abren cada módulo en el panel derecho -->
+        <section aria-labelledby="collectionsTitle">
+          <div class="dynamic-section-heading">
+            <div>
+              <div class="dynamic-section-kicker">Explora el acervo</div>
+              <h2 id="collectionsTitle">¿Qué información necesitas?</h2>
+            </div>
+          </div>
           <div class="overview-modules-grid">
             <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
-              <div>
-                <div class="mini-top-row">
-                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
-                  <div class="mini-num counter" data-target="212">0</div>
-                </div>
-                <div class="mini-label">Informes Trimestrales</div>
+              <div class="mini-top-row">
+                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
+                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <div class="mini-sub"><span>Institucional y 10 Centros</span><span>Ver detalle &#8594;</span></div>
+              <div class="mini-label">Informes Trimestrales</div>
+              <div class="mini-sub">Institucional y 10 Centros Académicos</div>
+              <div class="mini-bottom"><span class="mini-num counter" data-target="212">0</span><span>documentos</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="reportes">
-              <div>
-                <div class="mini-top-row">
-                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
-                  <div class="mini-num counter" data-target="292">0</div>
-                </div>
-                <div class="mini-label">Reportes Educativos</div>
+              <div class="mini-top-row">
+                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
+                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <div class="mini-sub"><span>12 series estadísticas</span><span>Ver detalle &#8594;</span></div>
+              <div class="mini-label">Reportes Educativos</div>
+              <div class="mini-sub">12 series estadísticas para consultar</div>
+              <div class="mini-bottom"><span class="mini-num counter" data-target="292">0</span><span>documentos</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="estudios">
-              <div>
-                <div class="mini-top-row">
-                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
-                  <div class="mini-num counter" data-target="31">0</div>
-                </div>
-                <div class="mini-label">Estudios Especiales</div>
+              <div class="mini-top-row">
+                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
+                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <div class="mini-sub"><span>PDF y bases Excel</span><span>Ver detalle &#8594;</span></div>
+              <div class="mini-label">Estudios Especiales</div>
+              <div class="mini-sub">Investigaciones en PDF y bases Excel</div>
+              <div class="mini-bottom"><span class="mini-num counter" data-target="31">0</span><span>documentos</span></div>
             </button>
             <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
-              <div>
-                <div class="mini-top-row">
-                  <span class="icon-box lg icon-navy mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
-                  <div class="mini-num counter" data-target="19">0</div>
-                </div>
-                <div class="mini-label">Folletos de Información Institucional</div>
+              <div class="mini-top-row">
+                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
+                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <div class="mini-sub"><span>Folletos 2005 – 2026</span><span>Ver detalle &#8594;</span></div>
+              <div class="mini-label">Folletos de Información</div>
+              <div class="mini-sub">Publicaciones institucionales 2005—2026</div>
+              <div class="mini-bottom"><span class="mini-num counter" data-target="19">0</span><span>documentos</span></div>
             </button>
           </div>
+        </section>
 
-          <!-- Ediciones más recientes destacadas -->
-          <article class="card span-12">
-            <div class="quick-recent-grid">
-              <div class="quick-recent-heading">
-                <div class="card-section-tag">Consulta Rápida</div>
-                <h3 class="card-title lg">Últimas Ediciones publicadas</h3>
+        <div class="home-lower-grid">
+          <section class="recent-panel" aria-labelledby="recentTitle">
+            <div class="recent-panel-header">
+              <div>
+                <div class="dynamic-section-kicker">Consulta rápida</div>
+                <h2 id="recentTitle">Últimas ediciones</h2>
               </div>
-              ${quickRecent.map(item => `
-                <a href="${escapeHTML(safeHref(item.href))}" target="_blank" rel="noopener noreferrer" class="search-result-item">
-                  <span class="quick-doc-icon ${item.format === 'XLSX' ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
-                    ${item.format === 'XLSX' ? ICONS.xlsx : ICONS.pdf}
+              <span>Acceso directo</span>
+            </div>
+            <div class="quick-recent-list">
+              ${quickRecent.map(item => {
+                const isXlsx = item.format === 'XLSX';
+                return `
+                <div class="search-result-item quick-recent-item">
+                  <span class="quick-doc-icon ${isXlsx ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
+                    ${isXlsx ? ICONS.xlsx : ICONS.pdf}
                   </span>
                   <div style="min-width: 0; flex: 1;">
                     <div class="search-result-cat">${escapeHTML(item.cat)}</div>
                     <div class="search-result-title">${escapeHTML(item.label)}</div>
                   </div>
+                  ${quickActionsHTML({ href: item.href, title: item.label, scope: item.cat, format: item.format })}
+                </div>
+              `;
+              }).join('')}
+            </div>
+          </section>
+          <aside class="systems-panel" aria-labelledby="systemsHomeTitle">
+            <div class="dynamic-section-kicker">Más allá de los documentos</div>
+            <h2 id="systemsHomeTitle">Explora los tableros interactivos</h2>
+            <p>Consulta indicadores y visualizaciones en los sistemas institucionales.</p>
+            <div class="systems-list">
+              ${DATA.plataformas.slice(0, 3).map(platform => `
+                <a href="${escapeHTML(safeHref(platform.href))}" target="_blank" rel="noopener noreferrer" class="systems-item-link">
+                  <i aria-hidden="true"></i>
+                  <span class="systems-item-copy">
+                    <span class="systems-item-title">${escapeHTML(platform.title)} <span class="systems-item-arrow" aria-hidden="true">&#8599;</span></span>
+                    <span class="systems-item-desc">${escapeHTML(platform.subtitle || platform.desc)}</span>
+                  </span>
                 </a>
               `).join('')}
             </div>
-          </article>
+            <button type="button" class="systems-panel-button" data-goto-module="siiat">
+              Ver más sistemas institucionales <span aria-hidden="true">&#8599;</span>
+            </button>
+          </aside>
         </div>
       </div>
     `;
@@ -540,6 +584,22 @@
       btn.addEventListener('click', () => selectView(btn.getAttribute('data-goto-module')));
     });
 
+    const homeSearchForm = document.getElementById('homeSearchForm');
+    homeSearchForm?.addEventListener('submit', event => {
+      event.preventDefault();
+      const homeInput = document.getElementById('inlineSearchInput');
+      const modalInput = document.getElementById('spotlightInput');
+      if (modalInput && homeInput) modalInput.value = homeInput.value;
+      document.getElementById('openSpotlightBtn')?.click();
+    });
+
+    stageEl.querySelectorAll('[data-home-query]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const homeInput = document.getElementById('inlineSearchInput');
+        if (homeInput) homeInput.value = btn.getAttribute('data-home-query') || '';
+        homeSearchForm?.requestSubmit();
+      });
+    });
   }
 
   // --- VISTA B: 01 INFORMES TRIMESTRALES (212 PDFs — TARJETAS LADO A LADO SIN SATURACIÓN) ---

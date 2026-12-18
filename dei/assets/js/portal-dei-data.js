@@ -3826,7 +3826,7 @@ window.PORTAL_DEI_DATA = {
       "id": "uaa-en-numeros",
       "tag": "Tablero Ejecutivo Interactivo",
       "title": "UAA en Números",
-      "subtitle": "Indicadores sustantivos en tiempo real",
+      "subtitle": "Indicadores sustantivos vigentes al último corte",
       "desc": "Explora visualizaciones dinámicas de matrícula, oferta educativa, calidad académica, investigación, infraestructura, personal y vinculación institucional.",
       "href": "https://www.uaa.mx/dgpd/index.php/uaaennumeros/",
       "cta": "Explorar sitio",
@@ -3836,7 +3836,7 @@ window.PORTAL_DEI_DATA = {
       "id": "siiat",
       "tag": "Plataforma Institucional • ESIIMA",
       "title": "Sistema de Información Institucional de Alerta Temprana (SIIAT)",
-      "subtitle": "Seguimiento preventivo de trayectoria estudiantil",
+      "subtitle": "Seguimiento preventivo de trayectoria estudiantil (uso interno)",
       "desc": "Acceso oficial al sistema para la detección oportuna de factores de riesgo académico, acompañamiento tutorial y fortalecimiento de la permanencia escolar.",
       "href": "https://esiima.uaa.mx/siiat/",
       "cta": "Ingresar al sitio"
