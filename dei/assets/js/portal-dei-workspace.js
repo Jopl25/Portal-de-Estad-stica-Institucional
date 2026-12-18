@@ -85,7 +85,7 @@
     if ((withQuickPreview && !isXlsx) || withDownload) {
       const safeUrl = escapeHTML(safeHref(doc.href));
       return `<div class="${cls} doc-pill--split">
-        <span class="doc-pill-main">${icon}<span>${escapeHTML(text)}</span></span>
+        <span class="doc-pill-main" title="${escapeHTML(text)}">${icon}<span>${escapeHTML(text)}</span></span>
         <span class="doc-pill-actions">
           ${withQuickPreview && !isXlsx ? `<button type="button" class="doc-pill-icon-btn" data-preview-pdf="${safeUrl}" data-preview-title="${escapeHTML(text)}" data-preview-scope="${escapeHTML(previewScope)}" title="Vista rápida" aria-label="Vista rápida de ${escapeHTML(text)}">${ICONS.eye}</button>` : ''}
           ${!isXlsx ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="doc-pill-icon-btn" title="Abrir en pestaña nueva" aria-label="Abrir ${escapeHTML(text)} en pestaña nueva">&#8599;</a>` : ''}
@@ -614,45 +614,75 @@
   }
 
   function renderViewTrimestrales(highlightInstitucional = false) {
+    const latestInst = DATA.informesTrimestrales[0]?.docs[0];
+    const latestInstLabel = latestInst ? latestInst.label.replace(/\s+/g, ' ').trim() : '';
+
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">01</span>
-            <span>Estadísticas Disponibles</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="trimestrales" title="Copiar enlace a Informes Trimestrales">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Informes Trimestrales</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="trimHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>01 &bull; Estadísticas Disponibles</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="trimestrales" title="Copiar enlace a Informes Trimestrales">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="trimHeroTitle">Informes Trimestrales<br><span>Institucionales y por Centro.</span></h1>
+            <p class="dynamic-lead">
               Conoce sobre la Capacidad Académica, Oferta Educativa, Matrícula Estudiantil y Aprobación por Centro Académico o a nivel Institución, así como resultados de algunos indicadores institucionales.
             </p>
-            <div class="block-date">2021 – 2026 &bull; 212 Informes</div>
           </div>
-        </header>
-
-        <div class="stage-grid">
-          <div class="span-12" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <div class="segmented-control" id="trimYearFilter" role="group" aria-label="Filtrar por año">
-              ${['todos', '2026', '2025', '2024', '2023', '2022', '2021'].map(yr => `
-                <button type="button" class="segment-btn ${currentTrimYear === yr ? 'active' : ''}" data-year="${yr}">
-                  ${yr === 'todos' ? 'Todos' : yr}
-                </button>
-              `).join('')}
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Acervo trimestral</span>
+              <span>2021—2026</span>
             </div>
-            <button type="button" id="openModalTrimBtn" class="block-action-link">
-              Tabla comparativa completa &#8599;
-            </button>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="212">0</div>
+              <p>informes oficiales disponibles</p>
+            </div>
+            ${latestInst ? `
+              <div class="trim-latest-box">
+                <div class="trim-latest-meta">
+                  <span class="trim-latest-kicker">Último informe institucional</span>
+                  <span class="trim-latest-label">${escapeHTML(latestInstLabel)}</span>
+                </div>
+                ${quickActionsHTML({
+                  href: latestInst.href,
+                  title: latestInstLabel,
+                  scope: 'Informe Trimestral • Institución',
+                  format: 'PDF'
+                })}
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        <section aria-labelledby="trimSectionTitle">
+          <div class="dynamic-section-heading trim-section-bar">
+            <div>
+              <div class="dynamic-section-kicker">Explora el acervo</div>
+              <h2 id="trimSectionTitle">Consulta por ámbito y periodo</h2>
+            </div>
+            <div class="trim-controls-group">
+              <div class="segmented-control" id="trimYearFilter" role="group" aria-label="Filtrar por año">
+                ${['todos', '2026', '2025', '2024', '2023', '2022', '2021'].map(yr => `
+                  <button type="button" class="segment-btn ${currentTrimYear === yr ? 'active' : ''}" data-year="${yr}">
+                    ${yr === 'todos' ? 'Todos' : yr}
+                  </button>
+                `).join('')}
+              </div>
+              <button type="button" id="openModalTrimBtn" class="block-action-link">
+                Tabla comparativa completa &#8599;
+              </button>
+            </div>
           </div>
 
           <!-- DOS TARJETAS LADO A LADO: INSTITUCIONAL (IZQ) Y POR CENTRO ACADÉMICO (DER) -->
           <div class="trim-split-cards">
-            <article class="card trim-card-col ${highlightInstitucional ? 'is-highlighted' : ''}" id="trimInstitucionalCard"
-              style="background: linear-gradient(145deg, rgba(255,255,255,0.86) 0%, rgba(22,48,114,0.04) 100%);">
+            <article class="card trim-card-col ${highlightInstitucional ? 'is-highlighted' : ''}" id="trimInstitucionalCard">
             </article>
 
-            <article class="card trim-card-col"
-              style="background: linear-gradient(145deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.04) 100%);">
+            <article class="card trim-card-col">
               <div class="flex-row-between" style="align-items: center;">
                 <div class="flex-row-start">
                   <div class="icon-box icon-teal">${ICONS.building}</div>
@@ -670,10 +700,11 @@
               <div id="trimCentersTree" class="centers-tree-list trim-centers-compact"></div>
             </article>
           </div>
-        </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     populateTrimestralesContent();
 
@@ -714,6 +745,26 @@
       const yearGroups = groupDocsByYear(docs);
       const latestDoc = inst.docs[0];
 
+      const renderInstYearAccItem = ([yr, list], isCurrent = false) => `
+        <div class="trim-year-acc-item">
+          <button type="button" class="trim-year-acc-trigger" aria-expanded="false">
+            <span class="trim-year-acc-title">
+              Año ${escapeHTML(yr)}
+              ${isCurrent ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Actual</span>' : ''}
+            </span>
+            <span class="trim-year-acc-meta">
+              <span>${list.length} ${list.length === 1 ? 'trimestre' : 'trimestres'}</span>
+              <span class="trim-year-acc-chevron" aria-hidden="true"></span>
+            </span>
+          </button>
+          <div class="trim-year-acc-body">
+            <div class="trim-quarters-grid">
+              ${list.map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
       const bodyHTML = currentTrimYear !== 'todos'
         ? (yearGroups.length > 0
             ? `<div>
@@ -724,25 +775,7 @@
               </div>`
             : `<p class="metric-subtext">Sin registros institucionales para ${escapeHTML(currentTrimYear)}.</p>`)
         : `<div class="trim-year-accordion" id="instYearAccordion">
-            ${yearGroups.map(([yr, list], gIdx) => `
-              <div class="trim-year-acc-item">
-                <button type="button" class="trim-year-acc-trigger" aria-expanded="false">
-                  <span class="trim-year-acc-title">
-                    Año ${escapeHTML(yr)}
-                    ${gIdx === 0 ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Actual</span>' : ''}
-                  </span>
-                  <span class="trim-year-acc-meta">
-                    <span>${list.length} ${list.length === 1 ? 'trimestre' : 'trimestres'}</span>
-                    <span class="trim-year-acc-chevron" aria-hidden="true"></span>
-                  </span>
-                </button>
-                <div class="trim-year-acc-body">
-                  <div class="trim-quarters-grid">
-                    ${list.map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
-                  </div>
-                </div>
-              </div>
-            `).join('')}
+            ${yearGroups.map((entry, gIdx) => renderInstYearAccItem(entry, gIdx === 0)).join('')}
           </div>`;
 
       instCard.innerHTML = `
@@ -906,62 +939,99 @@
 
   // --- VISTA C: 02 REPORTES EDUCATIVOS (12 SERIES = 292 PDFs) ---
   function renderViewReportes(highlightSlug = null) {
+    const latestMat = DATA.reportesEducativos.find(r => r.slug === 'matricula-estudiantil')?.docs[0];
+    const latestMatLabel = latestMat ? latestMat.label.replace(/\s+/g, ' ').trim() : '';
+
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">02</span>
-            <span>Estadísticas Disponibles</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="reportes" title="Copiar enlace a Reportes Educativos">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Reportes Educativos</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic rep-dynamic">
+        <section class="dynamic-hero trim-hero rep-hero" aria-labelledby="repHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>02 &bull; Estadísticas Disponibles</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="reportes" title="Copiar enlace a Reportes Educativos">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="repHeroTitle">Reportes Educativos<br><span>12 series estadísticas oficiales.</span></h1>
+            <p class="dynamic-lead">
               Series históricas sobre oferta educativa, demanda real cubierta, matrícula, índices de reprobación,
               <strong>cohortes generacionales</strong>, costo alumno y personal universitario.
             </p>
-            <div class="block-date">12 Series &bull; 292 Reportes</div>
           </div>
-        </header>
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Acervo histórico</span>
+              <span>12 Series</span>
+            </div>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="292">0</div>
+              <p>reportes oficiales disponibles</p>
+            </div>
+            ${latestMat ? `
+              <div class="trim-latest-box">
+                <div class="trim-latest-meta">
+                  <span class="trim-latest-kicker">Última matrícula estudiantil</span>
+                  <span class="trim-latest-label">${escapeHTML(latestMatLabel)}</span>
+                </div>
+                ${quickActionsHTML({
+                  href: latestMat.href,
+                  title: latestMatLabel,
+                  scope: 'Reportes Educativos • Matrícula Estudiantil',
+                  format: 'PDF'
+                })}
+              </div>
+            ` : ''}
+          </div>
+        </section>
 
-        <div class="report-browser">
-          <nav class="report-filter-sidebar" id="repGroupFilter" aria-label="Filtrar reportes por eje temático">
-              <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" aria-pressed="${currentRepGroup === 'todos'}" data-group="todos">Todas (12)</button>
-              ${[
-                { key: 'admision', label: 'Admisión y Matrícula (3)' },
-                { key: 'aprobacion', label: 'Desempeño y Aprobación (3)' },
-                { key: 'cohortes', label: 'Cohortes y Trayectoria (4)' },
-                { key: 'gestion', label: 'Gestión y Personal (2)' }
-              ].map(grp => {
-                const items = DATA.reportesEducativos.filter(r => r.group === grp.key);
-                const isGroupOpen = currentRepGroup === grp.key;
-                return `
-                  <div class="report-filter-group ${isGroupOpen ? 'is-open' : ''}" data-filter-group="${grp.key}">
-                    <button type="button" class="segment-btn ${isGroupOpen ? 'active' : ''}" aria-pressed="${isGroupOpen}" aria-expanded="${isGroupOpen}" data-group="${grp.key}">${grp.label}</button>
-                    <div class="report-filter-sublist">
-                      ${items.map(rep => `
-                        <button type="button" class="report-sub-btn" data-slug="${escapeHTML(rep.slug)}">${escapeHTML(rep.title)}</button>
-                      `).join('')}
+        <section class="rep-browser-section" aria-labelledby="repSectionTitle">
+          <div class="report-browser">
+            <div class="rep-sidebar-col">
+              <div class="dynamic-section-heading rep-sidebar-heading">
+                <div>
+                  <div class="dynamic-section-kicker">Explora las series</div>
+                  <h2 id="repSectionTitle">Navega por eje temático</h2>
+                </div>
+              </div>
+              <nav class="report-filter-sidebar" id="repGroupFilter" aria-label="Filtrar reportes por eje temático">
+                <button type="button" class="segment-btn ${currentRepGroup === 'todos' ? 'active' : ''}" aria-pressed="${currentRepGroup === 'todos'}" data-group="todos">Todas (12)</button>
+                ${[
+                  { key: 'admision', label: 'Admisión y Matrícula (3)' },
+                  { key: 'aprobacion', label: 'Desempeño y Aprobación (3)' },
+                  { key: 'cohortes', label: 'Cohortes y Trayectoria (4)' },
+                  { key: 'gestion', label: 'Gestión y Personal (2)' }
+                ].map(grp => {
+                  const items = DATA.reportesEducativos.filter(r => r.group === grp.key);
+                  const isGroupOpen = currentRepGroup === grp.key;
+                  return `
+                    <div class="report-filter-group ${isGroupOpen ? 'is-open' : ''}" data-filter-group="${grp.key}">
+                      <button type="button" class="segment-btn ${isGroupOpen ? 'active' : ''}" aria-pressed="${isGroupOpen}" aria-expanded="${isGroupOpen}" data-group="${grp.key}">${grp.label}</button>
+                      <div class="report-filter-sublist">
+                        ${items.map(rep => `
+                          <button type="button" class="report-sub-btn" data-slug="${escapeHTML(rep.slug)}">${escapeHTML(rep.title)}</button>
+                        `).join('')}
+                      </div>
                     </div>
-                  </div>
-                `;
-              }).join('')}
-          </nav>
+                  `;
+                }).join('')}
+            </nav>
+            </div>
 
-          <section class="report-carousel" aria-label="Reportes educativos disponibles">
-            <button type="button" class="report-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">&#8592;</button>
-            <div class="report-carousel-viewport" id="repCarouselViewport">
-              <div id="repSeriesContainer" class="report-carousel-track" aria-live="polite"></div>
-            </div>
-            <button type="button" class="report-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">&#8594;</button>
-            <div class="report-carousel-footer">
-              <span id="repCarouselPosition" class="metric-subtext" aria-live="polite"></span>
-            </div>
-          </section>
-        </div>
+            <section class="report-carousel" aria-label="Reportes educativos disponibles">
+              <button type="button" class="report-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">&#8592;</button>
+              <div class="report-carousel-viewport" id="repCarouselViewport">
+                <div id="repSeriesContainer" class="report-carousel-track" aria-live="polite"></div>
+              </div>
+              <button type="button" class="report-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">&#8594;</button>
+              <div class="report-carousel-footer">
+                <span id="repCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+              </div>
+            </section>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     reportCarouselCtrl = createCarouselController({
       viewportId: 'repCarouselViewport',
@@ -1578,34 +1648,73 @@
 
   // --- VISTA D: 03 ESTUDIOS ESPECIALES (31 ARCHIVOS) ---
   function renderViewEstudios(highlightSlug = null) {
+    const latestEst = DATA.estudiosEspeciales[0];
+    const latestEstEntry = latestEst?.entries[0];
+    const latestEstFile = latestEstEntry?.files[0];
+    const latestEstTitle = latestEst && latestEstEntry
+      ? `${latestEst.displayTitle} (${latestEstEntry.period})`
+      : '';
+
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">03</span>
-            <span>Estadísticas Disponibles</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="estudios" title="Copiar enlace a Estudios Especiales">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Estudios Especiales</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic rep-dynamic est-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="estHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>03 &bull; Estadísticas Disponibles</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="estudios" title="Copiar enlace a Estudios Especiales">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="estHeroTitle">Estudios Especiales<br><span>Investigaciones y bases de datos.</span></h1>
+            <p class="dynamic-lead">
               Investigaciones institucionales sobre el perfil socioeconómico y demográfico estudiantil, inventario de
               <strong>planta física</strong> (en PDF y Excel) y análisis de demanda por carrera.
             </p>
-            <div class="block-date">2011 – 2026 &bull; 31 Documentos &bull; 3 Presentaciones</div>
           </div>
-        </header>
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Acervo especial</span>
+              <span>2011—2026</span>
+            </div>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="31">0</div>
+              <p>documentos y 3 presentaciones</p>
+            </div>
+            ${latestEstFile ? `
+              <div class="trim-latest-box">
+                <div class="trim-latest-meta">
+                  <span class="trim-latest-kicker">Última edición disponible</span>
+                  <span class="trim-latest-label">${escapeHTML(latestEstTitle)}</span>
+                </div>
+                ${quickActionsHTML({
+                  href: latestEstFile.href,
+                  title: latestEstTitle,
+                  scope: latestEst.displayTitle,
+                  format: latestEstFile.format || 'PDF'
+                })}
+              </div>
+            ` : ''}
+          </div>
+        </section>
 
-        <div class="report-browser">
-          <nav class="report-filter-sidebar" id="estMenuFilter" aria-label="Seleccionar estudio especial">
-            ${DATA.estudiosEspeciales.map((est, idx) => {
-              const isSelected = highlightSlug ? est.slug === highlightSlug : idx === 0;
-              return `<button type="button" class="segment-btn ${isSelected ? 'active' : ''}" data-est-slug="${escapeHTML(est.slug)}">${escapeHTML(est.displayTitle)}</button>`;
-            }).join('')}
-            <button type="button" class="segment-btn ${highlightSlug === 'impacto-nse-et' ? 'active' : ''}" data-est-slug="impacto-nse-et">Impacto NSE en Eficiencia Terminal</button>
-          </nav>
+        <section class="rep-browser-section" aria-labelledby="estSectionTitle">
+          <div class="report-browser">
+            <div class="rep-sidebar-col">
+              <div class="dynamic-section-heading rep-sidebar-heading">
+                <div>
+                  <div class="dynamic-section-kicker">Explora los estudios</div>
+                  <h2 id="estSectionTitle">Selecciona un estudio</h2>
+                </div>
+              </div>
+              <nav class="report-filter-sidebar" id="estMenuFilter" aria-label="Seleccionar estudio especial">
+                ${DATA.estudiosEspeciales.map((est, idx) => {
+                  const isSelected = highlightSlug ? est.slug === highlightSlug : idx === 0;
+                  return `<button type="button" class="segment-btn ${isSelected ? 'active' : ''}" data-est-slug="${escapeHTML(est.slug)}">${escapeHTML(est.displayTitle)}</button>`;
+                }).join('')}
+                <button type="button" class="segment-btn ${highlightSlug === 'impacto-nse-et' ? 'active' : ''}" data-est-slug="impacto-nse-et">Impacto NSE en Eficiencia Terminal</button>
+              </nav>
+            </div>
 
-          <section class="report-carousel" aria-label="Estudios especiales disponibles">
+            <section class="report-carousel" aria-label="Estudios especiales disponibles">
             <button type="button" class="report-carousel-arrow" id="estCarouselPrev" aria-label="Ver estudio anterior">&#8592;</button>
             <div class="report-carousel-viewport" id="estCarouselViewport">
               <div id="estSeriesContainer" class="report-carousel-track" aria-live="polite">
@@ -1756,10 +1865,12 @@
               <span id="estCarouselPosition" class="metric-subtext" aria-live="polite"></span>
             </div>
           </section>
-        </div>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     const estInitialIdx = highlightSlug === 'impacto-nse-et'
       ? DATA.estudiosEspeciales.length
@@ -1816,36 +1927,59 @@
   function renderViewPublicaciones() {
     const featured = DATA.publicaciones.slice(0, 4);
     const archive = DATA.publicaciones.slice(4);
+    const latestPub = DATA.publicaciones[0];
 
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">04</span>
-            <span>Folletos de Información</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="publicaciones" title="Copiar enlace a Publicaciones">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Publicaciones</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic pub-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="pubHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>04 &bull; Folletos de Información</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="publicaciones" title="Copiar enlace a Publicaciones">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="pubHeroTitle">Publicaciones<br><span>Folletos de Información Institucional.</span></h1>
+            <p class="dynamic-lead">
               Compendios anuales de bolsillo (<strong>Folletos de Información</strong>) con la síntesis estadística más
               relevante del quehacer institucional desde 2005 hasta 2026.
             </p>
-            <div class="block-date">2005 – 2026 &bull; 19 Ediciones</div>
           </div>
-        </header>
-
-        <div class="stage-grid">
-          <article class="card span-12">
-            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 18px;">
-              <div class="flex-row-start">
-                <div class="icon-box lg icon-magenta">${ICONS.book}</div>
-                <div>
-                  <div class="card-section-tag">Ediciones Más Recientes</div>
-                  <h2 class="card-title xl">Folletos de Información Institucional</h2>
-                </div>
-              </div>
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Acervo editorial</span>
+              <span>2005—2026</span>
             </div>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="19">0</div>
+              <p>ediciones anuales disponibles</p>
+            </div>
+            ${latestPub ? `
+              <div class="trim-latest-box">
+                <div class="trim-latest-meta">
+                  <span class="trim-latest-kicker">Edición vigente</span>
+                  <span class="trim-latest-label">${escapeHTML(latestPub.label)}</span>
+                </div>
+                ${quickActionsHTML({
+                  href: latestPub.href,
+                  title: latestPub.label,
+                  scope: 'Publicaciones • Folleto de Información',
+                  format: 'PDF'
+                })}
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        <section aria-labelledby="pubSectionTitle">
+          <div class="dynamic-section-heading trim-section-bar">
+            <div>
+              <div class="dynamic-section-kicker">Ediciones más recientes</div>
+              <h2 id="pubSectionTitle">Folletos de Información Institucional</h2>
+            </div>
+          </div>
+
+          <div class="stage-grid">
+            <article class="card span-12">
 
             <div class="folletos-featured-grid">
               ${featured.map((pub, idx) => `
@@ -1893,11 +2027,13 @@
                 })).join('')}
               </div>
             </div>
-          </article>
-        </div>
+            </article>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     stageEl.querySelectorAll('[data-preview-folleto]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1940,8 +2076,8 @@
           </div>
         </header>
 
-        <div class="stage-grid">
-          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
+        <div class="stage-grid systems-stage-grid">
+          <article class="card span-4 report-series-card system-card ${activeSystemItem === 'siiat' ? 'is-focused-system' : ''}" data-system-card="siiat" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
             <div>
               <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
                 <img src="dei/images/DGPD-Estadistica-Institucional/v2_color_logoSIIAT.png" alt="SIIAT" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
@@ -1959,7 +2095,7 @@
             </div>
           </article>
 
-          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
+          <article class="card span-4 report-series-card system-card ${activeSystemItem === 'uaa-en-numeros' ? 'is-focused-system' : ''}" data-system-card="uaa-en-numeros" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(249,177,34,0.09) 100%);">
             <div>
               <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
                 <img src="dei/images/logo-med.png" alt="UAA en Números" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
@@ -1977,7 +2113,7 @@
             </div>
           </article>
 
-          <article class="card span-4 report-series-card" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(22,48,114,0.07) 100%);">
+          <article class="card span-4 report-series-card system-card ${activeSystemItem === 'dashboard-eficiencia-terminal' ? 'is-focused-system' : ''}" data-system-card="dashboard-eficiencia-terminal" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(22,48,114,0.07) 100%);">
             <div>
               <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
                 <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" alt="Dashboard Eficiencia Terminal" style="height: 120px; max-width: 100%; width: auto; object-fit: contain;">
@@ -1997,7 +2133,21 @@
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
+
+    stageEl.querySelectorAll('.systems-stage-grid .system-card[data-system-card]').forEach(card => {
+      card.addEventListener('click', event => {
+        if (event.target.closest('a')) return;
+        const sysId = card.getAttribute('data-system-card');
+        if (!sysId || sysId === activeSystemItem) return;
+        activeSystemItem = sysId;
+        stageEl.querySelectorAll('.systems-stage-grid .system-card').forEach(c => {
+          c.classList.toggle('is-focused-system', c === card);
+        });
+        updateNavHighlight('siiat');
+      });
+    });
   }
 
   // --- VISTA G: NOSOTROS ---
@@ -2045,11 +2195,13 @@
                 <button type="button" class="drawer-toggle-btn" id="gotoOrgFromNosotros">Ver estructura organizacional (Organigrama) &#8594;</button>
               </div>
             </div>
-          </article>
-        </div>
+            </article>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     document.getElementById('gotoOrgFromNosotros')?.addEventListener('click', () => selectView('organigrama'));
   }
@@ -2149,11 +2301,13 @@
               <span><strong>Revisado por:</strong> ${escapeHTML(DATA.organigrama.revisadoPor)}</span>
               <span><strong>Aprobado por:</strong> ${escapeHTML(DATA.organigrama.aprobadoPor)}</span>
             </div>
-          </article>
-        </div>
+            </article>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     document.getElementById('stageOpenOrgModalBtn')?.addEventListener('click', () => {
       openModal('modalOrganigrama', () => {
@@ -2214,11 +2368,13 @@
                 <div class="metric-subtext">${escapeHTML(DATA.contacto.ubicacion)}<br>Ciudad Universitaria</div>
               </div>
             </div>
-          </article>
-        </div>
+            </article>
+          </div>
+        </section>
       </div>
     `;
 
+    animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
     document.getElementById('stageCopyEmailBtn')?.addEventListener('click', () => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
