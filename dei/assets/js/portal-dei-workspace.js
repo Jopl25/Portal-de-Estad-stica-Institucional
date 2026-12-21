@@ -441,14 +441,6 @@
             <p class="dynamic-lead">
               Explora informes, reportes y estudios oficiales de la Universidad Autónoma de Aguascalientes en un solo lugar.
             </p>
-            <form class="dynamic-search" id="homeSearchForm" role="search">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-4-4"></path>
-              </svg>
-              <input type="search" id="inlineSearchInput" aria-label="Buscar en el acervo documental" placeholder="Busca por documento, centro académico o año..." autocomplete="off">
-              <button type="submit" class="dynamic-search-submit">Buscar <span aria-hidden="true">&#8599;</span></button>
-            </form>
             <div class="dynamic-search-hints">
               <span>Prueba con</span>
               <button type="button" data-home-query="Matrícula Estudiantil 2026">Matrícula 2026</button>
@@ -481,123 +473,439 @@
           </div>
         </section>
 
-        <section aria-labelledby="collectionsTitle">
-          <div class="dynamic-section-heading">
-            <div>
-              <div class="dynamic-section-kicker">Explora el acervo</div>
-              <h2 id="collectionsTitle">¿Qué información necesitas?</h2>
+        <section class="home-lower-carousel" aria-roledescription="carousel" aria-labelledby="homeCarouselTitle">
+          <div class="home-carousel-heading">
+            <h2 id="homeCarouselTitle">Información relevante</h2>
+          </div>
+          <div class="home-carousel-viewport">
+            <div class="home-carousel-track" id="homeCarouselTrack">
+
+              <!-- Slide 1: Explora el acervo (primera tarjeta) -->
+              <div class="home-carousel-slide" data-slide-index="0" aria-hidden="false">
+                <section class="recent-panel home-carousel-card home-collections-slide" aria-labelledby="collectionsTitle">
+                  <div class="recent-panel-header collections-header">
+                    <div class="collections-header-copy">
+                      <div class="dynamic-section-kicker collections-kicker">
+                        <span>Explora el acervo</span>
+                        <span class="collections-kicker-line" aria-hidden="true"></span>
+                      </div>
+                      <h2 id="collectionsTitle">¿Qué información necesitas?</h2>
+                      <p class="collections-subtitle">Accede a informes, reportes, estudios y publicaciones institucionales.</p>
+                    </div>
+                    <div class="collections-header-right">
+                      <svg class="collections-header-art" viewBox="0 0 110 72" fill="none" aria-hidden="true">
+                        <rect x="10" y="12" width="38" height="48" rx="6" transform="rotate(-8 10 12)" fill="#ffffff" stroke="#c8d0e7" stroke-width="1.5"/>
+                        <line x1="18" y1="23" x2="36" y2="20" stroke="#9aa6cb" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="19" y1="30" x2="33" y2="28" stroke="#c8d0e7" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="24" y="38" width="4" height="10" rx="1.5" fill="#9aa6cb"/>
+                        <rect x="31" y="35" width="4" height="13" rx="1.5" fill="#7f8cb8"/>
+                        <rect x="44" y="8" width="44" height="54" rx="7" fill="#ffffff" stroke="#b0b2d2" stroke-width="1.6"/>
+                        <line x1="53" y1="19" x2="77" y2="19" stroke="#163072" stroke-width="2.8" stroke-linecap="round"/>
+                        <line x1="53" y1="26" x2="71" y2="26" stroke="#c8d0e7" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="53" y="42" width="5" height="12" rx="1.5" fill="#b0b2d2"/>
+                        <rect x="61" y="37" width="5" height="17" rx="1.5" fill="#8b90bd"/>
+                        <rect x="69" y="33" width="5" height="21" rx="1.5" fill="#156082"/>
+                        <circle cx="77" cy="46" r="13" fill="rgba(255,255,255,0.65)" stroke="#163072" stroke-width="2.6"/>
+                        <line x1="86.5" y1="55.5" x2="96" y2="65" stroke="#163072" stroke-width="3.4" stroke-linecap="round"/>
+                      </svg>
+                      <span class="collections-count-pill">4 colecciones</span>
+                    </div>
+                  </div>
+                  <div class="overview-modules-grid">
+                    <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
+                      <div class="mini-top-row">
+                        <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
+                        <span class="mini-arrow" aria-hidden="true">&#8599;</span>
+                      </div>
+                      <div class="mini-label">Informes Trimestrales</div>
+                      <div class="mini-sub">Institucional y 10 Centros Académicos</div>
+                      <div class="mini-bottom"><span class="mini-num counter" data-target="212">0</span><span>documentos</span></div>
+                    </button>
+                    <button type="button" class="card-mini-btn" data-goto-module="reportes">
+                      <div class="mini-top-row">
+                        <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
+                        <span class="mini-arrow" aria-hidden="true">&#8599;</span>
+                      </div>
+                      <div class="mini-label">Reportes Educativos</div>
+                      <div class="mini-sub">12 series estadísticas para consultar</div>
+                      <div class="mini-bottom"><span class="mini-num counter" data-target="292">0</span><span>documentos</span></div>
+                    </button>
+                    <button type="button" class="card-mini-btn" data-goto-module="estudios">
+                      <div class="mini-top-row">
+                        <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
+                        <span class="mini-arrow" aria-hidden="true">&#8599;</span>
+                      </div>
+                      <div class="mini-label">Estudios Especiales</div>
+                      <div class="mini-sub">Investigaciones en PDF y bases Excel</div>
+                      <div class="mini-bottom"><span class="mini-num counter" data-target="31">0</span><span>documentos</span></div>
+                    </button>
+                    <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
+                      <div class="mini-top-row">
+                        <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
+                        <span class="mini-arrow" aria-hidden="true">&#8599;</span>
+                      </div>
+                      <div class="mini-label">Folletos de Información</div>
+                      <div class="mini-sub">Publicaciones institucionales 2005—2026</div>
+                      <div class="mini-bottom"><span class="mini-num counter" data-target="19">0</span><span>documentos</span></div>
+                    </button>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Slide 2: Consulta rápida (clara / cristal institucional) -->
+              <div class="home-carousel-slide" data-slide-index="1" aria-hidden="true">
+                <section class="recent-panel home-carousel-card is-theme-light" aria-labelledby="recentTitle">
+                  <div class="recent-panel-header">
+                    <div>
+                      <div class="dynamic-section-kicker collections-kicker">
+                        <span>Consulta rápida</span>
+                        <span class="collections-kicker-line" aria-hidden="true"></span>
+                      </div>
+                      <h2 id="recentTitle">Últimas ediciones</h2>
+                    </div>
+                    <span>Acceso directo</span>
+                  </div>
+                  <div class="quick-recent-list">
+                    ${quickRecent.map((item, idx) => {
+                      const isXlsx = item.format === 'XLSX';
+                      const isFeatured = idx === 0;
+                      return `
+                      <div class="search-result-item quick-recent-item${isFeatured ? ' is-featured' : ''}${isXlsx ? ' is-xlsx' : ' is-pdf'}">
+                        <div class="quick-tile-top">
+                          <span class="quick-doc-icon ${isXlsx ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
+                            ${isXlsx ? ICONS.xlsx : ICONS.pdf}
+                          </span>
+                          <div class="search-result-cat">${escapeHTML(item.cat)}</div>
+                        </div>
+                        <div class="search-result-title">${escapeHTML(item.label)}</div>
+                        ${isFeatured ? `
+                        <svg class="quick-featured-bars" viewBox="0 0 80 54" fill="none" aria-hidden="true">
+                          <rect x="6" y="34" width="12" height="20" rx="3" fill="currentColor" opacity="0.06"/>
+                          <rect x="24" y="24" width="12" height="30" rx="3" fill="currentColor" opacity="0.08"/>
+                          <rect x="42" y="14" width="12" height="40" rx="3" fill="currentColor" opacity="0.10"/>
+                          <rect x="60" y="4" width="12" height="50" rx="3" fill="currentColor" opacity="0.12"/>
+                        </svg>` : ''}
+                        <div class="quick-tile-foot">
+                          <span class="quick-tile-format">${isFeatured ? 'Destacado · ' : ''}${escapeHTML(item.format)}</span>
+                          ${quickActionsHTML({ href: item.href, title: item.label, scope: item.cat, format: item.format })}
+                        </div>
+                      </div>
+                    `;
+                    }).join('')}
+                  </div>
+                </section>
+              </div>
+
+              <!-- Slide 3: Más allá de los documentos (Azul institucional) -->
+              <div class="home-carousel-slide" data-slide-index="2" aria-hidden="true">
+                <aside class="systems-panel home-carousel-card is-theme-blue" aria-labelledby="systemsHomeTitle">
+                  <div class="systems-panel-main">
+                    <div class="systems-panel-copy">
+                      <div class="dynamic-section-kicker">Más allá de los documentos</div>
+                      <h2 id="systemsHomeTitle">Explora los tableros interactivos</h2>
+                      <p>Consulta indicadores y visualizaciones en los sistemas institucionales.</p>
+                      <div class="systems-list">
+                        ${DATA.plataformas.slice(0, 3).map(platform => `
+                          <a href="${escapeHTML(safeHref(platform.href))}" target="_blank" rel="noopener noreferrer" class="systems-item-link">
+                            <i aria-hidden="true"></i>
+                            <span class="systems-item-copy">
+                              <span class="systems-item-title">${escapeHTML(platform.title)} <span class="systems-item-arrow" aria-hidden="true">&#8599;</span></span>
+                              <span class="systems-item-desc">${escapeHTML(platform.subtitle || platform.desc)}</span>
+                            </span>
+                          </a>
+                        `).join('')}
+                      </div>
+                      <button type="button" class="systems-panel-button" data-goto-module="siiat">
+                        Ver más sistemas institucionales <span aria-hidden="true">&#8599;</span>
+                      </button>
+                    </div>
+                    <div class="systems-panel-art" aria-hidden="true">
+                      <img src="dei/images/Sistemas%20Institucionales%20-%20tarjeta.png" alt="" loading="lazy">
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              <!-- Slide 4: UAA en Números evoluciona (Amarilla / Dorada) -->
+              <div class="home-carousel-slide" data-slide-index="3" aria-hidden="true">
+                <article class="home-carousel-card home-media-card is-theme-yellow" aria-labelledby="carouselEvolucionaTitle">
+                  <div class="home-media-copy">
+                    <div class="dynamic-section-kicker">Carrusel informativo</div>
+                    <h2 id="carouselEvolucionaTitle">¡UAA en Números evoluciona!</h2>
+                    <p>Explora nuevas secciones de escuelas incorporadas, trayectoria de egresados, docentes e investigadores, sistema bibliotecario y chatbot mejorado.</p>
+                    <div class="home-media-actions">
+                      <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="home-media-cta">
+                        Visitar UAA en Números <span aria-hidden="true">&#8599;</span>
+                      </a>
+                      <button type="button" class="home-media-secondary"
+                        data-carousel-media="image"
+                        data-media-src="dei/assets/doc/Carrucel%20informativo/UAA%20en%20Nu%CC%81meros%20evoluciona.png"
+                        data-media-title="¡UAA en Números evoluciona!"
+                        data-media-tag="Carrusel informativo">
+                        Ver imagen completa
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="home-media-frame"
+                    data-carousel-media="image"
+                    data-media-src="dei/assets/doc/Carrucel%20informativo/UAA%20en%20Nu%CC%81meros%20evoluciona.png"
+                    data-media-title="¡UAA en Números evoluciona!"
+                    data-media-tag="Carrusel informativo"
+                    aria-label="Ampliar imagen: ¡UAA en Números evoluciona!">
+                    <img src="dei/assets/doc/Carrucel%20informativo/UAA%20en%20Nu%CC%81meros%20evoluciona.png" alt="UAA en Números evoluciona: nuevas secciones y chatbot inteligente" loading="lazy">
+                  </button>
+                </article>
+              </div>
+
+              <!-- Slide 5: Escuelas Incorporadas (Lavanda / Azul profundo) -->
+              <div class="home-carousel-slide" data-slide-index="4" aria-hidden="true">
+                <article class="home-carousel-card home-media-card is-theme-lavender" aria-labelledby="carouselIncorporadasTitle">
+                  <div class="home-media-copy">
+                    <div class="dynamic-section-kicker">¿Sabías que...?</div>
+                    <h2 id="carouselIncorporadasTitle">21 instituciones incorporadas</h2>
+                    <p>La red educativa de la UAA integra 20 bachilleratos y 1 institución de nivel técnico, fortaleciendo la cobertura académica en la región.</p>
+                    <div class="home-media-actions">
+                      <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/#bloque-15" target="_blank" rel="noopener noreferrer" class="home-media-cta">
+                        Conocer más datos <span aria-hidden="true">&#8599;</span>
+                      </a>
+                      <button type="button" class="home-media-secondary"
+                        data-carousel-media="image"
+                        data-media-src="dei/assets/doc/Carrucel%20informativo/Incorporadas.png"
+                        data-media-title="21 instituciones incorporadas"
+                        data-media-tag="¿Sabías que...?">
+                        Ver infografía
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="home-media-frame"
+                    data-carousel-media="image"
+                    data-media-src="dei/assets/doc/Carrucel%20informativo/Incorporadas.png"
+                    data-media-title="21 instituciones incorporadas"
+                    data-media-tag="¿Sabías que...?"
+                    aria-label="Ampliar infografía: 21 instituciones incorporadas">
+                    <img src="dei/assets/doc/Carrucel%20informativo/Incorporadas.png" alt="La UAA cuenta con 21 instituciones incorporadas: 20 bachilleratos y 1 técnico" loading="lazy">
+                  </button>
+                </article>
+              </div>
+
+              <!-- Slide 6: ¿Sabías que...? Matrícula (Magenta / Navy) -->
+              <div class="home-carousel-slide" data-slide-index="5" aria-hidden="true">
+                <article class="home-carousel-card home-media-card is-theme-magenta" aria-labelledby="carouselMatriculaTitle">
+                  <div class="home-media-copy">
+                    <div class="dynamic-section-kicker">¿Sabías que...?</div>
+                    <h2 id="carouselMatriculaTitle">Matrícula institucional</h2>
+                    <p>Consulta la evolución, distribución por nivel educativo y cifras oficiales de la población estudiantil de la Universidad Autónoma de Aguascalientes.</p>
+                    <div class="home-media-actions">
+                      <button type="button" class="home-media-cta" data-goto-module="reportes">
+                        Ver reportes de matrícula <span aria-hidden="true">&#8599;</span>
+                      </button>
+                      <button type="button" class="home-media-secondary"
+                        data-carousel-media="video"
+                        data-media-src="dei/assets/doc/Carrucel%20informativo/SABI%CC%81AS%20QUE_matricula-%20horizontal.mp4"
+                        data-media-title="Matrícula institucional"
+                        data-media-tag="¿Sabías que...?">
+                        Abrir video
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="home-media-frame"
+                    data-carousel-media="video"
+                    data-media-src="dei/assets/doc/Carrucel%20informativo/SABI%CC%81AS%20QUE_matricula-%20horizontal.mp4"
+                    data-media-title="Matrícula institucional"
+                    data-media-tag="¿Sabías que...?"
+                    aria-label="Ampliar video: Matrícula institucional">
+                    <video src="dei/assets/doc/Carrucel%20informativo/SABI%CC%81AS%20QUE_matricula-%20horizontal.mp4" autoplay loop muted playsinline aria-label="Video informativo sobre matrícula estudiantil de la UAA"></video>
+                  </button>
+                </article>
+              </div>
+
+              <!-- Slide 7: Foráneos y Extranjeros - Especialidades Médicas (Teal / Aqua) -->
+              <div class="home-carousel-slide" data-slide-index="6" aria-hidden="true">
+                <article class="home-carousel-card home-media-card is-theme-teal" aria-labelledby="carouselForaneosTitle">
+                  <div class="home-media-copy">
+                    <div class="dynamic-section-kicker">¿Sabías que...?</div>
+                    <h2 id="carouselForaneosTitle">74.3% son foráneos y extranjeros</h2>
+                    <p>En las Especialidades Médicas de la UAA, nuestra matrícula trasciende fronteras con estudiantes provenientes de otras entidades del país y del extranjero.</p>
+                    <div class="home-media-actions">
+                      <a href="https://www.uaa.mx/dgpd/index.php/uaaennumeros/" target="_blank" rel="noopener noreferrer" class="home-media-cta">
+                        Explorar UAA en Números <span aria-hidden="true">&#8599;</span>
+                      </a>
+                      <button type="button" class="home-media-secondary"
+                        data-carousel-media="image"
+                        data-media-src="dei/images/Fora%CC%81neos%20y%20Extranjeros%20-%20Especialidades%20Me%CC%81dicas.png"
+                        data-media-title="Foráneos y Extranjeros en Especialidades Médicas"
+                        data-media-tag="¿Sabías que...?">
+                        Ver infografía
+                      </button>
+                    </div>
+                  </div>
+                  <button type="button" class="home-media-frame"
+                    data-carousel-media="image"
+                    data-media-src="dei/images/Fora%CC%81neos%20y%20Extranjeros%20-%20Especialidades%20Me%CC%81dicas.png"
+                    data-media-title="Foráneos y Extranjeros en Especialidades Médicas"
+                    data-media-tag="¿Sabías que...?"
+                    aria-label="Ampliar infografía: Foráneos y Extranjeros en Especialidades Médicas">
+                    <img src="dei/images/Fora%CC%81neos%20y%20Extranjeros%20-%20Especialidades%20Me%CC%81dicas.png" alt="74.3% de la matrícula de Especialidades Médicas son foráneos y extranjeros" loading="lazy">
+                  </button>
+                </article>
+              </div>
+
             </div>
           </div>
-          <div class="overview-modules-grid">
-            <button type="button" class="card-mini-btn" data-goto-module="trimestrales">
-              <div class="mini-top-row">
-                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.activity}</span>
-                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
-              </div>
-              <div class="mini-label">Informes Trimestrales</div>
-              <div class="mini-sub">Institucional y 10 Centros Académicos</div>
-              <div class="mini-bottom"><span class="mini-num counter" data-target="212">0</span><span>documentos</span></div>
+
+          <div class="home-carousel-controls">
+            <button type="button" class="home-carousel-arrow" id="homeCarouselPrev" aria-label="Tarjeta anterior">
+              <span aria-hidden="true">&#8249;</span>
             </button>
-            <button type="button" class="card-mini-btn" data-goto-module="reportes">
-              <div class="mini-top-row">
-                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS['chart-bar']}</span>
-                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
-              </div>
-              <div class="mini-label">Reportes Educativos</div>
-              <div class="mini-sub">12 series estadísticas para consultar</div>
-              <div class="mini-bottom"><span class="mini-num counter" data-target="292">0</span><span>documentos</span></div>
+            <div class="home-carousel-dots" role="tablist" aria-label="Seleccionar tarjeta del carrusel">
+              <button type="button" class="home-carousel-dot is-active" role="tab" aria-selected="true" data-carousel-dot="0" aria-label="Explora el acervo"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="1" aria-label="Consulta rápida"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="2" aria-label="Más allá de los documentos"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="3" aria-label="UAA en Números evoluciona"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="4" aria-label="Escuelas incorporadas"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="5" aria-label="Matrícula institucional"></button>
+              <button type="button" class="home-carousel-dot" role="tab" aria-selected="false" data-carousel-dot="6" aria-label="Foráneos y extranjeros"></button>
+            </div>
+            <button type="button" class="home-carousel-arrow" id="homeCarouselNext" aria-label="Siguiente tarjeta">
+              <span aria-hidden="true">&#8250;</span>
             </button>
-            <button type="button" class="card-mini-btn" data-goto-module="estudios">
-              <div class="mini-top-row">
-                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.layers}</span>
-                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
-              </div>
-              <div class="mini-label">Estudios Especiales</div>
-              <div class="mini-sub">Investigaciones en PDF y bases Excel</div>
-              <div class="mini-bottom"><span class="mini-num counter" data-target="31">0</span><span>documentos</span></div>
-            </button>
-            <button type="button" class="card-mini-btn" data-goto-module="publicaciones">
-              <div class="mini-top-row">
-                <span class="icon-box mini-icon-badge" aria-hidden="true">${ICONS.book}</span>
-                <span class="mini-arrow" aria-hidden="true">&#8599;</span>
-              </div>
-              <div class="mini-label">Folletos de Información</div>
-              <div class="mini-sub">Publicaciones institucionales 2005—2026</div>
-              <div class="mini-bottom"><span class="mini-num counter" data-target="19">0</span><span>documentos</span></div>
+            <button type="button" class="home-carousel-play-toggle" id="homeCarouselToggle" aria-pressed="false" aria-label="Pausar movimiento automático" title="Pausar movimiento automático">
+              <svg class="carousel-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+                <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+              </svg>
+              <svg class="carousel-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="7,5 19,12 7,19"></polygon>
+              </svg>
+              <span class="carousel-toggle-label">Pausar</span>
             </button>
           </div>
         </section>
-
-        <div class="home-lower-grid">
-          <section class="recent-panel" aria-labelledby="recentTitle">
-            <div class="recent-panel-header">
-              <div>
-                <div class="dynamic-section-kicker">Consulta rápida</div>
-                <h2 id="recentTitle">Últimas ediciones</h2>
-              </div>
-              <span>Acceso directo</span>
-            </div>
-            <div class="quick-recent-list">
-              ${quickRecent.map(item => {
-                const isXlsx = item.format === 'XLSX';
-                return `
-                <div class="search-result-item quick-recent-item">
-                  <span class="quick-doc-icon ${isXlsx ? 'quick-doc-icon--xlsx' : 'quick-doc-icon--pdf'}" aria-hidden="true">
-                    ${isXlsx ? ICONS.xlsx : ICONS.pdf}
-                  </span>
-                  <div style="min-width: 0; flex: 1;">
-                    <div class="search-result-cat">${escapeHTML(item.cat)}</div>
-                    <div class="search-result-title">${escapeHTML(item.label)}</div>
-                  </div>
-                  ${quickActionsHTML({ href: item.href, title: item.label, scope: item.cat, format: item.format })}
-                </div>
-              `;
-              }).join('')}
-            </div>
-          </section>
-          <aside class="systems-panel" aria-labelledby="systemsHomeTitle">
-            <div class="dynamic-section-kicker">Más allá de los documentos</div>
-            <h2 id="systemsHomeTitle">Explora los tableros interactivos</h2>
-            <p>Consulta indicadores y visualizaciones en los sistemas institucionales.</p>
-            <div class="systems-list">
-              ${DATA.plataformas.slice(0, 3).map(platform => `
-                <a href="${escapeHTML(safeHref(platform.href))}" target="_blank" rel="noopener noreferrer" class="systems-item-link">
-                  <i aria-hidden="true"></i>
-                  <span class="systems-item-copy">
-                    <span class="systems-item-title">${escapeHTML(platform.title)} <span class="systems-item-arrow" aria-hidden="true">&#8599;</span></span>
-                    <span class="systems-item-desc">${escapeHTML(platform.subtitle || platform.desc)}</span>
-                  </span>
-                </a>
-              `).join('')}
-            </div>
-            <button type="button" class="systems-panel-button" data-goto-module="siiat">
-              Ver más sistemas institucionales <span aria-hidden="true">&#8599;</span>
-            </button>
-          </aside>
-        </div>
       </div>
     `;
 
     animateCountersIn(stageEl);
 
+    // Lógica del carrusel inferior automático cada 4 segundos
+    const carouselRoot = stageEl.querySelector('.home-lower-carousel');
+    const carouselTrack = document.getElementById('homeCarouselTrack');
+    const carouselSlides = Array.from(stageEl.querySelectorAll('.home-carousel-slide'));
+    const carouselDots = Array.from(stageEl.querySelectorAll('[data-carousel-dot]'));
+    const prevBtn = document.getElementById('homeCarouselPrev');
+    const nextBtn = document.getElementById('homeCarouselNext');
+    const toggleBtn = document.getElementById('homeCarouselToggle');
+    const toggleLabel = toggleBtn?.querySelector('.carousel-toggle-label');
+    let currentSlideIndex = 0;
+    let isCarouselPaused = false;
+    const totalSlides = carouselSlides.length;
+
+    function goToHomeSlide(index) {
+      if (!carouselTrack || !totalSlides) return;
+      currentSlideIndex = ((index % totalSlides) + totalSlides) % totalSlides;
+      carouselTrack.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      carouselSlides.forEach((slide, idx) => {
+        const isCurrent = idx === currentSlideIndex;
+        slide.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
+        slide.querySelectorAll('video').forEach(video => {
+          if (isCurrent) {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+            video.currentTime = 0;
+          }
+        });
+      });
+      carouselDots.forEach((dot, idx) => {
+        const isActive = idx === currentSlideIndex;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    function startHomeCarouselAutoplay() {
+      clearHomeCarouselTimer();
+      if (isCarouselPaused) return;
+      homeCarouselTimer = window.setInterval(() => {
+        goToHomeSlide(currentSlideIndex + 1);
+      }, 8000);
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      isCarouselPaused = !isCarouselPaused;
+      toggleBtn.classList.toggle('is-paused', isCarouselPaused);
+      toggleBtn.setAttribute('aria-pressed', isCarouselPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isCarouselPaused ? 'Reanudar movimiento automático' : 'Pausar movimiento automático');
+      toggleBtn.setAttribute('title', isCarouselPaused ? 'Reanudar movimiento automático' : 'Pausar movimiento automático');
+      if (toggleLabel) toggleLabel.textContent = isCarouselPaused ? 'Reanudar' : 'Pausar';
+      if (isCarouselPaused) {
+        clearHomeCarouselTimer();
+      } else {
+        startHomeCarouselAutoplay();
+      }
+    });
+
+    stageEl.querySelectorAll('[data-carousel-media]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-carousel-media') || 'image';
+        const src = btn.getAttribute('data-media-src') || '';
+        const title = btn.getAttribute('data-media-title') || 'Vista ampliada';
+        const tag = btn.getAttribute('data-media-tag') || 'Carrusel informativo';
+        if (!src) return;
+
+        openModal('modalCarouselMedia', () => {
+          const titleEl = document.getElementById('modalCarouselMediaTitle');
+          const tagEl = document.getElementById('modalCarouselMediaTag');
+          const stageMediaEl = document.getElementById('carouselMediaStage');
+          if (titleEl) titleEl.textContent = title;
+          if (tagEl) tagEl.textContent = tag;
+          if (stageMediaEl) {
+            if (type === 'video') {
+              stageMediaEl.innerHTML = `<video src="${escapeHTML(src)}" controls autoplay loop playsinline aria-label="${escapeHTML(title)}"></video>`;
+            } else {
+              stageMediaEl.innerHTML = `<img src="${escapeHTML(src)}" alt="${escapeHTML(title)}">`;
+            }
+          }
+        });
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      goToHomeSlide(currentSlideIndex - 1);
+      startHomeCarouselAutoplay();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      goToHomeSlide(currentSlideIndex + 1);
+      startHomeCarouselAutoplay();
+    });
+
+    carouselDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const targetIdx = Number(dot.getAttribute('data-carousel-dot'));
+        if (!Number.isNaN(targetIdx)) {
+          goToHomeSlide(targetIdx);
+          startHomeCarouselAutoplay();
+        }
+      });
+    });
+
+    carouselRoot?.addEventListener('mouseenter', clearHomeCarouselTimer);
+    carouselRoot?.addEventListener('mouseleave', startHomeCarouselAutoplay);
+    carouselRoot?.addEventListener('focusin', clearHomeCarouselTimer);
+    carouselRoot?.addEventListener('focusout', startHomeCarouselAutoplay);
+
+    startHomeCarouselAutoplay();
+
     stageEl.querySelectorAll('[data-goto-module]').forEach(btn => {
       btn.addEventListener('click', () => selectView(btn.getAttribute('data-goto-module')));
     });
 
-    const homeSearchForm = document.getElementById('homeSearchForm');
-    homeSearchForm?.addEventListener('submit', event => {
-      event.preventDefault();
-      const homeInput = document.getElementById('inlineSearchInput');
-      const modalInput = document.getElementById('spotlightInput');
-      if (modalInput && homeInput) modalInput.value = homeInput.value;
-      document.getElementById('openSpotlightBtn')?.click();
-    });
-
     stageEl.querySelectorAll('[data-home-query]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const homeInput = document.getElementById('inlineSearchInput');
-        if (homeInput) homeInput.value = btn.getAttribute('data-home-query') || '';
-        homeSearchForm?.requestSubmit();
+        const modalInput = document.getElementById('spotlightInput');
+        if (modalInput) modalInput.value = btn.getAttribute('data-home-query') || '';
+        document.getElementById('openSpotlightBtn')?.click();
       });
     });
   }
@@ -2388,7 +2696,17 @@
   // =========================================================================
   // 4. CONTROLADOR CENTRAL DE CAMBIO DE MÓDULO
   // =========================================================================
+  let homeCarouselTimer = 0;
+
+  function clearHomeCarouselTimer() {
+    if (homeCarouselTimer) {
+      window.clearInterval(homeCarouselTimer);
+      homeCarouselTimer = 0;
+    }
+  }
+
   function selectView(viewKey, options = {}) {
+    clearHomeCarouselTimer();
     const validViews = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat', 'nosotros', 'organigrama', 'contacto']);
     const next = validViews.has(viewKey) ? viewKey : 'inicio';
     activeView = next;
@@ -2565,19 +2883,18 @@
     syncModalScrollLock();
   }
 
-  function bindModalDismiss(id, closeBtnId) {
+  function bindModalDismiss(id, closeBtnId, onClose) {
     const modal = document.getElementById(id);
     const closeBtn = document.getElementById(closeBtnId);
     if (!modal) return;
-    closeBtn?.addEventListener('click', () => {
+    const closeModal = () => {
       modal.classList.remove('open');
       syncModalScrollLock();
-    });
+      if (typeof onClose === 'function') onClose();
+    };
+    closeBtn?.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        modal.classList.remove('open');
-        syncModalScrollLock();
-      }
+      if (e.target === modal) closeModal();
     });
   }
 
@@ -2586,6 +2903,10 @@
   bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
   bindModalDismiss('modalPresentacion', 'closeModalPresentacion');
   bindModalDismiss('modalFolleto', 'closeModalFolleto');
+  bindModalDismiss('modalCarouselMedia', 'closeModalCarouselMedia', () => {
+    const stageMediaEl = document.getElementById('carouselMediaStage');
+    if (stageMediaEl) stageMediaEl.innerHTML = '';
+  });
 
   // Spotlight modal
   const spotlightInput = document.getElementById('spotlightInput');
@@ -2755,13 +3076,7 @@
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
     if ((e.key === '/' && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault();
-      const inlineInput = document.getElementById('inlineSearchInput');
-      if (activeView === 'inicio' && inlineInput) {
-        inlineInput.focus();
-        inlineInput.select();
-      } else {
-        document.getElementById('openSpotlightBtn')?.click();
-      }
+      document.getElementById('openSpotlightBtn')?.click();
     }
   });
 

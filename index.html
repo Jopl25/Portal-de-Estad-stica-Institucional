@@ -36,17 +36,25 @@
           class="brand-logo-img">
       </a>
 
-      <div class="header-right-controls">
+      <div class="header-search-center">
         <button type="button" id="openSpotlightBtn" class="header-search-trigger"
           aria-label="Buscar documento en todo el portal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-            stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span>Buscar documento...</span>
-          <span class="header-search-kbd">/</span>
+          <span class="header-search-main">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="header-search-placeholder">Buscar informes, matrícula, planta física o folletos...</span>
+          </span>
+          <span class="header-search-right">
+            <span class="header-search-kbd">/</span>
+            <span class="header-search-cta">Buscar</span>
+          </span>
         </button>
+      </div>
+
+      <div class="header-right-controls">
         <nav class="top-inst-nav" aria-label="Secciones institucionales">
           <button type="button" class="top-inst-btn is-active" data-top-view="estadisticas">Inicio</button>
           <button type="button" class="top-inst-btn" data-top-view="nosotros">Nosotros</button>
@@ -218,11 +226,11 @@
                   <img src="dei/images/DGPD-Estadistica-Institucional/Dashboard%20Eficiencia%20Terminal.png" class="system-logo-short system-logo-normal" alt="">
                 </span>
                 <span class="module-text-wrap">
-                  <span class="module-title">Dashboard Eficiencia Terminal</span>
+                  <span class="module-title">Eficiencia Terminal</span>
                   <span class="module-sub">Tablero interactivo</span>
                 </span>
               </button>
-              <a href="https://prueba-celular-et.vercel.app/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir Dashboard Eficiencia Terminal en una pestaña nueva" title="Abrir Dashboard Eficiencia Terminal">&#8599;</a>
+              <a href="https://prueba-celular-et.vercel.app/" target="_blank" rel="noopener noreferrer" class="module-count-pill module-quick-link" aria-label="Abrir Eficiencia Terminal en una pestaña nueva" title="Abrir Eficiencia Terminal">&#8599;</a>
             </li>
           </ul>
         </div>
@@ -394,6 +402,22 @@
         <iframe id="folletoIframe" title="Visualizador rápido de Folleto de Información"
           style="width: 100%; flex: 1; border: none; min-height: 520px; background: #f8fafc;"></iframe>
       </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL 6: VISUALIZADOR MULTIMEDIA DEL CARRUSEL
+       ===================================================== -->
+  <div class="glass-modal-overlay" id="modalCarouselMedia" role="dialog" aria-modal="true" aria-labelledby="modalCarouselMediaTitle">
+    <div class="glass-modal" style="max-width: 980px; max-height: 90vh;">
+      <div class="modal-header">
+        <div>
+          <div class="card-section-tag" id="modalCarouselMediaTag">Carrusel informativo</div>
+          <h2 class="modal-title" id="modalCarouselMediaTitle">Vista ampliada</h2>
+        </div>
+        <button type="button" id="closeModalCarouselMedia" class="close-btn" aria-label="Cerrar visualizador">&times;</button>
+      </div>
+      <div class="modal-body carousel-media-modal-body" id="carouselMediaStage"></div>
     </div>
   </div>
 
