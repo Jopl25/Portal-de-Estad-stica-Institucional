@@ -32,6 +32,47 @@
       .trim();
   }
 
+  const MONTH_ABBR_MAP = [
+    [/\bene\.?\b/g, 'enero'],
+    [/\bfeb\.?\b/g, 'febrero'],
+    [/\bmar\.?\b/g, 'marzo'],
+    [/\babr\.?\b/g, 'abril'],
+    [/\bmay\.?\b/g, 'mayo'],
+    [/\bjun\.?\b/g, 'junio'],
+    [/\bjul\.?\b/g, 'julio'],
+    [/\bago\.?\b/g, 'agosto'],
+    [/\bsept?\.?\b/g, 'septiembre'],
+    [/\boct\.?\b/g, 'octubre'],
+    [/\bnov\.?\b/g, 'noviembre'],
+    [/\bdic\.?\b/g, 'diciembre']
+  ];
+
+  const PERIOD_RANGE_EXPANSIONS = [
+    [/ene\.?\s*[-–]\s*jun\.?/g, 'enero febrero marzo abril mayo junio primer semestre semestral'],
+    [/ago\.?\s*[-–]\s*dic\.?/g, 'agosto septiembre octubre noviembre diciembre segundo semestre semestral'],
+    [/ene\.?\s*[-–]\s*mar\.?/g, 'enero febrero marzo primer trimestre 1er trimestre trimestral'],
+    [/abr\.?\s*[-–]\s*jun\.?/g, 'abril mayo junio segundo trimestre 2do trimestre trimestral'],
+    [/jul\.?\s*[-–]\s*sep\.?/g, 'julio agosto septiembre tercer trimestre 3er trimestre trimestral'],
+    [/oct\.?\s*[-–]\s*(nov|dic)\.?/g, 'octubre noviembre diciembre cuarto trimestre 4to trimestre trimestral'],
+    [/ciclo escolar/g, 'anual ciclo escolar']
+  ];
+
+  function buildSearchableText(str) {
+    const norm = normalizeText(str);
+    if (!norm) return '';
+    const extras = [];
+    PERIOD_RANGE_EXPANSIONS.forEach(([re, expansion]) => {
+      re.lastIndex = 0;
+      if (re.test(norm)) extras.push(expansion);
+    });
+    let withMonths = norm;
+    MONTH_ABBR_MAP.forEach(([re, full]) => {
+      withMonths = withMonths.replace(re, full);
+    });
+    if (withMonths !== norm) extras.push(withMonths);
+    return extras.length ? `${norm} ${extras.join(' ')}` : norm;
+  }
+
   const ICONS = {
     pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
     xlsx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>',
@@ -59,6 +100,10 @@
     eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><polyline points="8.5 11 10.2 12.7 13.8 9.1"></polyline></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>'
   };
 
@@ -138,7 +183,7 @@
   function registerSearchItem(item) {
     SEARCH_INDEX.push({
       ...item,
-      searchBlob: normalizeText(`${item.category} ${item.title} ${item.scope || ''} ${item.period || ''} ${item.format || ''} ${item.keywords || ''}`)
+      searchBlob: buildSearchableText(`${item.category} ${item.title} ${item.scope || ''} ${item.period || ''} ${item.format || ''} ${item.keywords || ''}`)
     });
   }
 
@@ -340,6 +385,29 @@
   const STATISTICAL_MODULES = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat']);
 
   let activeSystemItem = 'siiat';
+  let homeCarouselSeconds = 8;
+  let moduleCarouselSeconds = 7;
+
+  function carouselSpeedControlHTML(id, currentSeconds) {
+    const options = Array.from({ length: 12 }, (_, idx) => {
+      const sec = idx + 4;
+      return `<option value="${sec}" ${sec === currentSeconds ? 'selected' : ''}>${sec} s</option>`;
+    }).join('');
+    return `
+      <label class="carousel-speed-control" for="${escapeHTML(id)}" title="Ajustar cada cuántos segundos cambia el carrusel (4 a 15 segundos)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="12 7 12 12 15.5 14"></polyline>
+        </svg>
+        <span class="carousel-speed-label">Cambio cada</span>
+        <span class="carousel-speed-value">${currentSeconds} s</span>
+        <span class="carousel-speed-caret" aria-hidden="true">&#9662;</span>
+        <select id="${escapeHTML(id)}" class="carousel-speed-select" aria-label="Velocidad del carrusel en segundos">
+          ${options}
+        </select>
+      </label>
+    `;
+  }
 
   function updateNavHighlight(view) {
     // Actualizar botones de módulos en la barra izquierda
@@ -769,7 +837,7 @@
             <button type="button" class="home-carousel-arrow" id="homeCarouselNext" aria-label="Siguiente tarjeta">
               <span aria-hidden="true">&#8250;</span>
             </button>
-            <button type="button" class="home-carousel-play-toggle" id="homeCarouselToggle" aria-pressed="false" aria-label="Pausar movimiento automático" title="Pausar movimiento automático">
+            <button type="button" class="home-carousel-play-toggle" id="homeCarouselToggle" aria-pressed="false" aria-label="Pausar carrusel" title="Pausar carrusel">
               <svg class="carousel-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
                 <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
@@ -777,8 +845,9 @@
               <svg class="carousel-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="7,5 19,12 7,19"></polygon>
               </svg>
-              <span class="carousel-toggle-label">Pausar</span>
+              <span class="carousel-toggle-label">Pausar carrusel</span>
             </button>
+            ${carouselSpeedControlHTML('homeCarouselSpeed', homeCarouselSeconds)}
           </div>
         </section>
       </div>
@@ -828,16 +897,24 @@
       if (isCarouselPaused) return;
       homeCarouselTimer = window.setInterval(() => {
         goToHomeSlide(currentSlideIndex + 1);
-      }, 8000);
+      }, homeCarouselSeconds * 1000);
     }
+
+    document.getElementById('homeCarouselSpeed')?.addEventListener('change', event => {
+      const nextSec = Math.min(15, Math.max(4, Number(event.target.value) || 8));
+      homeCarouselSeconds = nextSec;
+      const valueEl = event.target.closest('.carousel-speed-control')?.querySelector('.carousel-speed-value');
+      if (valueEl) valueEl.textContent = `${nextSec} s`;
+      startHomeCarouselAutoplay();
+    });
 
     toggleBtn?.addEventListener('click', () => {
       isCarouselPaused = !isCarouselPaused;
       toggleBtn.classList.toggle('is-paused', isCarouselPaused);
       toggleBtn.setAttribute('aria-pressed', isCarouselPaused ? 'true' : 'false');
-      toggleBtn.setAttribute('aria-label', isCarouselPaused ? 'Reanudar movimiento automático' : 'Pausar movimiento automático');
-      toggleBtn.setAttribute('title', isCarouselPaused ? 'Reanudar movimiento automático' : 'Pausar movimiento automático');
-      if (toggleLabel) toggleLabel.textContent = isCarouselPaused ? 'Reanudar' : 'Pausar';
+      toggleBtn.setAttribute('aria-label', isCarouselPaused ? 'Reiniciar carrusel' : 'Pausar carrusel');
+      toggleBtn.setAttribute('title', isCarouselPaused ? 'Reiniciar carrusel' : 'Pausar carrusel');
+      if (toggleLabel) toggleLabel.textContent = isCarouselPaused ? 'Reiniciar carrusel' : 'Pausar carrusel';
       if (isCarouselPaused) {
         clearHomeCarouselTimer();
       } else {
@@ -922,9 +999,6 @@
   }
 
   function renderViewTrimestrales(highlightInstitucional = false) {
-    const latestInst = DATA.informesTrimestrales[0]?.docs[0];
-    const latestInstLabel = latestInst ? latestInst.label.replace(/\s+/g, ' ').trim() : '';
-
     stageEl.innerHTML = `
       <div class="stage-view-animate home-dynamic trim-dynamic">
         <section class="dynamic-hero trim-hero" aria-labelledby="trimHeroTitle">
@@ -948,20 +1022,6 @@
               <div class="hero-metric-num counter" data-target="212">0</div>
               <p>informes oficiales disponibles</p>
             </div>
-            ${latestInst ? `
-              <div class="trim-latest-box">
-                <div class="trim-latest-meta">
-                  <span class="trim-latest-kicker">Último informe institucional</span>
-                  <span class="trim-latest-label">${escapeHTML(latestInstLabel)}</span>
-                </div>
-                ${quickActionsHTML({
-                  href: latestInst.href,
-                  title: latestInstLabel,
-                  scope: 'Informe Trimestral • Institución',
-                  format: 'PDF'
-                })}
-              </div>
-            ` : ''}
           </div>
         </section>
 
@@ -979,30 +1039,44 @@
                   </button>
                 `).join('')}
               </div>
-              <button type="button" id="openModalTrimBtn" class="block-action-link">
-                Tabla comparativa completa &#8599;
-              </button>
             </div>
           </div>
 
           <!-- DOS TARJETAS LADO A LADO: INSTITUCIONAL (IZQ) Y POR CENTRO ACADÉMICO (DER) -->
           <div class="trim-split-cards">
             <article class="card trim-card-col ${highlightInstitucional ? 'is-highlighted' : ''}" id="trimInstitucionalCard">
+              <button type="button" class="report-expand-btn" data-expand-trim="institucional"
+                data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+                aria-label="Abrir Informe Institucional en tabla más amplia">&#8599;</button>
+              <div class="flex-row-start" style="align-items: center;">
+                <div class="icon-box icon-navy">${ICONS['chart-bar']}</div>
+                <div>
+                  <h2 class="card-title lg">Informe Institucional</h2>
+                  <div class="card-section-tag" id="trimInstTotalTag" style="margin-top: 4px;"></div>
+                </div>
+              </div>
+
+              <input type="search" id="trimInstSearchInput" class="trim-center-filter-input"
+                placeholder="Filtrar por mes o año (ej. enero 2023)..."
+                aria-label="Filtrar informes institucionales" autocomplete="off">
+
+              <div id="trimInstBody"></div>
             </article>
 
             <article class="card trim-card-col">
-              <div class="flex-row-between" style="align-items: center;">
-                <div class="flex-row-start">
-                  <div class="icon-box icon-teal">${ICONS.building}</div>
-                  <div>
-                    <h2 class="card-title lg">Por Centro Académico</h2>
-                  </div>
+              <button type="button" class="report-expand-btn" data-expand-trim="centros"
+                data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+                aria-label="Abrir Por Centro Académico en tabla más amplia">&#8599;</button>
+              <div class="flex-row-start" style="align-items: center;">
+                <div class="icon-box icon-teal">${ICONS.building}</div>
+                <div>
+                  <h2 class="card-title lg">Por Centro Académico</h2>
+                  <div class="card-section-tag" id="trimCentersTotalBadge" style="margin-top: 4px;">189 ediciones</div>
                 </div>
-                <span class="center-count-badge" id="trimCentersTotalBadge">189 PDF</span>
               </div>
 
               <input type="search" id="trimCenterSearchInput" class="trim-center-filter-input"
-                placeholder="Filtrar centro académico (ej. Salud, Ingeniería, Artes)..."
+                placeholder="Filtrar centro, mes o año (ej. Agropecuarias enero 2023)..."
                 aria-label="Filtrar centros académicos" autocomplete="off">
 
               <div id="trimCentersTree" class="centers-tree-list trim-centers-compact"></div>
@@ -1021,41 +1095,56 @@
         stageEl.querySelectorAll('#trimYearFilter .segment-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentTrimYear = btn.getAttribute('data-year') || 'todos';
-        const filterVal = document.getElementById('trimCenterSearchInput')?.value || '';
-        populateTrimestralesContent(filterVal);
+        const centerVal = document.getElementById('trimCenterSearchInput')?.value || '';
+        const instVal = document.getElementById('trimInstSearchInput')?.value || '';
+        populateTrimestralesContent(centerVal, instVal);
       });
     });
 
+    const instSearch = document.getElementById('trimInstSearchInput');
     const centerSearch = document.getElementById('trimCenterSearchInput');
+    instSearch?.addEventListener('input', () => {
+      populateTrimestralesContent(centerSearch?.value || '', instSearch.value);
+    });
     centerSearch?.addEventListener('input', () => {
-      populateTrimestralesContent(centerSearch.value);
+      populateTrimestralesContent(centerSearch.value, instSearch?.value || '');
     });
 
-    const modalBtn = document.getElementById('openModalTrimBtn');
-    if (modalBtn) {
-      modalBtn.addEventListener('click', () => openModal('modalTrimestrales', () => {
-        const inp = document.getElementById('modalTrimSearch');
-        renderModalTrimestrales(inp ? inp.value : '');
-      }));
-    }
+    stageEl.querySelectorAll('[data-expand-trim]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-expand-trim');
+        if (kind) openExpandedTrimModal(kind);
+      });
+    });
   }
 
-  function populateTrimestralesContent(centerFilter = '') {
+  function populateTrimestralesContent(centerFilter = '', instFilter = '') {
     const inst = DATA.informesTrimestrales[0];
     const centers = DATA.informesTrimestrales.slice(1);
-    const instCard = document.getElementById('trimInstitucionalCard');
+    const instBody = document.getElementById('trimInstBody');
+    const instTotalTag = document.getElementById('trimInstTotalTag');
     const treeEl = document.getElementById('trimCentersTree');
     const totalBadge = document.getElementById('trimCentersTotalBadge');
 
-    // 1. TARJETA IZQUIERDA: INFORME INSTITUCIONAL (ACORDEÓN LIMPIO POR AÑO)
-    if (inst && instCard) {
-      const docs = currentTrimYear === 'todos' ? inst.docs : inst.docs.filter(d => d.year === currentTrimYear);
+    // 1. TARJETA IZQUIERDA: INFORME INSTITUCIONAL (ACORDEÓN POR AÑO, ÚLTIMOS 3 AÑOS + VER ANTERIORES)
+    if (inst && instBody) {
+      const instTokens = normalizeText(instFilter).split(' ').filter(Boolean);
+      const baseDocs = currentTrimYear === 'todos' ? inst.docs : inst.docs.filter(d => d.year === currentTrimYear);
+      const docs = instTokens.length > 0
+        ? baseDocs.filter(doc => {
+            const searchable = buildSearchableText(`${doc.year || ''} ${doc.quarter || ''} ${doc.label || ''}`);
+            return instTokens.every(tok => searchable.includes(tok));
+          })
+        : baseDocs;
+
+      if (instTotalTag) instTotalTag.textContent = `${docs.length} ${docs.length === 1 ? 'edición' : 'ediciones'}`;
+
       const yearGroups = groupDocsByYear(docs);
       const latestDoc = inst.docs[0];
 
-      const renderInstYearAccItem = ([yr, list], isCurrent = false) => `
-        <div class="trim-year-acc-item">
-          <button type="button" class="trim-year-acc-trigger" aria-expanded="false">
+      const renderInstYearAccItem = ([yr, list], isCurrent = false, isOpen = false) => `
+        <div class="trim-year-acc-item ${isOpen ? 'is-open' : ''}">
+          <button type="button" class="trim-year-acc-trigger" aria-expanded="${isOpen ? 'true' : 'false'}">
             <span class="trim-year-acc-title">
               Año ${escapeHTML(yr)}
               ${isCurrent ? '<span class="doc-format-badge" style="background: rgba(249,177,34,0.22); color: var(--uaa-navy);">Actual</span>' : ''}
@@ -1073,32 +1162,41 @@
         </div>
       `;
 
-      const bodyHTML = currentTrimYear !== 'todos'
-        ? (yearGroups.length > 0
-            ? `<div>
-                <div class="card-section-tag" style="margin-bottom: 10px;">Trimestres publicados en ${escapeHTML(currentTrimYear)}</div>
-                <div class="trim-quarters-grid">
-                  ${yearGroups[0][1].map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
-                </div>
-              </div>`
-            : `<p class="metric-subtext">Sin registros institucionales para ${escapeHTML(currentTrimYear)}.</p>`)
-        : `<div class="trim-year-accordion" id="instYearAccordion">
-            ${yearGroups.map((entry, gIdx) => renderInstYearAccItem(entry, gIdx === 0)).join('')}
-          </div>`;
+      const useThreeYearLimit = currentTrimYear === 'todos' && instTokens.length === 0;
+      const topYearGroups = useThreeYearLimit ? yearGroups.slice(0, 3) : yearGroups;
+      const olderYearGroups = useThreeYearLimit ? yearGroups.slice(3) : [];
+      const olderDocsCount = olderYearGroups.reduce((acc, [, list]) => acc + list.length, 0);
 
-      instCard.innerHTML = `
-        <div class="flex-row-between" style="align-items: center;">
-          <div class="flex-row-start">
-            <div class="icon-box icon-navy">${ICONS['chart-bar']}</div>
-            <div>
-              <h2 class="card-title lg">Informe Institucional</h2>
+      const bodyHTML = docs.length === 0
+        ? `<p class="metric-subtext">Ningún informe institucional coincide con "${escapeHTML(instFilter || currentTrimYear)}".</p>`
+        : currentTrimYear !== 'todos'
+          ? `<div>
+              <div class="card-section-tag" style="margin-bottom: 10px;">Trimestres publicados en ${escapeHTML(currentTrimYear)}</div>
+              <div class="trim-quarters-grid">
+                ${orderPeriods(docs, doc => doc.quarter || doc.label).map(doc => quarterTileHTML(doc, doc.href === latestDoc?.href, 'Informe Trimestral • Institución')).join('')}
+              </div>
+            </div>`
+          : `<div class="trim-year-accordion" id="instYearAccordion">
+              ${topYearGroups.map((entry, gIdx) => renderInstYearAccItem(entry, entry[0] === yearGroups[0]?.[0] && instTokens.length === 0, instTokens.length > 0 && gIdx === 0)).join('')}
             </div>
-          </div>
-          <span class="center-count-badge">${docs.length} PDF</span>
-        </div>
+            ${olderDocsCount > 0 ? `
+              <div id="drawer-trim-institucional" class="report-history-drawer">
+                <div class="card-section-tag" style="margin-bottom: 8px;">Años anteriores</div>
+                <div class="trim-year-accordion">
+                  ${olderYearGroups.map(entry => renderInstYearAccItem(entry, false, false)).join('')}
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: flex-end; padding-top: 10px; margin-top: 10px; border-top: 1px solid rgba(22,48,114,0.08);">
+                <button type="button" class="drawer-toggle-btn" data-drawer-target="drawer-trim-institucional"
+                  data-open-text="Ver ${olderDocsCount} anteriores" data-close-text="Ocultar anteriores">
+                  Ver ${olderDocsCount} anteriores
+                </button>
+              </div>
+            ` : ''}`;
 
-        ${latestDoc ? `
-          <div class="trim-featured-latest">
+      instBody.innerHTML = `
+        ${latestDoc && instTokens.length === 0 && currentTrimYear === 'todos' ? `
+          <div class="trim-featured-latest" style="margin-bottom: 14px;">
             <div>
               <div class="trim-latest-eyebrow">Última edición publicada</div>
               <div class="trim-latest-period">${escapeHTML(latestDoc.label.replace(/\s+/g, ' '))}</div>
@@ -1127,12 +1225,12 @@
       `;
 
       // Acordeón de un solo año abierto a la vez para evitar saturación
-      instCard.querySelectorAll('.trim-year-acc-trigger').forEach(trigger => {
+      instBody.querySelectorAll('.trim-year-acc-trigger').forEach(trigger => {
         trigger.addEventListener('click', () => {
           const item = trigger.closest('.trim-year-acc-item');
           if (!item) return;
           const wasOpen = item.classList.contains('is-open');
-          instCard.querySelectorAll('.trim-year-acc-item').forEach(other => {
+          instBody.querySelectorAll('.trim-year-acc-item').forEach(other => {
             other.classList.remove('is-open');
             other.querySelector('.trim-year-acc-trigger')?.setAttribute('aria-expanded', 'false');
           });
@@ -1142,21 +1240,41 @@
           }
         });
       });
+
+      instBody.querySelectorAll('[data-drawer-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const drawer = document.getElementById(btn.getAttribute('data-drawer-target'));
+          if (!drawer) return;
+          const open = drawer.classList.toggle('is-open');
+          btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
+        });
+      });
     }
 
     // 2. TARJETA DERECHA: 10 CENTROS ACADÉMICOS (ACORDEÓN DE UN CENTRO A LA VEZ + PESTAÑAS DE AÑO)
     if (treeEl) {
-      const qCenter = normalizeText(centerFilter);
-      const visibleCenters = centers.filter(c => !qCenter || normalizeText(c.ambito).includes(qCenter));
+      const tokens = normalizeText(centerFilter).split(' ').filter(Boolean);
+      const matchedCenters = centers.map(center => {
+        const baseDocs = currentTrimYear === 'todos' ? center.docs : center.docs.filter(d => d.year === currentTrimYear);
+        if (tokens.length === 0) return { center, docs: baseDocs };
+        const ambitoNorm = normalizeText(center.ambito);
+        if (tokens.every(tok => ambitoNorm.includes(tok))) {
+          return { center, docs: baseDocs };
+        }
+        const docs = baseDocs.filter(doc => {
+          const searchable = buildSearchableText(`${center.ambito} ${doc.year || ''} ${doc.quarter || ''} ${doc.label || ''}`);
+          return tokens.every(tok => searchable.includes(tok));
+        });
+        return { center, docs };
+      }).filter(entry => entry.docs.length > 0);
+
       let shownCount = 0;
 
-      const htmlCenters = visibleCenters.map((center, cIdx) => {
-        const docs = currentTrimYear === 'todos' ? center.docs : center.docs.filter(d => d.year === currentTrimYear);
-        if (currentTrimYear !== 'todos' && docs.length === 0) return '';
+      const htmlCenters = matchedCenters.map(({ center, docs }, cIdx) => {
         shownCount += docs.length;
 
         const yearGroups = groupDocsByYear(docs);
-        const isFirstOpen = false;
+        const isFirstOpen = tokens.length > 0 && cIdx === 0;
 
         const centerScope = `Informe Trimestral • ${center.ambito}`;
         const latestCenterDoc = center.docs[0];
@@ -1197,7 +1315,7 @@
         `;
       }).filter(Boolean).join('');
 
-      if (totalBadge) totalBadge.textContent = `${shownCount} PDF`;
+      if (totalBadge) totalBadge.textContent = `${shownCount} ${shownCount === 1 ? 'edición' : 'ediciones'}`;
 
       if (!htmlCenters) {
         treeEl.innerHTML = currentTrimYear === '2021'
@@ -1247,9 +1365,6 @@
 
   // --- VISTA C: 02 REPORTES EDUCATIVOS (12 SERIES = 292 PDFs) ---
   function renderViewReportes(highlightSlug = null) {
-    const latestMat = DATA.reportesEducativos.find(r => r.slug === 'matricula-estudiantil')?.docs[0];
-    const latestMatLabel = latestMat ? latestMat.label.replace(/\s+/g, ' ').trim() : '';
-
     stageEl.innerHTML = `
       <div class="stage-view-animate home-dynamic trim-dynamic rep-dynamic">
         <section class="dynamic-hero trim-hero rep-hero" aria-labelledby="repHeroTitle">
@@ -1274,20 +1389,6 @@
               <div class="hero-metric-num counter" data-target="292">0</div>
               <p>reportes oficiales disponibles</p>
             </div>
-            ${latestMat ? `
-              <div class="trim-latest-box">
-                <div class="trim-latest-meta">
-                  <span class="trim-latest-kicker">Última matrícula estudiantil</span>
-                  <span class="trim-latest-label">${escapeHTML(latestMatLabel)}</span>
-                </div>
-                ${quickActionsHTML({
-                  href: latestMat.href,
-                  title: latestMatLabel,
-                  scope: 'Reportes Educativos • Matrícula Estudiantil',
-                  format: 'PDF'
-                })}
-              </div>
-            ` : ''}
           </div>
         </section>
 
@@ -1324,14 +1425,29 @@
             </nav>
             </div>
 
-            <section class="report-carousel" aria-label="Reportes educativos disponibles">
-              <button type="button" class="report-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">&#8592;</button>
+            <section class="report-carousel" aria-roledescription="carousel" aria-label="Reportes educativos disponibles">
               <div class="report-carousel-viewport" id="repCarouselViewport">
                 <div id="repSeriesContainer" class="report-carousel-track" aria-live="polite"></div>
               </div>
-              <button type="button" class="report-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">&#8594;</button>
-              <div class="report-carousel-footer">
-                <span id="repCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+              <div class="module-carousel-controls" id="repCarouselControls">
+                <button type="button" class="module-carousel-arrow" id="repCarouselPrev" aria-label="Ver reporte anterior">
+                  <span aria-hidden="true">&#8249;</span>
+                </button>
+                <div class="module-carousel-dots" id="repCarouselDots" role="tablist" aria-label="Seleccionar reporte educativo"></div>
+                <button type="button" class="module-carousel-arrow" id="repCarouselNext" aria-label="Ver reporte siguiente">
+                  <span aria-hidden="true">&#8250;</span>
+                </button>
+                <button type="button" class="module-carousel-play-toggle" id="repCarouselToggle" aria-pressed="false" aria-label="Pausar carrusel" title="Pausar carrusel">
+                  <svg class="carousel-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+                    <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+                  </svg>
+                  <svg class="carousel-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="7,5 19,12 7,19"></polygon>
+                  </svg>
+                  <span class="carousel-toggle-label">Pausar carrusel</span>
+                </button>
+                ${carouselSpeedControlHTML('repCarouselSpeed', moduleCarouselSeconds)}
               </div>
             </section>
           </div>
@@ -1346,8 +1462,11 @@
       trackId: 'repSeriesContainer',
       prevBtnId: 'repCarouselPrev',
       nextBtnId: 'repCarouselNext',
-      positionId: 'repCarouselPosition',
-      unitLabel: 'reportes',
+      dotsId: 'repCarouselDots',
+      controlsId: 'repCarouselControls',
+      toggleBtnId: 'repCarouselToggle',
+      speedSelectId: 'repCarouselSpeed',
+      autoplayMs: moduleCarouselSeconds * 1000,
       idPrefix: 'series-',
       menuBtnSelector: '#repGroupFilter .report-sub-btn',
       menuAttr: 'data-slug'
@@ -1391,8 +1510,11 @@
     trackId,
     prevBtnId,
     nextBtnId,
-    positionId,
-    unitLabel = 'reportes',
+    dotsId,
+    controlsId,
+    toggleBtnId = '',
+    speedSelectId = '',
+    autoplayMs = 7000,
     idPrefix = 'series-',
     menuBtnSelector = '#repGroupFilter .report-sub-btn',
     menuAttr = 'data-slug',
@@ -1415,10 +1537,30 @@
     let wheelLastEventTime = 0;
     let wheelLastDeltaAbs = 0;
     let wheelIdleTimer = null;
+    let autoplayTimer = 0;
+    let isAutoplayPaused = false;
+    let currentAutoplayMs = autoplayMs;
 
     const getTrack = () => document.getElementById(trackId);
     const getViewport = () => document.getElementById(viewportId);
     const getRealSlides = (track) => [...track.children].filter(el => !el.classList.contains('is-clone'));
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        window.clearInterval(autoplayTimer);
+        autoplayTimer = 0;
+      }
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      if (!currentAutoplayMs || isAutoplayPaused) return;
+      const track = getTrack();
+      if (!track || getRealSlides(track).length <= 1) return;
+      autoplayTimer = window.setInterval(() => {
+        move(1);
+      }, currentAutoplayMs);
+    }
 
     function cancelPendingWrap() {
       if (!pendingWrap) return;
@@ -1434,6 +1576,30 @@
       cancelPendingWrap();
       currentSlide = snapIndex;
       position(null, true);
+    }
+
+    function renderDots(realSlides) {
+      const dotsEl = dotsId ? document.getElementById(dotsId) : null;
+      const controlsEl = controlsId ? document.getElementById(controlsId) : null;
+      if (controlsEl) {
+        controlsEl.classList.toggle('is-single-slide', realSlides.length <= 1);
+      }
+      if (!dotsEl) return;
+      dotsEl.innerHTML = realSlides.map((slide, idx) => {
+        const label = slide.getAttribute('data-slide-label') || `Tarjeta ${idx + 1}`;
+        return `<button type="button" class="module-carousel-dot ${idx === currentSlide ? 'is-active' : ''}" role="tab" aria-selected="${idx === currentSlide ? 'true' : 'false'}" data-module-dot="${idx}" aria-label="${escapeHTML(label)}"></button>`;
+      }).join('');
+      dotsEl.querySelectorAll('[data-module-dot]').forEach(dot => {
+        dot.addEventListener('click', () => {
+          const idx = Number(dot.getAttribute('data-module-dot'));
+          if (!Number.isNaN(idx)) {
+            cancelPendingWrap();
+            currentSlide = idx;
+            position();
+            startAutoplay();
+          }
+        });
+      });
     }
 
     function position(targetTrackIndex = null, instant = false) {
@@ -1467,8 +1633,15 @@
         item.classList.toggle('is-current', isCurrent);
       });
 
-      const posEl = document.getElementById(positionId);
-      if (posEl) posEl.textContent = `${currentSlide + 1} de ${totalReal} ${unitLabel}`;
+      const dotsEl = dotsId ? document.getElementById(dotsId) : null;
+      if (dotsEl) {
+        dotsEl.querySelectorAll('[data-module-dot]').forEach((dot, idx) => {
+          const isActive = idx === currentSlide;
+          dot.classList.toggle('is-active', isActive);
+          dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      }
+
       const prev = document.getElementById(prevBtnId);
       const next = document.getElementById(nextBtnId);
       if (prev) prev.disabled = totalReal <= 1;
@@ -1542,6 +1715,7 @@
         cancelPendingWrap();
         currentSlide = idx;
         position();
+        startAutoplay();
       }
     }
 
@@ -1551,11 +1725,13 @@
       const track = getTrack();
       if (!track) return;
       const realSlides = getRealSlides(track);
+      renderDots(realSlides);
       if (realSlides.length > 1) {
         const makeClone = (node) => {
           const clone = node.cloneNode(true);
           clone.classList.add('is-clone');
           clone.removeAttribute('id');
+          clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
           clone.setAttribute('aria-hidden', 'true');
           return clone;
         };
@@ -1564,6 +1740,7 @@
         track.appendChild(makeClone(realSlides[1 % realSlides.length]));
       }
       requestAnimationFrame(() => position(null, true));
+      startAutoplay();
     }
 
     const viewport = getViewport();
@@ -1713,6 +1890,7 @@
         event.stopPropagation();
         return;
       }
+      if (event.target.closest('.report-expand-btn')) return;
       const clickedSlide = event.target.closest('.report-carousel-slide');
       if (!clickedSlide || clickedSlide.classList.contains('is-current')) return;
       const track = getTrack();
@@ -1726,6 +1904,43 @@
     };
     const onResize = () => position(null, true);
 
+    const carouselRoot = viewport?.closest('.report-carousel');
+    const toggleBtn = toggleBtnId ? document.getElementById(toggleBtnId) : null;
+    const toggleLabel = toggleBtn?.querySelector('.carousel-toggle-label');
+    const speedSelect = speedSelectId ? document.getElementById(speedSelectId) : null;
+
+    const onSpeedChange = (event) => {
+      const nextSec = Math.min(15, Math.max(4, Number(event.target.value) || 7));
+      moduleCarouselSeconds = nextSec;
+      currentAutoplayMs = nextSec * 1000;
+      const valueEl = event.target.closest('.carousel-speed-control')?.querySelector('.carousel-speed-value');
+      if (valueEl) valueEl.textContent = `${nextSec} s`;
+      startAutoplay();
+    };
+
+    const onToggleClick = () => {
+      isAutoplayPaused = !isAutoplayPaused;
+      toggleBtn.classList.toggle('is-paused', isAutoplayPaused);
+      toggleBtn.setAttribute('aria-pressed', isAutoplayPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', isAutoplayPaused ? 'Reiniciar carrusel' : 'Pausar carrusel');
+      toggleBtn.setAttribute('title', isAutoplayPaused ? 'Reiniciar carrusel' : 'Pausar carrusel');
+      if (toggleLabel) toggleLabel.textContent = isAutoplayPaused ? 'Reiniciar carrusel' : 'Pausar carrusel';
+      if (isAutoplayPaused) {
+        stopAutoplay();
+      } else {
+        startAutoplay();
+      }
+    };
+
+    const onCarouselMouseEnter = () => stopAutoplay();
+    const onCarouselMouseLeave = () => startAutoplay();
+    const onCarouselFocusIn = () => stopAutoplay();
+    const onCarouselFocusOut = (event) => {
+      if (!carouselRoot?.contains(event.relatedTarget)) {
+        startAutoplay();
+      }
+    };
+
     viewport?.addEventListener('pointerdown', onPointerDown);
     viewport?.addEventListener('pointermove', onPointerMove);
     viewport?.addEventListener('pointerup', onPointerUp);
@@ -1733,15 +1948,22 @@
     viewport?.addEventListener('wheel', onWheel, { passive: false });
     viewport?.addEventListener('dragstart', onDragStart);
     viewport?.addEventListener('click', onViewportClick, true);
-    viewport?.closest('.report-carousel')?.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+    carouselRoot?.addEventListener('mouseenter', onCarouselMouseEnter);
+    carouselRoot?.addEventListener('mouseleave', onCarouselMouseLeave);
+    carouselRoot?.addEventListener('focusin', onCarouselFocusIn);
+    carouselRoot?.addEventListener('focusout', onCarouselFocusOut);
+    carouselRoot?.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); startAutoplay(); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); move(1); startAutoplay(); }
     });
-    document.getElementById(prevBtnId)?.addEventListener('click', () => move(-1));
-    document.getElementById(nextBtnId)?.addEventListener('click', () => move(1));
+    document.getElementById(prevBtnId)?.addEventListener('click', () => { move(-1); startAutoplay(); });
+    document.getElementById(nextBtnId)?.addEventListener('click', () => { move(1); startAutoplay(); });
+    toggleBtn?.addEventListener('click', onToggleClick);
+    speedSelect?.addEventListener('change', onSpeedChange);
     window.addEventListener('resize', onResize);
 
     activeCarouselCleanup = () => {
+      stopAutoplay();
       cancelPendingWrap();
       clearTimeout(wheelIdleTimer);
       viewport?.removeEventListener('pointerdown', onPointerDown);
@@ -1751,10 +1973,16 @@
       viewport?.removeEventListener('wheel', onWheel);
       viewport?.removeEventListener('dragstart', onDragStart);
       viewport?.removeEventListener('click', onViewportClick, true);
+      carouselRoot?.removeEventListener('mouseenter', onCarouselMouseEnter);
+      carouselRoot?.removeEventListener('mouseleave', onCarouselMouseLeave);
+      carouselRoot?.removeEventListener('focusin', onCarouselFocusIn);
+      carouselRoot?.removeEventListener('focusout', onCarouselFocusOut);
+      toggleBtn?.removeEventListener('click', onToggleClick);
+      speedSelect?.removeEventListener('change', onSpeedChange);
       window.removeEventListener('resize', onResize);
     };
 
-    return { setupClones, jumpToSlug, position, move };
+    return { sync: setupClones, setupClones, jumpToSlug, position, move };
   }
 
   let reportCarouselCtrl = null;
@@ -1780,6 +2008,32 @@
     }).join('');
   }
 
+  const SINGLE_COL_2_YEARS_SLUGS = new Set([
+    'matricula-estudiantil',
+    'reprobacion-departamento',
+    'reprobacion-carrera',
+    'materias-mas-reprobadas',
+    'seguimiento-egreso-titulacion',
+    'personal-docente-administrativo'
+  ]);
+
+  function splitRecentYearsDocs(orderedDocs, maxYears = 2) {
+    const recentYears = [];
+    orderedDocs.forEach(d => {
+      const yr = (d.label.match(/(?:19|20)\d{2}/) || ['Otros'])[0];
+      if (recentYears.length < maxYears && !recentYears.includes(yr)) {
+        recentYears.push(yr);
+      }
+    });
+    const recentYearSet = new Set(recentYears);
+    const topDocs = orderedDocs.filter(d => {
+      const yr = (d.label.match(/(?:19|20)\d{2}/) || ['Otros'])[0];
+      return recentYearSet.has(yr);
+    });
+    const olderDocs = orderedDocs.filter(d => !topDocs.includes(d));
+    return { topDocs, olderDocs };
+  }
+
   function populateReportesSeries(highlightSlug) {
     const container = document.getElementById('repSeriesContainer');
     if (!container) return;
@@ -1796,11 +2050,12 @@
       const sampleDocs = rep.hasSubgroups
         ? rep.subgroups.flatMap(sg => sg.docs)
         : rep.docs;
-      const isPairedSemesters = sampleDocs.some(d => {
+      const useSingleColTwoYears = SINGLE_COL_2_YEARS_SLUGS.has(rep.slug);
+      const isPairedSemesters = !useSingleColTwoYears && !rep.hasSubgroups && sampleDocs.some(d => {
         const ord = periodOrder(d.label);
         return ord === 1 || ord === 2;
       });
-      const isWideSlide = isPairedSemesters;
+      const isWideSlide = isPairedSemesters || rep.hasSubgroups;
       const slideClasses = [
         'card',
         'report-series-card',
@@ -1813,8 +2068,12 @@
       if (!rep.hasSubgroups) {
         const previewCount = 4;
         const orderedDocs = orderPeriods(rep.docs);
-        const topDocs = isPairedSemesters ? orderedDocs : orderedDocs.slice(0, previewCount);
-        const olderDocs = isPairedSemesters ? [] : orderedDocs.slice(previewCount);
+        const { topDocs, olderDocs } = useSingleColTwoYears
+          ? splitRecentYearsDocs(orderedDocs, 2)
+          : {
+              topDocs: isPairedSemesters ? orderedDocs : orderedDocs.slice(0, previewCount),
+              olderDocs: isPairedSemesters ? [] : orderedDocs.slice(previewCount)
+            };
         const drawerId = `drawer-${rep.slug}`;
         const repScope = `Reporte Educativo • ${rep.title}`;
         const pillsHTML = isPairedSemesters
@@ -1822,26 +2081,32 @@
           : topDocs.map(d => docPillHTML(d, { isLatest: d === rep.docs[0], withQuickPreview: true, withDownload: true, previewScope: repScope })).join('');
 
         return `
-          <article class="${slideClasses}" id="series-${escapeHTML(rep.slug)}">
+          <article class="${slideClasses}" id="series-${escapeHTML(rep.slug)}" data-slide-label="${escapeHTML(rep.title)}">
+            <button type="button" class="report-expand-btn" data-expand-report="${escapeHTML(rep.slug)}"
+              data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+              aria-label="Abrir ${escapeHTML(rep.title)} en tabla más amplia">&#8599;</button>
             <div>
               <div class="flex-row-start" style="align-items: center;">
                 <div class="icon-box lg ${toneClass}">${iconSvg}</div>
                 <div>
-                  <h2 class="card-title lg">${escapeHTML(rep.title)} <span class="card-section-tag card-inline-meta">&bull; ${rep.docs.length} ediciones</span></h2>
+                  <h2 class="card-title lg">${escapeHTML(rep.title)}</h2>
+                  <div class="card-section-tag" style="margin-top: 4px;">${rep.docs.length} ediciones</div>
                 </div>
               </div>
               <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(rep.desc)}</p>
-              <div class="doc-pills-grid">
-                ${pillsHTML}
-              </div>
-              ${olderDocs.length > 0 ? `
-                <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
-                  <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
-                  <div class="doc-pills-grid">
-                    ${olderDocs.map(d => docPillHTML(d, { withQuickPreview: true, withDownload: true, previewScope: repScope })).join('')}
-                  </div>
+              <div class="report-card-files-scroll">
+                <div class="doc-pills-grid">
+                  ${pillsHTML}
                 </div>
-              ` : ''}
+                ${olderDocs.length > 0 ? `
+                  <div id="${escapeHTML(drawerId)}" class="report-history-drawer ${isHighlighted ? 'is-open' : ''}">
+                    <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
+                    <div class="doc-pills-grid">
+                      ${olderDocs.map(d => docPillHTML(d, { withQuickPreview: true, withDownload: true, previewScope: repScope })).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
             </div>
             ${olderDocs.length > 0 ? `
               <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(22,48,114,0.08);">
@@ -1862,29 +2127,29 @@
       const treeId = `tree-${rep.slug}`;
 
       return `
-        <article class="${slideClasses} has-subgroups" id="series-${escapeHTML(rep.slug)}">
+        <article class="${slideClasses} has-subgroups" id="series-${escapeHTML(rep.slug)}" data-slide-label="${escapeHTML(rep.title)}">
+          <button type="button" class="report-expand-btn" data-expand-report="${escapeHTML(rep.slug)}"
+            data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+            aria-label="Abrir ${escapeHTML(rep.title)} en tabla más amplia">&#8599;</button>
           <div class="flex-row-between" style="flex-wrap: wrap; align-items: center;">
             <div class="flex-row-start" style="align-items: center;">
               <div class="icon-box lg ${toneClass}">${iconSvg}</div>
               <div>
-                <h2 class="card-title xl">${escapeHTML(rep.title)} <span class="card-section-tag card-inline-meta">&bull; ${totalSubDocs} Reportes</span></h2>
+                <h2 class="card-title xl">${escapeHTML(rep.title)}</h2>
+                <div class="card-section-tag" style="margin-top: 4px;">${totalSubDocs} reportes</div>
               </div>
-            </div>
-            <div style="display: flex; gap: 8px;">
-              <button type="button" class="drawer-toggle-btn" data-expand-tree="${escapeHTML(treeId)}">Expandir todos</button>
-              <button type="button" class="drawer-toggle-btn" data-collapse-tree="${escapeHTML(treeId)}">Contraer todos</button>
             </div>
           </div>
           <p class="metric-subtext">${escapeHTML(rep.desc)}</p>
           <div id="${escapeHTML(treeId)}" class="centers-tree-list">
-            ${rep.subgroups.map((sg) => {
+            ${rep.subgroups.map((sg, sgIndex) => {
               const isOpen = false;
               const orderedDocs = orderPeriods(sg.docs);
               const latest = sg.docs[0];
               const sgScope = `${rep.title} • ${sg.name}`;
-              const pillsHTML = isPairedSemesters
-                ? renderPairedSemestersHTML(orderedDocs, latest, sgScope)
-                : orderedDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest, withQuickPreview: true, withDownload: true, previewScope: sgScope })).join('');
+              const { topDocs, olderDocs } = splitRecentYearsDocs(orderedDocs, 2);
+              const drawerId = `drawer-${rep.slug}-${sgIndex}`;
+              const pillsHTML = topDocs.map(doc => docPillHTML(doc, { isLatest: doc === latest, withQuickPreview: true, withDownload: true, previewScope: sgScope })).join('');
               return `
                 <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
                   <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
@@ -1902,10 +2167,24 @@
                   </div>
                   <div class="center-tree-body">
                     <div class="year-row-group">
-                      <div class="doc-pills-grid">
+                      <div class="doc-pills-grid" style="flex: 1; min-width: 0;">
                         ${pillsHTML}
                       </div>
                     </div>
+                    ${olderDocs.length > 0 ? `
+                      <div id="${escapeHTML(drawerId)}" class="report-history-drawer">
+                        <div class="card-section-tag" style="margin-bottom: 8px;">Ediciones anteriores</div>
+                        <div class="doc-pills-grid">
+                          ${olderDocs.map(doc => docPillHTML(doc, { withQuickPreview: true, withDownload: true, previewScope: sgScope })).join('')}
+                        </div>
+                      </div>
+                      <div style="display: flex; align-items: center; justify-content: flex-end; padding-top: 8px;">
+                        <button type="button" class="drawer-toggle-btn" data-drawer-target="${escapeHTML(drawerId)}"
+                          data-open-text="Ver ${olderDocs.length} anteriores" data-close-text="Ocultar anteriores">
+                          Ver ${olderDocs.length} anteriores
+                        </button>
+                      </div>
+                    ` : ''}
                   </div>
                 </div>
               `;
@@ -1915,11 +2194,13 @@
       `;
     }).join('');
 
-    reportCarouselCtrl?.setupClones(initialIdx);
+    reportCarouselCtrl?.sync(initialIdx);
 
     container.querySelectorAll('[data-drawer-target]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const drawer = document.getElementById(btn.getAttribute('data-drawer-target'));
+        const targetId = btn.getAttribute('data-drawer-target');
+        const card = btn.closest('.report-series-card');
+        const drawer = (card && targetId ? card.querySelector(`[id="${targetId}"]`) : null) || document.getElementById(targetId);
         if (!drawer) return;
         const open = drawer.classList.toggle('is-open');
         btn.textContent = open ? btn.getAttribute('data-close-text') : btn.getAttribute('data-open-text');
@@ -1948,6 +2229,14 @@
       });
     });
 
+    container.querySelectorAll('[data-expand-report]').forEach(btn => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const slug = btn.getAttribute('data-expand-report');
+        if (slug) openExpandedReportModal(slug);
+      });
+    });
+
     if (highlightSlug) {
       const el = document.getElementById(`series-${highlightSlug}`);
       if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
@@ -1956,13 +2245,6 @@
 
   // --- VISTA D: 03 ESTUDIOS ESPECIALES (31 ARCHIVOS) ---
   function renderViewEstudios(highlightSlug = null) {
-    const latestEst = DATA.estudiosEspeciales[0];
-    const latestEstEntry = latestEst?.entries[0];
-    const latestEstFile = latestEstEntry?.files[0];
-    const latestEstTitle = latestEst && latestEstEntry
-      ? `${latestEst.displayTitle} (${latestEstEntry.period})`
-      : '';
-
     stageEl.innerHTML = `
       <div class="stage-view-animate home-dynamic trim-dynamic rep-dynamic est-dynamic">
         <section class="dynamic-hero trim-hero" aria-labelledby="estHeroTitle">
@@ -1987,20 +2269,6 @@
               <div class="hero-metric-num counter" data-target="31">0</div>
               <p>documentos y 3 presentaciones</p>
             </div>
-            ${latestEstFile ? `
-              <div class="trim-latest-box">
-                <div class="trim-latest-meta">
-                  <span class="trim-latest-kicker">Última edición disponible</span>
-                  <span class="trim-latest-label">${escapeHTML(latestEstTitle)}</span>
-                </div>
-                ${quickActionsHTML({
-                  href: latestEstFile.href,
-                  title: latestEstTitle,
-                  scope: latestEst.displayTitle,
-                  format: latestEstFile.format || 'PDF'
-                })}
-              </div>
-            ` : ''}
           </div>
         </section>
 
@@ -2022,8 +2290,7 @@
               </nav>
             </div>
 
-            <section class="report-carousel" aria-label="Estudios especiales disponibles">
-            <button type="button" class="report-carousel-arrow" id="estCarouselPrev" aria-label="Ver estudio anterior">&#8592;</button>
+            <section class="report-carousel" aria-roledescription="carousel" aria-label="Estudios especiales disponibles">
             <div class="report-carousel-viewport" id="estCarouselViewport">
               <div id="estSeriesContainer" class="report-carousel-track" aria-live="polite">
                 ${DATA.estudiosEspeciales.map(est => {
@@ -2048,6 +2315,7 @@
                             </div>
                             <div class="doc-pills-grid">
                               ${entry.files.map(f => docPillHTML(f, {
+                                isLatest: entry === est.entries[0],
                                 customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label,
                                 withQuickPreview: true,
                                 withDownload: true,
@@ -2101,32 +2369,43 @@
                   }
 
                   return `
-                    <article class="card report-series-card report-carousel-slide ${isHigh ? 'is-highlighted' : ''}" id="estudio-${escapeHTML(est.slug)}">
+                    <article class="card report-series-card report-carousel-slide ${isHigh ? 'is-highlighted' : ''}" id="estudio-${escapeHTML(est.slug)}" data-slide-label="${escapeHTML(est.displayTitle)}">
+                      <button type="button" class="report-expand-btn" data-expand-estudio="${escapeHTML(est.slug)}"
+                        data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+                        aria-label="Abrir ${escapeHTML(est.displayTitle)} en tabla más amplia">&#8599;</button>
                       <div>
                         <div class="flex-row-start" style="align-items: center;">
                           <div class="icon-box lg ${toneClass}">${iconSvg}</div>
                           <div>
-                            <h2 class="card-title lg">${escapeHTML(est.displayTitle)} <span class="card-section-tag card-inline-meta">&bull; ${totalFiles} archivos</span></h2>
+                            <h2 class="card-title lg">${escapeHTML(est.displayTitle)}</h2>
+                            <div class="card-section-tag" style="margin-top: 4px;">${totalFiles} ${totalFiles === 1 ? 'edición' : 'ediciones'}</div>
                           </div>
                         </div>
                         <p class="metric-subtext" style="margin: 10px 0 14px;">${escapeHTML(est.desc)}</p>
-                        ${bodyHTML}
+                        <div class="report-card-files-scroll">
+                          ${bodyHTML}
+                        </div>
                       </div>
                       ${footerHTML}
                     </article>
                   `;
                 }).join('')}
-                <article class="card report-series-card report-carousel-slide is-wide-slide ${highlightSlug === 'impacto-nse-et' ? 'is-highlighted' : ''}" id="estudio-impacto-nse-et">
+                <article class="card report-series-card report-carousel-slide is-wide-slide ${highlightSlug === 'impacto-nse-et' ? 'is-highlighted' : ''}" id="estudio-impacto-nse-et" data-slide-label="Impacto NSE en Eficiencia Terminal">
+                  <button type="button" class="report-expand-btn" data-expand-estudio="impacto-nse-et"
+                    data-tooltip="Abrir en tabla más amplia" title="Abrir en tabla más amplia"
+                    aria-label="Abrir Impacto NSE en Eficiencia Terminal en tabla más amplia">&#8599;</button>
                   <div>
                     <div class="flex-row-start" style="align-items: center;">
                       <div class="icon-box lg icon-navy">${ICONS.presentation}</div>
                       <div>
-                        <h2 class="card-title lg">Impacto NSE en Eficiencia Terminal <span class="card-section-tag card-inline-meta">&bull; 3 presentaciones</span></h2>
+                        <h2 class="card-title lg">Impacto NSE en Eficiencia Terminal</h2>
+                        <div class="card-section-tag" style="margin-top: 4px;">${NSE_PRESENTATIONS.length} ediciones</div>
                       </div>
                     </div>
                     <p class="metric-subtext" style="margin: 10px 0 14px;">
                       Proyectos de análisis cuantitativo y modelado sobre la relación entre el nivel socioeconómico y la eficiencia terminal.
                     </p>
+                    <div class="report-card-files-scroll">
                     <div class="est-presentations-list">
                       ${NSE_PRESENTATIONS.map(pres => {
                         const pdfUrl = escapeHTML(safeHref(pres.localPath));
@@ -2163,14 +2442,31 @@
                       `;
                       }).join('')}
                     </div>
+                    </div>
                   </div>
                   <div style="padding-top: 6px;"><div class="hero-metric-bar-yellow" style="max-width: 90px;"></div></div>
                 </article>
               </div>
             </div>
-            <button type="button" class="report-carousel-arrow" id="estCarouselNext" aria-label="Ver estudio siguiente">&#8594;</button>
-            <div class="report-carousel-footer">
-              <span id="estCarouselPosition" class="metric-subtext" aria-live="polite"></span>
+            <div class="module-carousel-controls" id="estCarouselControls">
+              <button type="button" class="module-carousel-arrow" id="estCarouselPrev" aria-label="Ver estudio anterior">
+                <span aria-hidden="true">&#8249;</span>
+              </button>
+              <div class="module-carousel-dots" id="estCarouselDots" role="tablist" aria-label="Seleccionar estudio especial"></div>
+              <button type="button" class="module-carousel-arrow" id="estCarouselNext" aria-label="Ver estudio siguiente">
+                <span aria-hidden="true">&#8250;</span>
+              </button>
+              <button type="button" class="module-carousel-play-toggle" id="estCarouselToggle" aria-pressed="false" aria-label="Pausar carrusel" title="Pausar carrusel">
+                <svg class="carousel-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+                  <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+                </svg>
+                <svg class="carousel-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="7,5 19,12 7,19"></polygon>
+                </svg>
+                <span class="carousel-toggle-label">Pausar carrusel</span>
+              </button>
+              ${carouselSpeedControlHTML('estCarouselSpeed', moduleCarouselSeconds)}
             </div>
           </section>
           </div>
@@ -2188,13 +2484,16 @@
       trackId: 'estSeriesContainer',
       prevBtnId: 'estCarouselPrev',
       nextBtnId: 'estCarouselNext',
-      positionId: 'estCarouselPosition',
-      unitLabel: 'estudios',
+      dotsId: 'estCarouselDots',
+      controlsId: 'estCarouselControls',
+      toggleBtnId: 'estCarouselToggle',
+      speedSelectId: 'estCarouselSpeed',
+      autoplayMs: moduleCarouselSeconds * 1000,
       idPrefix: 'estudio-',
       menuBtnSelector: '#estMenuFilter .segment-btn',
       menuAttr: 'data-est-slug'
     });
-    estCarouselCtrl.setupClones(estInitialIdx);
+    estCarouselCtrl.sync(estInitialIdx);
 
     stageEl.querySelectorAll('#estMenuFilter .segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2204,6 +2503,13 @@
     });
 
     stageEl.addEventListener('click', (event) => {
+      const expandBtn = event.target.closest('[data-expand-estudio]');
+      if (expandBtn) {
+        event.stopPropagation();
+        const slug = expandBtn.getAttribute('data-expand-estudio');
+        if (slug) openExpandedEstudioModal(slug);
+        return;
+      }
       const presBtn = event.target.closest('[data-open-presentation]');
       if (presBtn) {
         const presId = presBtn.getAttribute('data-open-presentation');
@@ -2235,7 +2541,6 @@
   function renderViewPublicaciones() {
     const featured = DATA.publicaciones.slice(0, 4);
     const archive = DATA.publicaciones.slice(4);
-    const latestPub = DATA.publicaciones[0];
 
     stageEl.innerHTML = `
       <div class="stage-view-animate home-dynamic trim-dynamic pub-dynamic">
@@ -2261,20 +2566,6 @@
               <div class="hero-metric-num counter" data-target="19">0</div>
               <p>ediciones anuales disponibles</p>
             </div>
-            ${latestPub ? `
-              <div class="trim-latest-box">
-                <div class="trim-latest-meta">
-                  <span class="trim-latest-kicker">Edición vigente</span>
-                  <span class="trim-latest-label">${escapeHTML(latestPub.label)}</span>
-                </div>
-                ${quickActionsHTML({
-                  href: latestPub.href,
-                  title: latestPub.label,
-                  scope: 'Publicaciones • Folleto de Información',
-                  format: 'PDF'
-                })}
-              </div>
-            ` : ''}
           </div>
         </section>
 
@@ -2368,21 +2659,31 @@
   // --- VISTA F: SISTEMA DE INFORMACIÓN INSTITUCIONAL DE ALERTA TEMPRANA (SIIAT) Y PLATAFORMAS ---
   function renderViewSiiat() {
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">05</span>
-            <span>Sistemas Institucionales</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="siiat" title="Copiar enlace a Sistemas">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Sistemas y Tableros Institucionales</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="siiatHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>05 &bull; Sistemas Institucionales</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="siiat" title="Copiar enlace a Sistemas">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="siiatHeroTitle">Sistemas y Tableros<br><span>Plataformas institucionales.</span></h1>
+            <p class="dynamic-lead">
               Ecosistema digital de plataformas, sitios de consulta estadística y tableros interactivos
               de la Universidad Autónoma de Aguascalientes.
             </p>
           </div>
-        </header>
+          <div class="dynamic-hero-visual">
+            <div class="hero-visual-top">
+              <span>Ecosistema digital</span>
+              <span>UAA · DGPD</span>
+            </div>
+            <div class="hero-total">
+              <div class="hero-metric-num counter" data-target="3">0</div>
+              <p>sistemas y tableros activos</p>
+            </div>
+          </div>
+        </section>
 
         <div class="stage-grid systems-stage-grid">
           <article class="card span-4 report-series-card system-card ${activeSystemItem === 'siiat' ? 'is-focused-system' : ''}" data-system-card="siiat" style="background: linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(21,96,130,0.07) 100%);">
@@ -2461,49 +2762,80 @@
   // --- VISTA G: NOSOTROS ---
   function renderViewNosotros() {
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">DEI</span>
-            <span>Marco Normativo Institucional</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="nosotros" title="Copiar enlace a Nosotros">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Nosotros</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
-              Fundamento orgánico y atribuciones del <strong>Departamento de Estadística Institucional</strong>.
+      <div class="stage-view-animate home-dynamic trim-dynamic nosotros-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="nosotrosHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>DEI &bull; Marco Normativo Institucional</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="nosotros" title="Copiar enlace a Nosotros">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="nosotrosHeroTitle">Nosotros<br><span>Fundamento y vocación institucional.</span></h1>
+            <p class="dynamic-lead">
+              Marco orgánico y atribuciones del <strong>Departamento de Estadística Institucional</strong>
+              en la Universidad Autónoma de Aguascalientes.
             </p>
           </div>
-        </header>
+        </section>
 
-        <div class="stage-grid">
-          <article class="card span-12" style="background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(22,48,114,0.05) 100%); padding: clamp(24px, 3.5vw, 40px);">
-            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 22px;">
-              <div class="flex-row-start">
-                <div class="icon-box lg icon-navy">${ICONS.book}</div>
-                <div>
-                  <div class="card-section-tag">${escapeHTML(DATA.nosotros.marcoLegal)}</div>
-                  <h2 class="card-title xl">${escapeHTML(DATA.nosotros.articulo)}</h2>
+        <section class="nosotros-section" aria-labelledby="nosotrosSectionTitle">
+          <div class="dynamic-section-heading">
+            <div>
+              <div class="dynamic-section-kicker">Atribuciones y ejes de trabajo</div>
+              <h2 id="nosotrosSectionTitle">${escapeHTML(DATA.nosotros.marcoLegal)}</h2>
+            </div>
+          </div>
+
+          <div class="nosotros-bento">
+            <article class="card nosotros-norma-card">
+              <div>
+                <div class="nosotros-norma-head" style="margin-bottom: 18px;">
+                  <div class="flex-row-start" style="align-items: center;">
+                    <div class="icon-box lg icon-navy">${ICONS.book}</div>
+                    <div>
+                      <h3 class="card-title xl">${escapeHTML(DATA.nosotros.articulo)}</h3>
+                    </div>
+                  </div>
+                  <img src="dei/images/DEI.png" alt="Departamento de Estadística Institucional" class="nosotros-norma-logo">
+                </div>
+
+                <div class="nosotros-quote-box">
+                  ${DATA.nosotros.intro ? `<p class="nosotros-quote-intro">${escapeHTML(DATA.nosotros.intro)}</p>` : ''}
+                  <p class="nosotros-quote-text">${escapeHTML(DATA.nosotros.fraccion)}</p>
                 </div>
               </div>
-              <img src="dei/images/DEI.png" alt="Departamento de Estadística Institucional" style="height: 40px; width: auto; object-fit: contain;">
-            </div>
 
-            <div style="padding: 22px 26px; border-radius: 22px; background: rgba(255,255,255,0.88); border: 1px solid rgba(22,48,114,0.1); border-left: 5px solid var(--uaa-navy);">
-              ${DATA.nosotros.intro ? `<p style="font-size: clamp(14.5px, 1.35vw, 16.5px); font-weight: 700; color: var(--uaa-navy); margin-bottom: 10px;">${escapeHTML(DATA.nosotros.intro)}</p>` : ''}
-              <p style="font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.72; color: var(--text-primary); text-align: justify;">
-                ${escapeHTML(DATA.nosotros.fraccion)}
-              </p>
-            </div>
-
-            <div style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-              <div class="hero-metric-bar-yellow" style="max-width: 140px;"></div>
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
-                ${DATA.nosotros.referenciaHref ? `<a href="${escapeHTML(safeHref(DATA.nosotros.referenciaHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy" style="padding: 8px 16px; font-size: 12.5px;">${escapeHTML(DATA.nosotros.referenciaLabel || 'Consultar documento normativo')} &#8599;</a>` : ''}
-                <button type="button" class="drawer-toggle-btn" id="gotoOrgFromNosotros">Ver estructura organizacional (Organigrama) &#8594;</button>
+              <div class="nosotros-norma-foot">
+                <div class="hero-metric-bar-yellow" style="max-width: 110px;"></div>
+                ${DATA.nosotros.referenciaHref ? `<a href="${escapeHTML(safeHref(DATA.nosotros.referenciaHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy nosotros-estatuto-btn">${escapeHTML(DATA.nosotros.referenciaLabel || 'Consultar documento normativo')} &#8599;</a>` : ''}
               </div>
-            </div>
             </article>
+
+            <div class="nosotros-pillars-col" aria-label="Pilares de la función estadística">
+              <article class="nosotros-pillar-card">
+                <div class="icon-box icon-navy">${ICONS['chart-bar']}</div>
+                <div>
+                  <h3 class="nosotros-pillar-title">Sistema de estadística</h3>
+                  <p class="nosotros-pillar-desc">Integración de resultados y datos cuantitativos oficiales de las funciones institucionales de la UAA.</p>
+                </div>
+              </article>
+
+              <article class="nosotros-pillar-card">
+                <div class="icon-box icon-teal">${ICONS.activity}</div>
+                <div>
+                  <h3 class="nosotros-pillar-title">Proyecciones y evaluación</h3>
+                  <p class="nosotros-pillar-desc">Realización de proyecciones y evaluaciones estadísticas para dar seguimiento al desempeño universitario.</p>
+                </div>
+              </article>
+
+              <article class="nosotros-pillar-card">
+                <div class="icon-box icon-gold">${ICONS.layers}</div>
+                <div>
+                  <h3 class="nosotros-pillar-title">Toma de decisiones</h3>
+                  <p class="nosotros-pillar-desc">Generación de información estratégica para apoyar la toma de decisiones y los planes de desarrollo institucionales.</p>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
       </div>
@@ -2511,105 +2843,121 @@
 
     animateCountersIn(stageEl);
     bindStageCopyAnchor(stageEl);
-    document.getElementById('gotoOrgFromNosotros')?.addEventListener('click', () => selectView('organigrama'));
   }
 
   // --- VISTA H: ORGANIGRAMA ---
   function renderViewOrganigrama() {
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">DEI</span>
-            <span>Estructura Organizacional</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="organigrama" title="Copiar enlace a Organigrama">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">Organigrama</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
+      <div class="stage-view-animate home-dynamic trim-dynamic organigrama-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="orgHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>DEI &bull; Estructura Organizacional</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="organigrama" title="Copiar enlace a Organigrama">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="orgHeroTitle">Organigrama<br><span>Estructura y líneas de mando.</span></h1>
+            <p class="dynamic-lead">
               <strong>${escapeHTML(DATA.organigrama.titulo)}</strong>.
             </p>
-            <div class="block-date">Código: ${escapeHTML(DATA.organigrama.codigo)} &bull; Act. ${escapeHTML(DATA.organigrama.actualizacion)}</div>
           </div>
-        </header>
+        </section>
 
-        <div class="stage-grid">
-          <article class="card span-12">
-            <div class="flex-row-between" style="flex-wrap: wrap; align-items: center; margin-bottom: 18px;">
-              <div class="flex-row-start">
-                <div class="icon-box lg icon-teal">${ICONS.org}</div>
-                <div>
-                  <div class="card-section-tag">Emisión: ${escapeHTML(DATA.organigrama.emision)}</div>
-                  <h2 class="card-title lg">${escapeHTML(DATA.organigrama.titulo)}</h2>
-                </div>
-              </div>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button type="button" id="stageOpenOrgModalBtn" class="drawer-toggle-btn">Vista previa del PDF oficial</button>
-                <a href="${escapeHTML(safeHref(DATA.organigrama.pdfHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
-                  Abrir PDF original &#8599;
-                </a>
-              </div>
+        <section class="organigrama-section" aria-labelledby="orgSectionTitle">
+          <div class="dynamic-section-heading organigrama-section-bar">
+            <div>
+              <div class="dynamic-section-kicker">Carta de Organización Auxiliar</div>
+              <h2 id="orgSectionTitle">Jerarquía y control documental</h2>
             </div>
+            <div class="organigrama-actions">
+              <button type="button" id="stageOpenOrgModalBtn" class="drawer-toggle-btn">Vista previa del PDF oficial</button>
+              <a href="${escapeHTML(safeHref(DATA.organigrama.pdfHref))}" target="_blank" rel="noopener noreferrer" class="cta-btn-navy">
+                Abrir PDF original &#8599;
+              </a>
+            </div>
+          </div>
 
-            <div class="org-chart-stage" role="img" aria-label="Organigrama del Departamento de Estadística Institucional">
-              <div class="org-node org-node--top">
-                <div class="org-node-icon" aria-hidden="true">${ICONS.building}</div>
-                <div class="org-node-body">
-                  <span class="org-node-tag">Dirección General</span>
-                  <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+          <div class="organigrama-bento">
+            <article class="card organigrama-card">
+              <div class="org-chart-stage" role="img" aria-label="Organigrama del Departamento de Estadística Institucional">
+                <div class="org-node org-node--top">
+                  <div class="org-node-icon" aria-hidden="true">${ICONS.building}</div>
+                  <div class="org-node-body">
+                    <span class="org-node-tag">Dirección General</span>
+                    <div class="org-node-role">Director General de Planeación y Desarrollo</div>
+                  </div>
                 </div>
-              </div>
 
-              <div class="org-stem-v"></div>
+                <div class="org-stem-v"></div>
 
-              <div class="org-node org-node--chief">
-                <div class="org-node-icon" aria-hidden="true">${ICONS.org}</div>
-                <div class="org-node-body">
-                  <span class="org-node-tag">Jefatura de Departamento</span>
-                  <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+                <div class="org-node org-node--chief">
+                  <div class="org-node-icon" aria-hidden="true">${ICONS.org}</div>
+                  <div class="org-node-body">
+                    <span class="org-node-tag">Jefatura de Departamento</span>
+                    <div class="org-node-role">Jefe del Departamento de Estadística Institucional</div>
+                  </div>
                 </div>
-              </div>
 
-              <div class="org-staff-branch">
-                <div></div>
-                <div class="org-staff-center-line"></div>
-                <div class="org-staff-right">
-                  <div class="org-stem-h"></div>
-                  <div class="org-node org-node--staff">
-                    <div class="org-node-icon" aria-hidden="true">${ICONS.folder}</div>
-                    <div class="org-node-body">
-                      <span class="org-node-tag">Apoyo Administrativo</span>
-                      <div class="org-node-role">Auxiliar Administrativo</div>
+                <div class="org-staff-branch">
+                  <div></div>
+                  <div class="org-staff-center-line"></div>
+                  <div class="org-staff-right">
+                    <div class="org-stem-h"></div>
+                    <div class="org-node org-node--staff">
+                      <div class="org-node-icon" aria-hidden="true">${ICONS.folder}</div>
+                      <div class="org-node-body">
+                        <span class="org-node-tag">Apoyo Administrativo</span>
+                        <div class="org-node-role">Auxiliar Administrativo</div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="org-node org-node--ops">
-                <div class="org-node-icon" aria-hidden="true">${ICONS['chart-bar']}</div>
-                <div class="org-node-body">
-                  <span class="org-node-tag">Área Operativa</span>
-                  <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+                <div class="org-node org-node--ops">
+                  <div class="org-node-icon" aria-hidden="true">${ICONS['chart-bar']}</div>
+                  <div class="org-node-body">
+                    <span class="org-node-tag">Área Operativa</span>
+                    <div class="org-node-role">Encargado de Procesos Estadísticos</div>
+                  </div>
+                </div>
+
+                <div class="org-stem-v"></div>
+
+                <div class="org-node org-node--support">
+                  <div class="org-node-icon" aria-hidden="true">${ICONS.laptop}</div>
+                  <div class="org-node-body">
+                    <span class="org-node-tag">Soporte Operativo</span>
+                    <div class="org-node-role">Asistente del Departamento</div>
+                  </div>
                 </div>
               </div>
-
-              <div class="org-stem-v"></div>
-
-              <div class="org-node org-node--support">
-                <div class="org-node-icon" aria-hidden="true">${ICONS.laptop}</div>
-                <div class="org-node-body">
-                  <span class="org-node-tag">Soporte Operativo</span>
-                  <div class="org-node-role">Asistente del Departamento</div>
-                </div>
-              </div>
-            </div>
-
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(22,48,114,0.1); font-size: 12.5px; color: var(--text-secondary); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;">
-              <span><strong>Elaborado por:</strong> ${escapeHTML(DATA.organigrama.elaboradoPor)}</span>
-              <span><strong>Revisado por:</strong> ${escapeHTML(DATA.organigrama.revisadoPor)}</span>
-              <span><strong>Aprobado por:</strong> ${escapeHTML(DATA.organigrama.aprobadoPor)}</span>
-            </div>
             </article>
+
+            <div class="organigrama-meta-col" aria-label="Control documental del organigrama">
+              <article class="organigrama-meta-card">
+                <div class="icon-box icon-navy">${ICONS.pen}</div>
+                <div>
+                  <div class="organigrama-meta-label">Elaborado por</div>
+                  <div class="organigrama-meta-value">${escapeHTML(DATA.organigrama.elaboradoPor)}</div>
+                </div>
+              </article>
+
+              <article class="organigrama-meta-card">
+                <div class="icon-box icon-teal">${ICONS.review}</div>
+                <div>
+                  <div class="organigrama-meta-label">Revisado por</div>
+                  <div class="organigrama-meta-value">${escapeHTML(DATA.organigrama.revisadoPor)}</div>
+                </div>
+              </article>
+
+              <article class="organigrama-meta-card">
+                <div class="icon-box icon-gold">${ICONS['check-circle']}</div>
+                <div>
+                  <div class="organigrama-meta-label">Aprobado por</div>
+                  <div class="organigrama-meta-value">${escapeHTML(DATA.organigrama.aprobadoPor)}</div>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
       </div>
@@ -2627,56 +2975,87 @@
     });
   }
 
-  // --- VISTA I: CONTACTO (IDÉNTICA AL BLOQUE DE CONTACTO DE UAA EN NÚMEROS) ---
+  // --- VISTA I: CONTACTO ---
   function renderViewContacto() {
     stageEl.innerHTML = `
-      <div class="stage-view-animate">
-        <header class="stage-block-header">
-          <div class="block-tag">
-            <span class="tag-num">DEI</span>
-            <span>Contacto Directo</span>
-            <button type="button" class="block-anchor-btn" data-view-hash="contacto" title="Copiar enlace a Contacto">${ICONS.link}</button>
-          </div>
-          <h1 class="block-title">¿Tienes alguna duda?</h1>
-          <div class="block-lead-wrap">
-            <p class="block-lead">
-              Si requieres mayor detalle o información adicional sobre la estadística institucional, no dudes en ponerte
-              en contacto con nosotros.
+      <div class="stage-view-animate home-dynamic trim-dynamic contacto-dynamic">
+        <section class="dynamic-hero trim-hero" aria-labelledby="contactoHeroTitle">
+          <div class="dynamic-hero-copy">
+            <div class="dynamic-eyebrow">
+              <span class="dynamic-eyebrow-dot" aria-hidden="true"></span>
+              <span>DEI &bull; Contacto Directo</span>
+              <button type="button" class="block-anchor-btn trim-anchor-btn" data-view-hash="contacto" title="Copiar enlace a Contacto">${ICONS.link}</button>
+            </div>
+            <h1 class="dynamic-title" id="contactoHeroTitle">Contacto<br><span>¿Tienes alguna duda?</span></h1>
+            <p class="dynamic-lead">
+              Si requieres mayor detalle o información adicional sobre la estadística institucional, no dudes en ponerte en contacto con nosotros.
             </p>
           </div>
-        </header>
+        </section>
 
-        <div class="stage-grid">
-          <article class="card span-12" style="padding: clamp(30px, 4.5vw, 48px) clamp(20px, 3.5vw, 38px); display: flex; flex-direction: column; gap: 34px; align-items: center; text-align: center;">
+        <section class="contacto-section" aria-labelledby="contactoSectionTitle">
+          <div class="dynamic-section-heading">
             <div>
-              <div class="icon-box lg icon-navy" style="margin: 0 auto 16px; width: 62px; height: 62px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 30px; height: 30px;">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </div>
-              <h2 class="card-title xl" style="margin-bottom: 10px;">Escríbenos a nuestro correo</h2>
-              <a href="mailto:${escapeHTML(DATA.contacto.correo)}" class="email-link">${escapeHTML(DATA.contacto.correo)}</a>
-              <div style="margin-top: 12px;">
-                <button type="button" id="stageCopyEmailBtn" class="drawer-toggle-btn">Copiar dirección de correo</button>
-              </div>
+              <div class="dynamic-section-kicker">Atención institucional</div>
+              <h2 id="contactoSectionTitle">Canales de comunicación y ubicación</h2>
             </div>
+          </div>
 
-            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; width: 100%; border-top: 1px solid rgba(22,48,114,0.1); padding-top: 30px;">
-              <div style="flex: 1; min-width: 210px;">
-                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Dirección</div>
-                <div class="metric-subtext">Av. Universidad # 940, Ciudad Universitaria, C.P. 20100<br>Aguascalientes, Ags., México.</div>
+          <div class="contacto-bento">
+            <article class="card contacto-mail-card">
+              <div>
+                <div class="contacto-mail-head" style="margin-bottom: 18px;">
+                  <div class="flex-row-start" style="align-items: center;">
+                    <div class="icon-box lg icon-navy">${ICONS.mail}</div>
+                    <div>
+                      <h3 class="card-title xl">Escríbenos a nuestro correo</h3>
+                    </div>
+                  </div>
+                  <img src="dei/images/DEI.png" alt="Departamento de Estadística Institucional" class="contacto-mail-logo">
+                </div>
+
+                <div class="contacto-email-box">
+                  <a href="mailto:${escapeHTML(DATA.contacto.correo)}" class="email-link">${escapeHTML(DATA.contacto.correo)}</a>
+                  <p class="contacto-email-hint">
+                    Atendemos solicitudes de información estadística, aclaraciones sobre series históricas y asesoría sobre los tableros e informes institucionales.
+                  </p>
+                </div>
               </div>
-              <div style="flex: 1; min-width: 210px;">
-                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Teléfono</div>
-                <div class="metric-subtext">${escapeHTML(DATA.contacto.telefono)}<br>${escapeHTML(DATA.contacto.extension)}</div>
+
+              <div class="contacto-mail-foot">
+                <div class="hero-metric-bar-yellow" style="max-width: 110px;"></div>
+                <div class="contacto-actions">
+                  <a href="mailto:${escapeHTML(DATA.contacto.correo)}" class="cta-btn-navy">Enviar correo &#8599;</a>
+                  <button type="button" id="stageCopyEmailBtn" class="drawer-toggle-btn">Copiar correo</button>
+                </div>
               </div>
-              <div style="flex: 1; min-width: 210px;">
-                <div style="font-family: var(--font-display); font-size: 12.5px; font-weight: 700; color: var(--uaa-navy); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.06em;">Ubicación Física</div>
-                <div class="metric-subtext">${escapeHTML(DATA.contacto.ubicacion)}<br>Ciudad Universitaria</div>
-              </div>
-            </div>
             </article>
+
+            <div class="contacto-info-col" aria-label="Datos de ubicación y teléfono">
+              <article class="contacto-info-card">
+                <div class="icon-box icon-navy">${ICONS.building}</div>
+                <div>
+                  <div class="contacto-info-title">Dirección</div>
+                  <div class="contacto-info-value">Av. Universidad # 940, Ciudad Universitaria, C.P. 20100, Aguascalientes, Ags., México.</div>
+                </div>
+              </article>
+
+              <article class="contacto-info-card">
+                <div class="icon-box icon-teal">${ICONS.phone}</div>
+                <div>
+                  <div class="contacto-info-title">Teléfono</div>
+                  <div class="contacto-info-value">${escapeHTML(DATA.contacto.telefono)} &bull; ${escapeHTML(DATA.contacto.extension)}</div>
+                </div>
+              </article>
+
+              <article class="contacto-info-card">
+                <div class="icon-box icon-gold">${ICONS.pin}</div>
+                <div>
+                  <div class="contacto-info-title">Ubicación física</div>
+                  <div class="contacto-info-value">${escapeHTML(DATA.contacto.ubicacion)} &bull; Ciudad Universitaria</div>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
       </div>
@@ -2709,12 +3088,23 @@
     clearHomeCarouselTimer();
     const validViews = new Set(['inicio', 'trimestrales', 'reportes', 'estudios', 'publicaciones', 'siiat', 'nosotros', 'organigrama', 'contacto']);
     const next = validViews.has(viewKey) ? viewKey : 'inicio';
+    const isSameSiiatModule = activeView === 'siiat' && next === 'siiat' && stageEl.querySelector('.systems-stage-grid');
     activeView = next;
 
     updateNavHighlight(next);
 
     if (!options.skipHash) {
       window.history.replaceState(null, '', next === 'inicio' ? window.location.pathname + window.location.search : `${window.location.pathname}${window.location.search}#${next}`);
+    }
+
+    if (isSameSiiatModule) {
+      stageEl.querySelectorAll('.systems-stage-grid .system-card').forEach(card => {
+        card.classList.toggle('is-focused-system', card.getAttribute('data-system-card') === activeSystemItem);
+      });
+      if (options.fromUserClick && window.innerWidth <= 1060) {
+        document.getElementById('detailStageWrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
     }
 
     trackEvent('view_change', {
@@ -2822,8 +3212,43 @@
   });
   modulesSidebar?.addEventListener('focusin', () => scheduleSidebarSync(0));
   modulesSidebar?.addEventListener('focusout', () => scheduleSidebarSync(0));
+  const sidebarPinHint = document.getElementById('sidebarPinHint');
+  let pinHintTimer = 0;
+  let pinHintInterval = 0;
+
+  function hidePinHint() {
+    if (pinHintTimer) {
+      clearTimeout(pinHintTimer);
+      pinHintTimer = 0;
+    }
+    sidebarPinHint?.classList.remove('is-visible');
+    sidebarPinToggle?.classList.remove('has-pin-hint');
+  }
+
+  function showPinHint() {
+    if (!sidebarPinHint || !sidebarPinToggle) return;
+    if (pinHintTimer) clearTimeout(pinHintTimer);
+    sidebarPinHint.classList.add('is-visible');
+    sidebarPinToggle.classList.add('has-pin-hint');
+    pinHintTimer = window.setTimeout(hidePinHint, 7000);
+  }
+
+  function dismissPinHintForever() {
+    hidePinHint();
+    if (pinHintInterval) {
+      clearInterval(pinHintInterval);
+      pinHintInterval = 0;
+    }
+  }
+
+  if (sidebarPinHint && sidebarPinToggle) {
+    showPinHint();
+    pinHintInterval = window.setInterval(showPinHint, 30000);
+  }
+
   sidebarPinToggle?.addEventListener('click', event => {
     event.stopPropagation();
+    dismissPinHintForever();
     clearTimeout(sidebarHoverTimer);
     sidebarPinnedOpen = !sidebarPinnedOpen;
     // Al desfijar, el menú se contrae aunque el cursor siga encima.
@@ -2899,7 +3324,6 @@
   }
 
   bindModalDismiss('modalSpotlight', 'closeModalSpotlight');
-  bindModalDismiss('modalTrimestrales', 'closeModalTrimestrales');
   bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
   bindModalDismiss('modalPresentacion', 'closeModalPresentacion');
   bindModalDismiss('modalFolleto', 'closeModalFolleto');
@@ -2907,6 +3331,523 @@
     const stageMediaEl = document.getElementById('carouselMediaStage');
     if (stageMediaEl) stageMediaEl.innerHTML = '';
   });
+  bindModalDismiss('modalReporteExpandido', 'closeModalReporteExpandido', () => {
+    const bodyEl = document.getElementById('modalReporteExpandidoBody');
+    const searchEl = document.getElementById('modalReporteExpandidoSearch');
+    const countEl = document.getElementById('modalReporteExpandidoCount');
+    if (bodyEl) bodyEl.innerHTML = '';
+    if (searchEl) searchEl.value = '';
+    if (countEl) countEl.textContent = '';
+  });
+
+  function renderDocsByYearHTML(docs, latestDoc, scopeLabel) {
+    const byYear = new Map();
+    orderPeriods(docs).forEach(doc => {
+      const yr = (doc.label.match(/(?:19|20)\d{2}/) || ['Otros'])[0];
+      if (!byYear.has(yr)) byYear.set(yr, []);
+      byYear.get(yr).push(doc);
+    });
+    const years = Array.from(byYear.keys()).sort((a, b) => (Number(b) || 0) - (Number(a) || 0));
+    return years.map(yr => `
+      <div class="year-row-group no-connector">
+        <div class="year-row-label">${escapeHTML(yr)}</div>
+        <div class="doc-pills-grid">
+          ${byYear.get(yr).map(doc => {
+            const isLatest = doc === latestDoc;
+            const pill = docPillHTML(doc, {
+              isLatest,
+              withQuickPreview: true,
+              withDownload: true,
+              previewScope: scopeLabel
+            });
+            return isLatest
+              ? `${pill}<span class="latest-hand-badge" aria-label="Documento más reciente"><span class="latest-hand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span> Más reciente</span>`
+              : pill;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openExpandedReportModal(slug) {
+    const rep = DATA.reportesEducativos.find(r => r.slug === slug);
+    const tagEl = document.getElementById('modalReporteExpandidoTag');
+    const titleEl = document.getElementById('modalReporteExpandidoTitle');
+    const bodyEl = document.getElementById('modalReporteExpandidoBody');
+    const searchEl = document.getElementById('modalReporteExpandidoSearch');
+    const hintEl = document.getElementById('modalReporteExpandidoHint');
+    const countEl = document.getElementById('modalReporteExpandidoCount');
+    if (!rep || !bodyEl) return;
+
+    const totalDocs = rep.hasSubgroups
+      ? rep.subgroups.reduce((acc, sg) => acc + sg.docs.length, 0)
+      : rep.docs.length;
+
+    if (tagEl) tagEl.textContent = `Reportes Educativos • ${rep.groupLabel} • ${totalDocs} PDF`;
+    if (titleEl) titleEl.textContent = rep.title;
+    if (hintEl) {
+      let exampleText;
+      if (rep.slug === 'abandono-temprano') {
+        exampleText = 'Licenciatura Enero 2025';
+      } else if (rep.hasSubgroups) {
+        exampleText = 'Agropecuarias Enero 2023';
+      } else {
+        const sampleYr = (rep.docs[0]?.label.match(/(?:19|20)\d{2}/) || ['2025'])[0];
+        const hasSemesters = rep.docs.some(d => periodOrder(d.label) === 1 || periodOrder(d.label) === 2);
+        exampleText = hasSemesters ? `Enero ${sampleYr}` : sampleYr;
+      }
+      hintEl.innerHTML = `Ejemplo: <strong>${escapeHTML(exampleText)}</strong>`;
+    }
+    if (searchEl) {
+      searchEl.value = '';
+      searchEl.placeholder = rep.hasSubgroups
+        ? 'Filtrar por centro académico, año o periodo...'
+        : 'Filtrar por año o periodo...';
+    }
+
+    function renderExpandedContent(filterText = '') {
+      const tokens = normalizeText(filterText).split(' ').filter(Boolean);
+
+      if (!rep.hasSubgroups) {
+        const repScope = `Reporte Educativo • ${rep.title}`;
+        const filteredDocs = tokens.length > 0
+          ? rep.docs.filter(doc => {
+              const searchable = buildSearchableText(doc.label);
+              return tokens.every(tok => searchable.includes(tok));
+            })
+          : rep.docs;
+
+        if (countEl) {
+          countEl.textContent = `${filteredDocs.length} ${filteredDocs.length === 1 ? 'documento disponible' : 'documentos disponibles'}`;
+        }
+
+        bodyEl.innerHTML = `
+          <p class="modal-report-expanded-lead">${escapeHTML(rep.desc)}</p>
+          ${filteredDocs.length > 0
+            ? renderDocsByYearHTML(filteredDocs, rep.docs[0], repScope)
+            : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+        `;
+        return;
+      }
+
+      const modalTreeId = `modal-tree-${rep.slug}`;
+      const filteredSubgroups = rep.subgroups.map(sg => {
+        if (tokens.length === 0) return { sg, docs: sg.docs };
+        const sgNameNorm = normalizeText(sg.name);
+        if (tokens.every(tok => sgNameNorm.includes(tok))) {
+          return { sg, docs: sg.docs };
+        }
+        const docs = sg.docs.filter(doc => {
+          const searchable = buildSearchableText(`${sg.name} ${doc.label}`);
+          return tokens.every(tok => searchable.includes(tok));
+        });
+        return { sg, docs };
+      }).filter(entry => entry.docs.length > 0);
+
+      const shownDocs = filteredSubgroups.reduce((acc, entry) => acc + entry.docs.length, 0);
+      if (countEl) {
+        countEl.textContent = `${shownDocs} ${shownDocs === 1 ? 'documento disponible' : 'documentos disponibles'}`;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="modal-report-expanded-toolbar">
+          <p class="modal-report-expanded-lead" style="margin: 0;">${escapeHTML(rep.desc)}</p>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="drawer-toggle-btn" data-expand-tree="${escapeHTML(modalTreeId)}">Expandir todos</button>
+            <button type="button" class="drawer-toggle-btn" data-collapse-tree="${escapeHTML(modalTreeId)}">Contraer todos</button>
+          </div>
+        </div>
+        ${filteredSubgroups.length > 0 ? `
+          <div id="${escapeHTML(modalTreeId)}" class="centers-tree-list">
+            ${filteredSubgroups.map(({ sg, docs }) => {
+              const isOpen = tokens.length > 0;
+              const latest = sg.docs[0];
+              const sgScope = `${rep.title} • ${sg.name}`;
+              return `
+                <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
+                  <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+                    <div class="center-tree-left">
+                      <span class="center-toggle" aria-hidden="true"></span>
+                      <span class="center-building-icon" aria-hidden="true"></span>
+                      <span class="center-tree-name">${escapeHTML(sg.name)}</span>
+                    </div>
+                    <div class="center-tree-right">
+                      ${latest ? `<a href="${escapeHTML(safeHref(latest.href))}" target="_blank" rel="noopener noreferrer" class="center-latest-quick" data-stop-toggle="true">
+                        ${escapeHTML(latest.label.replace(/\s+/g, ' ').trim())} &#8599;
+                      </a>` : ''}
+                      <span class="center-count-badge">${docs.length} PDF</span>
+                    </div>
+                  </div>
+                  <div class="center-tree-body">
+                    ${renderDocsByYearHTML(docs, latest, sgScope)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+      `;
+
+      bodyEl.querySelectorAll('.centers-tree-list').forEach(bindTreeHeaders);
+      bodyEl.querySelectorAll('[data-expand-tree]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tree = document.getElementById(btn.getAttribute('data-expand-tree'));
+          tree?.querySelectorAll('.center-tree-group').forEach(g => {
+            g.classList.add('is-expanded');
+            g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'true');
+          });
+        });
+      });
+      bodyEl.querySelectorAll('[data-collapse-tree]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tree = document.getElementById(btn.getAttribute('data-collapse-tree'));
+          tree?.querySelectorAll('.center-tree-group').forEach(g => {
+            g.classList.remove('is-expanded');
+            g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'false');
+          });
+        });
+      });
+    }
+
+    openModal('modalReporteExpandido', () => {
+      renderExpandedContent('');
+      if (searchEl) {
+        searchEl.oninput = () => renderExpandedContent(searchEl.value);
+      }
+    });
+  }
+
+  function openExpandedEstudioModal(slug) {
+    const tagEl = document.getElementById('modalReporteExpandidoTag');
+    const titleEl = document.getElementById('modalReporteExpandidoTitle');
+    const bodyEl = document.getElementById('modalReporteExpandidoBody');
+    const searchEl = document.getElementById('modalReporteExpandidoSearch');
+    const hintEl = document.getElementById('modalReporteExpandidoHint');
+    const countEl = document.getElementById('modalReporteExpandidoCount');
+    if (!bodyEl) return;
+
+    const latestBadgeHTML = '<span class="latest-hand-badge" aria-label="Documento más reciente"><span class="latest-hand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span> Más reciente</span>';
+
+    if (slug === 'impacto-nse-et') {
+      if (tagEl) tagEl.textContent = `Estudios Especiales • ${NSE_PRESENTATIONS.length} ediciones`;
+      if (titleEl) titleEl.textContent = 'Impacto NSE en Eficiencia Terminal';
+      if (hintEl) hintEl.innerHTML = 'Ejemplo: <strong>AMAI 2025</strong>';
+      if (searchEl) {
+        searchEl.value = '';
+        searchEl.placeholder = 'Filtrar por título, regla o año...';
+      }
+
+      function renderNSEExpanded(filterText = '') {
+        const tokens = normalizeText(filterText).split(' ').filter(Boolean);
+        const filtered = tokens.length > 0
+          ? NSE_PRESENTATIONS.filter(pres => {
+              const searchable = buildSearchableText(`${pres.title} ${pres.subtitle} ${pres.tag}`);
+              return tokens.every(tok => searchable.includes(tok));
+            })
+          : NSE_PRESENTATIONS;
+
+        if (countEl) {
+          countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'edición disponible' : 'ediciones disponibles'}`;
+        }
+
+        bodyEl.innerHTML = `
+          <p class="modal-report-expanded-lead">Proyectos de análisis cuantitativo y modelado sobre la relación entre el nivel socioeconómico y la eficiencia terminal.</p>
+          ${filtered.length > 0 ? `
+            <div class="est-presentations-list">
+              ${filtered.map(pres => {
+                const isLatest = pres === NSE_PRESENTATIONS[0];
+                const pdfUrl = escapeHTML(safeHref(pres.localPath));
+                return `
+                  <div class="est-featured-presentation">
+                    <span class="est-pres-left">
+                      <span class="est-pres-icon" aria-hidden="true">${ICONS.pdf}</span>
+                      <span>
+                        <span class="est-pres-title" style="display: block;">${escapeHTML(pres.title)}</span>
+                        <span class="est-pres-sub" style="display: block;">${escapeHTML(pres.subtitle)}</span>
+                      </span>
+                    </span>
+                    <span class="doc-pill-actions">
+                      ${isLatest ? latestBadgeHTML : ''}
+                      <button type="button" class="doc-pill-icon-btn"
+                        data-open-presentation="${escapeHTML(pres.id)}"
+                        title="Vista rápida de ${escapeHTML(pres.title)}"
+                        aria-label="Vista rápida de ${escapeHTML(pres.title)}">
+                        ${ICONS.eye}
+                      </button>
+                      <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer"
+                        class="doc-pill-icon-btn"
+                        title="Abrir ${escapeHTML(pres.title)} en otra ventana"
+                        aria-label="Abrir ${escapeHTML(pres.title)} en otra ventana">
+                        &#8599;
+                      </a>
+                      <a href="${pdfUrl}" download
+                        class="doc-pill-icon-btn"
+                        title="Descargar ${escapeHTML(pres.title)}"
+                        aria-label="Descargar ${escapeHTML(pres.title)}">
+                        ${ICONS.download}
+                      </a>
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+        `;
+
+        bodyEl.querySelectorAll('[data-open-presentation]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const presId = btn.getAttribute('data-open-presentation');
+            const pres = NSE_PRESENTATIONS.find(p => p.id === presId) || NSE_PRESENTATIONS[0];
+            openModal('modalPresentacion', () => {
+              const iframe = document.getElementById('presentacionIframe');
+              const extLink = document.getElementById('presentacionExternalLink');
+              const presTitleEl = document.getElementById('modalPresTitle');
+              const presTagEl = document.getElementById('modalPresTag');
+              const pdfUrl = safeHref(pres.localPath);
+              if (presTitleEl) presTitleEl.textContent = pres.title;
+              if (presTagEl) presTagEl.textContent = pres.tag;
+              if (extLink) extLink.href = pdfUrl;
+              if (iframe) iframe.setAttribute('src', pdfUrl);
+            });
+          });
+        });
+      }
+
+      openModal('modalReporteExpandido', () => {
+        renderNSEExpanded('');
+        if (searchEl) searchEl.oninput = () => renderNSEExpanded(searchEl.value);
+      });
+      return;
+    }
+
+    const est = DATA.estudiosEspeciales.find(e => e.slug === slug);
+    if (!est) return;
+
+    const orderedEntries = orderPeriods(est.entries, entry => entry.period);
+    const hasMultiFormat = orderedEntries.some(e => e.files.length > 1);
+    const totalFiles = orderedEntries.reduce((acc, e) => acc + e.files.length, 0);
+
+    if (tagEl) tagEl.textContent = `Estudios Especiales • ${totalFiles} ${totalFiles === 1 ? 'edición' : 'ediciones'}`;
+    if (titleEl) titleEl.textContent = est.displayTitle;
+    if (hintEl) {
+      const samplePeriod = orderedEntries[0]?.period || '2025';
+      hintEl.innerHTML = `Ejemplo: <strong>${escapeHTML(samplePeriod)}</strong>`;
+    }
+    if (searchEl) {
+      searchEl.value = '';
+      searchEl.placeholder = hasMultiFormat ? 'Filtrar por año...' : 'Filtrar por año o periodo...';
+    }
+
+    function renderEstudioExpanded(filterText = '') {
+      const tokens = normalizeText(filterText).split(' ').filter(Boolean);
+
+      if (hasMultiFormat) {
+        const filteredEntries = orderedEntries.map(entry => {
+          const matchingFiles = tokens.length > 0
+            ? entry.files.filter(f => {
+                const searchable = buildSearchableText(`${entry.period} ${f.label} ${f.format || ''}`);
+                return tokens.every(tok => searchable.includes(tok));
+              })
+            : entry.files;
+          return { entry, files: matchingFiles };
+        }).filter(item => item.files.length > 0);
+
+        const shownCount = filteredEntries.reduce((acc, item) => acc + item.files.length, 0);
+        if (countEl) {
+          countEl.textContent = `${shownCount} ${shownCount === 1 ? 'edición disponible' : 'ediciones disponibles'}`;
+        }
+
+        bodyEl.innerHTML = `
+          <p class="modal-report-expanded-lead">${escapeHTML(est.desc)}</p>
+          ${filteredEntries.length > 0 ? filteredEntries.map(({ entry, files }) => {
+            const isLatest = entry === est.entries[0];
+            return `
+              <div class="year-row-group no-connector">
+                <div class="year-row-label">${escapeHTML(entry.period)}</div>
+                <div class="doc-pills-grid">
+                  ${files.map(f => docPillHTML(f, {
+                    isLatest,
+                    customLabel: f.label === 'PDF' || f.label === 'Excel' ? `${f.label} ${entry.period}` : f.label,
+                    withQuickPreview: true,
+                    withDownload: true,
+                    previewScope: est.displayTitle
+                  })).join('')}
+                  ${isLatest ? latestBadgeHTML : ''}
+                </div>
+              </div>
+            `;
+          }).join('') : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+        `;
+        return;
+      }
+
+      const allFiles = orderedEntries.map(e => e.files[0]).filter(Boolean);
+      const latestDoc = est.entries[0]?.files[0];
+      const filteredDocs = tokens.length > 0
+        ? allFiles.filter(doc => {
+            const searchable = buildSearchableText(doc.label);
+            return tokens.every(tok => searchable.includes(tok));
+          })
+        : allFiles;
+
+      if (countEl) {
+        countEl.textContent = `${filteredDocs.length} ${filteredDocs.length === 1 ? 'edición disponible' : 'ediciones disponibles'}`;
+      }
+
+      bodyEl.innerHTML = `
+        <p class="modal-report-expanded-lead">${escapeHTML(est.desc)}</p>
+        ${filteredDocs.length > 0
+          ? renderDocsByYearHTML(filteredDocs, latestDoc, est.displayTitle)
+          : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+      `;
+    }
+
+    openModal('modalReporteExpandido', () => {
+      renderEstudioExpanded('');
+      if (searchEl) searchEl.oninput = () => renderEstudioExpanded(searchEl.value);
+    });
+  }
+
+  function openExpandedTrimModal(kind) {
+    const inst = DATA.informesTrimestrales[0];
+    const centers = DATA.informesTrimestrales.slice(1);
+    const tagEl = document.getElementById('modalReporteExpandidoTag');
+    const titleEl = document.getElementById('modalReporteExpandidoTitle');
+    const bodyEl = document.getElementById('modalReporteExpandidoBody');
+    const searchEl = document.getElementById('modalReporteExpandidoSearch');
+    const hintEl = document.getElementById('modalReporteExpandidoHint');
+    const countEl = document.getElementById('modalReporteExpandidoCount');
+    if (!bodyEl) return;
+
+    const isInst = kind === 'institucional';
+    const totalDocs = isInst
+      ? (inst?.docs.length || 0)
+      : centers.reduce((acc, c) => acc + c.docs.length, 0);
+
+    if (tagEl) tagEl.textContent = `Informes Trimestrales • ${isInst ? 'Institucional' : 'Centros Académicos'} • ${totalDocs} PDF`;
+    if (titleEl) titleEl.textContent = isInst ? 'Informe Institucional' : 'Por Centro Académico';
+    if (hintEl) {
+      hintEl.innerHTML = isInst
+        ? 'Ejemplo: <strong>Enero 2023</strong>'
+        : 'Ejemplo: <strong>Agropecuarias Enero 2023</strong>';
+    }
+    if (searchEl) {
+      searchEl.value = '';
+      searchEl.placeholder = isInst
+        ? 'Filtrar por mes o año...'
+        : 'Filtrar por centro académico, mes o año...';
+    }
+
+    function renderExpandedTrim(filterText = '') {
+      const tokens = normalizeText(filterText).split(' ').filter(Boolean);
+
+      if (isInst && inst) {
+        const filteredDocs = tokens.length > 0
+          ? inst.docs.filter(doc => {
+              const searchable = buildSearchableText(`${doc.year || ''} ${doc.quarter || ''} ${doc.label || ''}`);
+              return tokens.every(tok => searchable.includes(tok));
+            })
+          : inst.docs;
+
+        if (countEl) {
+          countEl.textContent = `${filteredDocs.length} ${filteredDocs.length === 1 ? 'documento disponible' : 'documentos disponibles'}`;
+        }
+
+        bodyEl.innerHTML = `
+          <p class="modal-report-expanded-lead">Informes trimestrales a nivel institucional organizados por año.</p>
+          ${filteredDocs.length > 0
+            ? renderDocsByYearHTML(filteredDocs, inst.docs[0], 'Informe Trimestral • Institución')
+            : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+        `;
+        return;
+      }
+
+      const modalTreeId = 'modal-tree-trim-centros';
+      const filteredCenters = centers.map(center => {
+        if (tokens.length === 0) return { center, docs: center.docs };
+        const ambitoNorm = normalizeText(center.ambito);
+        if (tokens.every(tok => ambitoNorm.includes(tok))) {
+          return { center, docs: center.docs };
+        }
+        const docs = center.docs.filter(doc => {
+          const searchable = buildSearchableText(`${center.ambito} ${doc.year || ''} ${doc.quarter || ''} ${doc.label || ''}`);
+          return tokens.every(tok => searchable.includes(tok));
+        });
+        return { center, docs };
+      }).filter(entry => entry.docs.length > 0);
+
+      const shownDocs = filteredCenters.reduce((acc, entry) => acc + entry.docs.length, 0);
+      if (countEl) {
+        countEl.textContent = `${shownDocs} ${shownDocs === 1 ? 'documento disponible' : 'documentos disponibles'}`;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="modal-report-expanded-toolbar">
+          <p class="modal-report-expanded-lead" style="margin: 0;">Informes trimestrales desglosados por Centro Académico.</p>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="drawer-toggle-btn" data-expand-tree="${modalTreeId}">Expandir todos</button>
+            <button type="button" class="drawer-toggle-btn" data-collapse-tree="${modalTreeId}">Contraer todos</button>
+          </div>
+        </div>
+        ${filteredCenters.length > 0 ? `
+          <div id="${modalTreeId}" class="centers-tree-list">
+            ${filteredCenters.map(({ center, docs }) => {
+              const isOpen = tokens.length > 0;
+              const latest = center.docs[0];
+              const scope = `Informe Trimestral • ${center.ambito}`;
+              return `
+                <div class="center-tree-group ${isOpen ? 'is-expanded' : ''}">
+                  <div class="center-tree-header" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
+                    <div class="center-tree-left">
+                      <span class="center-toggle" aria-hidden="true"></span>
+                      <span class="center-building-icon" aria-hidden="true"></span>
+                      <span class="center-tree-name">${escapeHTML(center.ambito)}</span>
+                    </div>
+                    <div class="center-tree-right">
+                      ${latest ? `<a href="${escapeHTML(safeHref(latest.href))}" target="_blank" rel="noopener noreferrer" class="center-latest-quick" data-stop-toggle="true">
+                        ${escapeHTML(latest.label.replace(/\s+/g, ' ').trim())} &#8599;
+                      </a>` : ''}
+                      <span class="center-count-badge">${docs.length} PDF</span>
+                    </div>
+                  </div>
+                  <div class="center-tree-body">
+                    ${renderDocsByYearHTML(docs, latest, scope)}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `<p class="metric-subtext" style="padding: 18px 0;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</p>`}
+      `;
+
+      bodyEl.querySelectorAll('.centers-tree-list').forEach(bindTreeHeaders);
+      bodyEl.querySelectorAll('[data-expand-tree]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tree = document.getElementById(btn.getAttribute('data-expand-tree'));
+          tree?.querySelectorAll('.center-tree-group').forEach(g => {
+            g.classList.add('is-expanded');
+            g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'true');
+          });
+        });
+      });
+      bodyEl.querySelectorAll('[data-collapse-tree]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tree = document.getElementById(btn.getAttribute('data-collapse-tree'));
+          tree?.querySelectorAll('.center-tree-group').forEach(g => {
+            g.classList.remove('is-expanded');
+            g.querySelector('.center-tree-header')?.setAttribute('aria-expanded', 'false');
+          });
+        });
+      });
+    }
+
+    openModal('modalReporteExpandido', () => {
+      renderExpandedTrim('');
+      if (searchEl) {
+        searchEl.oninput = () => renderExpandedTrim(searchEl.value);
+      }
+    });
+  }
 
   // Spotlight modal
   const spotlightInput = document.getElementById('spotlightInput');
@@ -2954,48 +3895,6 @@
       spotlightInput.focus();
     });
   });
-
-  // Tabla comparativa trimestral en modal
-  function renderModalTrimestrales(filterText = '') {
-    const tbody = document.querySelector('#tablaTrimestrales tbody');
-    const countEl = document.getElementById('modalTrimCount');
-    if (!tbody) return;
-
-    const q = normalizeText(filterText);
-    const rows = [];
-    let totalDocsShown = 0;
-
-    DATA.informesTrimestrales.forEach(amb => {
-      const byYear = groupDocsByYear(amb.docs);
-      byYear.forEach(([yr, list]) => {
-        const rowText = normalizeText(`${amb.ambito} ${yr} ${list.map(d => d.quarter).join(' ')}`);
-        if (q && !q.split(' ').every(tok => rowText.includes(tok))) return;
-        totalDocsShown += list.length;
-        rows.push(`
-          <tr>
-            <td>${escapeHTML(amb.ambito)}</td>
-            <td style="font-weight: 700; color: var(--uaa-teal); font-variant-numeric: tabular-nums;">${escapeHTML(yr)}</td>
-            <td>
-              <div class="doc-pills-grid">
-                ${list.map(doc => docPillHTML(doc, {
-                  customLabel: doc.quarter,
-                  withQuickPreview: true,
-                  withDownload: true,
-                  previewScope: `Informe Trimestral • ${amb.ambito}`
-                })).join('')}
-              </div>
-            </td>
-          </tr>
-        `);
-      });
-    });
-
-    tbody.innerHTML = rows.join('') || `<tr><td colspan="3" style="text-align:center; padding: 24px;">No se encontraron coincidencias para "${escapeHTML(filterText)}".</td></tr>`;
-    if (countEl) countEl.textContent = `${totalDocsShown} informes mostrados`;
-  }
-
-  const modalTrimSearch = document.getElementById('modalTrimSearch');
-  modalTrimSearch?.addEventListener('input', () => renderModalTrimestrales(modalTrimSearch.value));
 
   document.addEventListener('click', (event) => {
     const pdfBtn = event.target.closest('[data-preview-pdf]');

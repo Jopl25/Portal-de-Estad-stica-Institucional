@@ -71,12 +71,26 @@
 
       <!-- COLUMNA IZQUIERDA: MÓDULOS AGRUPADOS (ESTRUCTURA DE INDEX-INICIAL CON DISEÑO UAA EN NÚMEROS) -->
       <aside class="modules-sidebar" aria-label="Módulos de Estadística Institucional">
-        <button type="button" class="sidebar-pin-toggle" id="sidebarPinToggle" aria-pressed="false" aria-expanded="false" aria-controls="sidebarNavPanel" aria-label="Fijar menú abierto" title="Fijar menú abierto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="12" y1="17" x2="12" y2="22"></line>
-            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
-          </svg>
-        </button>
+        <div class="sidebar-pin-wrap">
+          <button type="button" class="sidebar-pin-toggle" id="sidebarPinToggle" aria-pressed="false" aria-expanded="false" aria-controls="sidebarNavPanel" aria-label="Fijar menú abierto" title="Fijar menú abierto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="17" x2="12" y2="22"></line>
+              <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
+            </svg>
+          </button>
+          <span class="sidebar-pin-hand" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="#ffffff" stroke="#163072" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V11"></path>
+              <path d="M12 10.5V8.5a1.5 1.5 0 0 1 3 0v2.5"></path>
+              <path d="M15 11.5V9.5a1.5 1.5 0 0 1 3 0V14"></path>
+              <path d="M18 12.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2.5a6 6 0 0 1-4.8-2.4l-2.6-3.5a1.5 1.5 0 0 1 2.2-2l1.7 1.4V11Z"></path>
+            </svg>
+          </span>
+          <div class="sidebar-pin-hint is-visible" id="sidebarPinHint" role="status">
+            <span class="pin-hint-arrow" aria-hidden="true">&#8592;</span>
+            <span class="pin-hint-text"><strong>Selecciona</strong> para fijar u ocultar el menú</span>
+          </div>
+        </div>
         <div class="sidebar-content" id="sidebarNavPanel">
         <div class="sidebar-glass-panel">
           <div class="sidebar-group-heading sidebar-menu-heading">
@@ -304,35 +318,6 @@
   <!-- =====================================================
        MODAL 2: MATRIZ COMPARATIVA DE INFORMES TRIMESTRALES
        ===================================================== -->
-  <div class="glass-modal-overlay" id="modalTrimestrales" role="dialog" aria-modal="true" aria-labelledby="modalTrimTitle">
-    <div class="glass-modal">
-      <div class="modal-header">
-        <div>
-          <div class="card-section-tag">Informes Trimestrales &bull; 2021 – 2026</div>
-          <h2 class="modal-title" id="modalTrimTitle">Tabla General de Informes Trimestrales por Ámbito y Periodo</h2>
-        </div>
-        <button type="button" id="closeModalTrimestrales" class="close-btn" aria-label="Cerrar ventana">&times;</button>
-      </div>
-      <div class="modal-toolbar">
-        <input type="search" id="modalTrimSearch" class="modal-search-input"
-          placeholder="Filtrar por centro académico, año o trimestre..." aria-label="Filtrar informes trimestrales">
-        <span id="modalTrimCount" class="metric-subtext" style="font-size: 12.5px; font-weight: 600;"></span>
-      </div>
-      <div class="modal-body">
-        <table class="glass-table" id="tablaTrimestrales">
-          <thead>
-            <tr>
-              <th>Ámbito / Centro Académico</th>
-              <th>Año</th>
-              <th>Trimestres Disponibles (PDF)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
   <!-- =====================================================
        MODAL 3: VISTA PREVIA DEL ORGANIGRAMA OFICIAL (PDF)
        ===================================================== -->
@@ -418,6 +403,30 @@
         <button type="button" id="closeModalCarouselMedia" class="close-btn" aria-label="Cerrar visualizador">&times;</button>
       </div>
       <div class="modal-body carousel-media-modal-body" id="carouselMediaStage"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MODAL 7: VISTA AMPLIADA DE REPORTE EDUCATIVO
+       ===================================================== -->
+  <div class="glass-modal-overlay" id="modalReporteExpandido" role="dialog" aria-modal="true" aria-labelledby="modalReporteExpandidoTitle">
+    <div class="glass-modal glass-modal--fullscreen">
+      <div class="modal-header">
+        <div>
+          <div class="card-section-tag" id="modalReporteExpandidoTag">Reportes Educativos</div>
+          <h2 class="modal-title" id="modalReporteExpandidoTitle">Serie estadística</h2>
+        </div>
+        <button type="button" id="closeModalReporteExpandido" class="close-btn" aria-label="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-toolbar">
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 260px; flex-wrap: wrap;">
+          <input type="search" id="modalReporteExpandidoSearch" class="modal-search-input"
+            placeholder="Filtrar por año, periodo o centro académico..." aria-label="Filtrar documentos del reporte" autocomplete="off">
+          <span id="modalReporteExpandidoHint" class="metric-subtext" style="font-size: 12.5px; white-space: nowrap;">Ejemplo: <strong>Agropecuarias Enero 2023</strong></span>
+        </div>
+        <span id="modalReporteExpandidoCount" class="metric-subtext" style="font-size: 12.5px; font-weight: 600;"></span>
+      </div>
+      <div class="modal-body modal-report-expanded" id="modalReporteExpandidoBody"></div>
     </div>
   </div>
 
