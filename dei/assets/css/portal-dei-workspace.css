@@ -3570,9 +3570,9 @@ body::after {
     min-height: 164px;
     overflow: hidden;
     border-radius: 22px;
-    background: var(--uaa-navy);
+    background: linear-gradient(135deg, #2a477e 0%, #235d7b 100%);
     color: var(--home-surface);
-    box-shadow: 0 24px 55px rgba(13, 33, 79, 0.18);
+    box-shadow: 0 16px 36px rgba(22, 48, 114, 0.12);
 }
 
 .home-dynamic .dynamic-hero::before {
@@ -3583,7 +3583,7 @@ body::after {
     left: 43%;
     top: -270px;
     border-radius: 50%;
-    background: rgba(142, 226, 228, 0.13);
+    background: rgba(142, 226, 228, 0.09);
     pointer-events: none;
 }
 
@@ -3735,7 +3735,7 @@ body::after {
     min-width: 0;
     padding: 16px 20px;
     overflow: hidden;
-    background: linear-gradient(155deg, rgba(21, 96, 130, 0.9), rgba(15, 35, 86, 0.42));
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22));
     border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 

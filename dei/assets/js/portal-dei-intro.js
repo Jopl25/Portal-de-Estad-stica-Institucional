@@ -1,0 +1,228 @@
+/* =====================================================================
+   BIENVENIDA "DESCOMPOSICIÓN" — Departamento de Estadística Institucional
+   Se carga en <head> (sin defer) para activar la pantalla antes del
+   primer pintado. Se muestra en cada carga (ver ONCE_PER_SESSION).
+   ?intro=1 la fuerza, ?intro=0 la omite.
+
+   Técnica FLIP: al salir se mide la posición actual de cada elemento de
+   la intro (logotipo y tarjeta) y la de su destino real en el portal;
+   después se anima con transform hasta coincidir y se intercambian.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'dei-intro-seen';
+  var ONCE_PER_SESSION = false; // true = solo la primera visita de la sesión
+  var HOLD = 3300;          // ms visibles antes de descomponerse
+  var FLY = 1350;           // ms del vuelo hacia su sitio
+  var FLY_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  var root = document.documentElement;
+
+  function alreadySeen() {
+    try {
+      if (/[?&]intro=1\b/.test(window.location.search)) return false;
+      if (/[?&]intro=0\b/.test(window.location.search)) return true;
+      if (!ONCE_PER_SESSION) return false;
+      return window.sessionStorage.getItem(STORAGE_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markSeen() {
+    try { window.sessionStorage.setItem(STORAGE_KEY, '1'); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  if (alreadySeen()) return;
+  root.classList.add('dei-intro-on');
+
+  function greetingByHour() {
+    var h = new Date().getHours();
+    if (h >= 5 && h < 12) return 'Buenos días';
+    if (h >= 12 && h < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+
+  function isUsable(rect) {
+    return rect && rect.width > 0 && rect.height > 0 &&
+      rect.bottom > 0 && rect.top < window.innerHeight &&
+      rect.right > 0 && rect.left < window.innerWidth;
+  }
+
+  function init() {
+    var intro = document.getElementById('deiIntro');
+    if (!intro) { root.classList.remove('dei-intro-on'); return; }
+
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var logo = intro.querySelector('.dei-intro__logo');
+    var card = intro.querySelector('.dei-intro__card');
+    var num = intro.querySelector('[data-intro-num]');
+    var greeting = intro.querySelector('[data-intro-greeting]');
+
+    var realLogo = document.querySelector('.app-shell .brand-logo-img');
+    var realVisual = document.querySelector('.app-shell .home-dynamic .dynamic-hero-visual');
+    var realNum = realVisual && realVisual.querySelector('.hero-metric-num');
+    var total = realNum ? parseInt(realNum.getAttribute('data-target') || '0', 10) : 0;
+
+    if (greeting) greeting.textContent = greetingByHour() + ', te damos la bienvenida';
+
+    // La tarjeta toma exactamente el tamaño de su destino para que el
+    // vuelo sea solo un desplazamiento (sin deformar el texto).
+    function syncCardSize() {
+      if (!card || !realVisual) return;
+      var r = realVisual.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        card.style.width = r.width + 'px';
+        card.style.height = r.height + 'px';
+      }
+    }
+    if (card && !total) card.hidden = true;
+    syncCardSize();
+    window.addEventListener('resize', syncCardSize);
+
+    // Contador sincronizado con la aparición de las barras
+    var counterRaf = null;
+    function setNum(v) { if (num) num.textContent = v.toLocaleString('es-MX'); }
+    function startCounter() {
+      if (!num || !total) return;
+      var t0 = performance.now(), dur = 1300;
+      (function tick(now) {
+        var p = Math.min((now - t0) / dur, 1);
+        setNum(Math.floor((1 - Math.pow(1 - p, 3)) * total));
+        if (p < 1) counterRaf = requestAnimationFrame(tick);
+      })(t0);
+    }
+    var counterTimer = window.setTimeout(startCounter, reduced ? 0 : 1450);
+
+    var finished = false;
+    var holdTimer = window.setTimeout(leave, reduced ? 1400 : HOLD);
+
+    function fly(el, target, roundCorners) {
+      if (!el || el.hidden) return Promise.resolve();
+      var first = el.getBoundingClientRect();
+      var last = target ? target.getBoundingClientRect() : null;
+
+      if (!isUsable(last) || !el.animate) {
+        // Sin destino visible: desvanecer con suavidad
+        return animateDone(el, [
+          { opacity: 1, transform: 'none' },
+          { opacity: 0, transform: 'scale(0.97)' }
+        ], { duration: 600, easing: 'ease', fill: 'forwards' });
+      }
+
+      var dx = last.left - first.left;
+      var dy = last.top - first.top;
+      var sx = last.width / first.width;
+      var sy = last.height / first.height;
+      var from = { transformOrigin: '0 0', transform: 'translate(0px, 0px) scale(1, 1)' };
+      var to = {
+        transformOrigin: '0 0',
+        transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')'
+      };
+
+      if (roundCorners) {
+        // Esquinas redondeadas solo donde la tarjeta coincide con el borde del hero
+        var hero = target.closest('.dynamic-hero');
+        var h = hero ? hero.getBoundingClientRect() : last;
+        var R = 22, tol = 3;
+        var tl = (Math.abs(last.left - h.left) < tol && Math.abs(last.top - h.top) < tol) ? R : 0;
+        var tr = (Math.abs(last.right - h.right) < tol && Math.abs(last.top - h.top) < tol) ? R : 0;
+        var br = (Math.abs(last.right - h.right) < tol && Math.abs(last.bottom - h.bottom) < tol) ? R : 0;
+        var bl = (Math.abs(last.left - h.left) < tol && Math.abs(last.bottom - h.bottom) < tol) ? R : 0;
+        from.borderRadius = '22px';
+        to.borderRadius = tl + 'px ' + tr + 'px ' + br + 'px ' + bl + 'px';
+        from.boxShadow = '0 24px 55px rgba(13, 33, 79, 0.18)';
+        to.boxShadow = '0 0 0 rgba(13, 33, 79, 0)';
+        from.borderLeftColor = 'rgba(255, 255, 255, 0)';
+        to.borderLeftColor = 'rgba(255, 255, 255, 0.12)';
+      }
+
+      return animateDone(el, [from, to], { duration: FLY, easing: FLY_EASE, fill: 'forwards' });
+    }
+
+    function animateDone(el, frames, opts) {
+      try {
+        var a = el.animate(frames, opts);
+        return a.finished ? a.finished.catch(function () {}) : wait(opts.duration);
+      } catch (e) {
+        return wait(opts.duration);
+      }
+    }
+
+    function wait(ms) {
+      return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
+    }
+
+    function leave() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(counterTimer);
+      if (counterRaf) cancelAnimationFrame(counterRaf);
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', syncCardSize);
+      markSeen();
+      setNum(total);
+
+      if (reduced) {
+        intro.classList.add('is-leaving');
+        root.classList.add('dei-intro-reveal');
+        wait(420).then(cleanup);
+        return;
+      }
+
+      // 1) Sincronizar tamaño final, congelar estado de la intro y mostrar el portal modular
+      syncCardSize();
+      intro.classList.add('is-leaving');
+      root.classList.add('dei-intro-reveal');
+
+      // 2) Medir y volar en el siguiente cuadro (con estilos ya aplicados)
+      requestAnimationFrame(function () {
+        Promise.all([
+          fly(logo, realLogo, false),
+          fly(card, realVisual, true)
+        ]).then(function () {
+          // Mostrar el destino debajo de la tarjeta animada y disolver la
+          // superposición para que el intercambio no produzca un salto.
+          if (!card || card.hidden || !realVisual) {
+            cleanup();
+            return;
+          }
+          realVisual.style.visibility = 'visible';
+          animateDone(card, [
+            { opacity: 1 },
+            { opacity: 0 }
+          ], { duration: 180, easing: 'ease-out', fill: 'forwards' }).then(cleanup);
+        });
+      });
+    }
+
+    function cleanup() {
+      // Intercambio: los destinos reales aparecen exactamente donde aterrizaron
+      root.classList.remove('dei-intro-on');
+      if (intro.parentNode) intro.parentNode.removeChild(intro);
+      window.setTimeout(function () { root.classList.remove('dei-intro-reveal'); }, 1800);
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        leave();
+      }
+    }
+
+    var skip = intro.querySelector('[data-intro-skip]');
+    if (skip) {
+      skip.addEventListener('click', function (e) { e.stopPropagation(); leave(); });
+      try { skip.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+    }
+    intro.addEventListener('click', leave);
+    document.addEventListener('keydown', onKey);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

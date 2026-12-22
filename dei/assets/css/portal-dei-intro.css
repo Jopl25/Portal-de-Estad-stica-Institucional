@@ -1,0 +1,333 @@
+/* =====================================================================
+   BIENVENIDA "DESCOMPOSICIÓN" — Departamento de Estadística Institucional
+   La intro se dibuja sobre el mismo fondo del sitio. Al terminar, el
+   logotipo vuela al encabezado y la tarjeta de indicadores vuela a su
+   lugar en el hero de Inicio, mientras el resto del portal aparece.
+   Se muestra una vez por sesión. Sin JavaScript permanece oculta.
+   ===================================================================== */
+
+.dei-intro {
+    display: none;
+}
+
+html.dei-intro-on {
+    overflow: hidden;
+}
+
+/* Mientras dura la intro, el portal queda oculto (el fondo del body,
+   con su ilustración y flama, sí se ve: la intro vive en el mismo lienzo) */
+html.dei-intro-on:not(.dei-intro-reveal) .app-shell {
+    opacity: 0;
+}
+
+/* Los destinos reales permanecen ocultos hasta que su "gemelo" aterriza */
+html.dei-intro-on .app-shell .brand-logo-img,
+html.dei-intro-on .app-shell .home-dynamic .dynamic-hero-visual {
+    visibility: hidden;
+}
+
+html.dei-intro-on .dei-intro {
+    --intro-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 3vh, 30px);
+    padding: 24px;
+    font-family: var(--font-sans, 'Public Sans', system-ui, sans-serif);
+    color: var(--uaa-navy, #163072);
+}
+
+.dei-intro.is-leaving {
+    pointer-events: none;
+}
+
+/* ---------- Logotipo ---------- */
+.dei-intro__logo {
+    display: block;
+    width: min(600px, 84vw);
+    height: auto;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    filter: blur(6px);
+    animation: deiIntroLogo 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+    will-change: transform;
+}
+
+/* ---------- Saludo ---------- */
+.dei-intro__welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    transition: opacity 0.35s ease, transform 0.5s var(--intro-ease);
+}
+
+.dei-intro__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--uaa-teal, #156082);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: deiIntroUp 0.8s var(--intro-ease) 0.95s forwards;
+}
+
+.dei-intro__eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--uaa-gold-vibrant, #F9B122);
+    box-shadow: 0 0 0 4px rgba(249, 177, 34, 0.18);
+}
+
+.dei-intro__greeting {
+    margin: 0;
+    font-family: var(--font-display, 'Georama', sans-serif);
+    font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--uaa-navy, #163072);
+    opacity: 0;
+    animation: deiIntroUp 0.8s var(--intro-ease) 1.1s forwards;
+}
+
+.dei-intro.is-leaving .dei-intro__welcome {
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+/* ---------- Tarjeta de indicadores (gemela del hero de Inicio) ---------- */
+.dei-intro .dei-intro__card {
+    width: 300px;
+    min-height: 164px;
+    border-radius: 22px;
+    border-left: 0;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22)),
+        linear-gradient(135deg, #2a477e 0%, #235d7b 100%);
+    box-shadow: 0 16px 36px rgba(22, 48, 114, 0.12);
+    opacity: 0;
+    transform: translateY(18px);
+    animation: deiIntroUp 0.9s var(--intro-ease) 1.25s forwards;
+    will-change: transform;
+}
+
+.dei-intro .dei-intro__card[hidden] {
+    display: none;
+}
+
+.dei-intro .home-dynamic .hero-bars span {
+    cursor: default;
+    animation-name: dynamic-bar-in;
+}
+
+.dei-intro .home-dynamic .hero-bars span:nth-child(1) { animation-delay: 1.45s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(2) { animation-delay: 1.51s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(3) { animation-delay: 1.57s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(4) { animation-delay: 1.63s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(5) { animation-delay: 1.69s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(6) { animation-delay: 1.75s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(7) { animation-delay: 1.81s; }
+.dei-intro .home-dynamic .hero-bars span:nth-child(8) { animation-delay: 1.87s; }
+
+/* Al salir: congelar el estado final de las animaciones de entrada para
+   que la transición de vuelo parta de una posición estable */
+.dei-intro.is-leaving .dei-intro__logo,
+.dei-intro.is-leaving .dei-intro__card,
+.dei-intro.is-leaving .hero-bars span {
+    animation: none;
+    opacity: 1;
+    clip-path: none;
+    filter: none;
+    transform: none;
+}
+
+/* ---------- Botón omitir ---------- */
+.dei-intro__skip {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    padding: 8px 16px;
+    border: 1px solid rgba(22, 48, 114, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--uaa-navy, #163072);
+    font: 600 0.8rem/1 var(--font-sans, system-ui, sans-serif);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    opacity: 0;
+    animation: deiIntroFade 0.6s ease 1s forwards;
+    transition: background 0.2s ease, border-color 0.2s ease, opacity 0.3s ease;
+}
+
+.dei-intro__skip:hover,
+.dei-intro__skip:focus-visible {
+    background: #ffffff;
+    border-color: rgba(22, 48, 114, 0.4);
+    outline: none;
+}
+
+.dei-intro.is-leaving .dei-intro__skip {
+    animation: none;
+    opacity: 0;
+}
+
+/* =====================================================================
+   APARICIÓN MODULAR DEL PORTAL (se arma pieza por pieza tras la intro)
+   Solo opacidad en contenedores que alojan destinos (.top-header-bar,
+   .dynamic-hero), para no desplazar las coordenadas de aterrizaje.
+   ===================================================================== */
+html.dei-intro-reveal .app-shell > .top-header-bar {
+    animation: deiIntroFade 0.65s ease 0.08s both;
+}
+
+html.dei-intro-reveal .app-shell .header-search-center {
+    animation: deiIntroModuleDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+html.dei-intro-reveal .app-shell .top-inst-nav .top-inst-btn {
+    animation: deiIntroModuleDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dei-intro-reveal .app-shell .top-inst-nav .top-inst-btn:nth-child(1) { animation-delay: 0.42s; }
+html.dei-intro-reveal .app-shell .top-inst-nav .top-inst-btn:nth-child(2) { animation-delay: 0.48s; }
+html.dei-intro-reveal .app-shell .top-inst-nav .top-inst-btn:nth-child(3) { animation-delay: 0.54s; }
+html.dei-intro-reveal .app-shell .top-inst-nav .top-inst-btn:nth-child(4) { animation-delay: 0.60s; }
+
+/* Barra lateral: panel + elementos del menú en cascada */
+html.dei-intro-reveal .app-shell .sidebar-glass-panel {
+    animation: deiIntroModuleLeft 0.75s var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1)) 0.25s both;
+}
+
+html.dei-intro-reveal .app-shell .sidebar-pin-wrap {
+    animation: deiIntroScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li {
+    animation: deiIntroModuleLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li:nth-child(1) { animation-delay: 0.38s; }
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li:nth-child(2) { animation-delay: 0.44s; }
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li:nth-child(3) { animation-delay: 0.50s; }
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li:nth-child(4) { animation-delay: 0.56s; }
+html.dei-intro-reveal .app-shell .modules-sidebar .module-nav-list > li:nth-child(5) { animation-delay: 0.62s; }
+
+/* Hero principal (solo opacidad en .dynamic-hero para no mover .dynamic-hero-visual) */
+html.dei-intro-reveal .app-shell .home-dynamic .dynamic-hero {
+    animation: deiIntroFade 0.75s ease 0.20s both;
+}
+
+html.dei-intro-reveal .app-shell .dynamic-hero-copy > * {
+    animation: deiIntroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dei-intro-reveal .app-shell .dynamic-hero-copy > :nth-child(1) { animation-delay: 0.40s; }
+html.dei-intro-reveal .app-shell .dynamic-hero-copy > :nth-child(2) { animation-delay: 0.48s; }
+html.dei-intro-reveal .app-shell .dynamic-hero-copy > :nth-child(3) { animation-delay: 0.56s; }
+html.dei-intro-reveal .app-shell .dynamic-hero-copy > :nth-child(4) { animation-delay: 0.64s; }
+
+/* Carrusel inferior y tarjetas de módulos */
+html.dei-intro-reveal .app-shell .home-carousel-heading {
+    animation: deiIntroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+}
+
+html.dei-intro-reveal .app-shell .home-collections-slide {
+    animation: deiIntroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.60s both;
+}
+
+html.dei-intro-reveal .app-shell .collections-header-copy {
+    animation: deiIntroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.66s both;
+}
+
+html.dei-intro-reveal .app-shell .collections-header-right {
+    animation: deiIntroScaleIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+html.dei-intro-reveal .app-shell .overview-modules-grid .card-mini-btn {
+    animation: deiIntroScaleIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.dei-intro-reveal .app-shell .overview-modules-grid .card-mini-btn:nth-child(1) { animation-delay: 0.70s; }
+html.dei-intro-reveal .app-shell .overview-modules-grid .card-mini-btn:nth-child(2) { animation-delay: 0.78s; }
+html.dei-intro-reveal .app-shell .overview-modules-grid .card-mini-btn:nth-child(3) { animation-delay: 0.86s; }
+html.dei-intro-reveal .app-shell .overview-modules-grid .card-mini-btn:nth-child(4) { animation-delay: 0.94s; }
+
+html.dei-intro-reveal .app-shell .portal-footer {
+    animation: deiIntroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.92s both;
+}
+
+/* Otras vistas (si se entra por un enlace directo; #detailStage nunca se desplaza) */
+html.dei-intro-reveal .app-shell #detailStage > :not(.home-dynamic) {
+    animation: deiIntroRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes deiIntroFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes deiIntroUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes deiIntroRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes deiIntroModuleLeft {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes deiIntroModuleDown {
+    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes deiIntroScaleIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes deiIntroLogo {
+    0%   { opacity: 1; clip-path: inset(0 100% 0 0); filter: blur(6px); }
+    70%  { filter: blur(0); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+}
+
+.dei-intro__eyebrow,
+.dei-intro__greeting {
+    transform: translateY(12px);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 640px) {
+    .dei-intro .dei-intro__card { width: min(300px, 86vw); }
+    .dei-intro__skip { top: 14px; right: 14px; }
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html.dei-intro-on .dei-intro *,
+    html.dei-intro-reveal .app-shell * {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+    }
+    .dei-intro {
+        transition: opacity 0.4s ease;
+    }
+    .dei-intro.is-leaving {
+        opacity: 0;
+    }
+}

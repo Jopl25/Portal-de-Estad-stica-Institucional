@@ -631,7 +631,6 @@
                       </div>
                       <h2 id="recentTitle">Últimas ediciones</h2>
                     </div>
-                    <span>Acceso directo</span>
                   </div>
                   <div class="quick-recent-list">
                     ${quickRecent.map((item, idx) => {

@@ -14,7 +14,11 @@
     href="https://fonts.googleapis.com/css2?family=Georama:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-18a">
+  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-22e">
+  <link rel="stylesheet" href="dei/assets/css/portal-dei-intro.css?v=2026-12-22e">
+
+  <!-- Animación de bienvenida: se carga sin defer para evitar parpadeos. -->
+  <script src="dei/assets/js/portal-dei-intro.js?v=2026-12-22d"></script>
 
   <!-- Inicialización externa para evitar scripts inline; se conserva la analítica. -->
   <script src="dei/assets/js/analytics.js"></script>
@@ -22,6 +26,50 @@
 </head>
 
 <body>
+
+  <!-- =====================================================
+       ANIMACIÓN DE BIENVENIDA (en cada carga o recarga)
+       ===================================================== -->
+  <div class="dei-intro" id="deiIntro" role="dialog" aria-modal="true" aria-labelledby="deiIntroGreeting">
+    <button type="button" class="dei-intro__skip" data-intro-skip>Entrar al portal</button>
+
+    <!-- Vuela al logotipo del encabezado -->
+    <img src="dei/images/DGPD-Estadistica-Institucional/DGPD-Estadistica_Institucional-mono-Nivel2_Hor_1.png"
+      class="dei-intro__logo"
+      alt="UAA | Dirección General de Planeación y Desarrollo | Departamento de Estadística Institucional">
+
+    <div class="dei-intro__welcome">
+      <span class="dei-intro__eyebrow">Portal de Estadística Institucional</span>
+      <p class="dei-intro__greeting" id="deiIntroGreeting" data-intro-greeting>Te damos la bienvenida</p>
+    </div>
+
+    <!-- Vuela a la tarjeta de indicadores del hero de Inicio (mismas clases) -->
+    <div class="home-dynamic" aria-hidden="true">
+      <div class="dynamic-hero-visual dei-intro__card">
+        <div class="hero-visual-top">
+          <span>Acervo institucional</span>
+          <span>2005—2027</span>
+        </div>
+        <div class="hero-total">
+          <div class="hero-metric-num" data-intro-num>0</div>
+          <p>documentos oficiales disponibles</p>
+        </div>
+        <div class="hero-bars">
+          <span style="--bar:34%"></span>
+          <span style="--bar:52%"></span>
+          <span style="--bar:43%"></span>
+          <span style="--bar:68%"></span>
+          <span style="--bar:58%"></span>
+          <span style="--bar:82%"></span>
+          <span style="--bar:72%"></span>
+          <span style="--bar:100%"></span>
+        </div>
+        <div class="hero-visual-foot">
+          <span>Información para decidir</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="app-shell">
 
