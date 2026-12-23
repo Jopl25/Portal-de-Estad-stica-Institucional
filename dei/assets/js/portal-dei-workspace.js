@@ -426,6 +426,12 @@
       const isMatch = (topKey === 'estadisticas' && STATISTICAL_MODULES.has(view)) || topKey === view;
       btn.classList.toggle('is-active', isMatch);
     });
+
+    // Actualizar menú flotante móvil
+    document.querySelectorAll('.mobile-float-item, .mobile-float-chip').forEach(btn => {
+      const floatKey = btn.getAttribute('data-float-view');
+      btn.classList.toggle('is-active', floatKey === view);
+    });
   }
 
   function animateCountersIn(container) {
@@ -856,6 +862,7 @@
 
     // Lógica del carrusel inferior automático cada 4 segundos
     const carouselRoot = stageEl.querySelector('.home-lower-carousel');
+    const carouselViewport = stageEl.querySelector('.home-carousel-viewport');
     const carouselTrack = document.getElementById('homeCarouselTrack');
     const carouselSlides = Array.from(stageEl.querySelectorAll('.home-carousel-slide'));
     const carouselDots = Array.from(stageEl.querySelectorAll('[data-carousel-dot]'));
@@ -866,6 +873,17 @@
     let currentSlideIndex = 0;
     let isCarouselPaused = false;
     const totalSlides = carouselSlides.length;
+
+    function syncHomeCarouselHeight() {
+      if (!carouselViewport || !carouselSlides[currentSlideIndex]) return;
+      if (window.innerWidth <= 820) {
+        carouselViewport.style.height = '';
+        return;
+      }
+      const activeSlide = carouselSlides[currentSlideIndex];
+      const h = activeSlide.offsetHeight;
+      if (h > 0) carouselViewport.style.height = `${h}px`;
+    }
 
     function goToHomeSlide(index) {
       if (!carouselTrack || !totalSlides) return;
@@ -889,7 +907,14 @@
         dot.classList.toggle('is-active', isActive);
         dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
+      syncHomeCarouselHeight();
     }
+
+    if (carouselViewport && 'ResizeObserver' in window) {
+      const slideResizeObserver = new ResizeObserver(() => syncHomeCarouselHeight());
+      carouselSlides.forEach(slide => slideResizeObserver.observe(slide));
+    }
+    requestAnimationFrame(syncHomeCarouselHeight);
 
     function startHomeCarouselAutoplay() {
       clearHomeCarouselTimer();
@@ -2639,18 +2664,10 @@
         const title = btn.getAttribute('data-folleto-title') || btn.getAttribute('data-preview-title') || 'Folleto de Información';
         const year = btn.getAttribute('data-folleto-year') || '';
         const scope = btn.getAttribute('data-preview-scope') || '';
-        openModal('modalFolleto', () => {
-          const iframe = document.getElementById('folletoIframe');
-          const extLink = document.getElementById('folletoExternalLink');
-          const titleEl = document.getElementById('modalFolletoTitle');
-          const tagEl = document.getElementById('modalFolletoTag');
-          if (titleEl) titleEl.textContent = title;
-          if (tagEl) tagEl.textContent = year
-            ? `Folleto de Información Institucional • Edición ${year}`
-            : (scope || 'Folleto de Información Institucional');
-          if (extLink && href) extLink.href = href;
-          if (iframe && href) iframe.setAttribute('src', href);
-        });
+        const resolvedScope = year
+          ? `Folleto de Información Institucional • Edición ${year}`
+          : (scope || 'Folleto de Información Institucional');
+        openPdfPreviewModal(href, title, resolvedScope);
       });
     });
   }
@@ -2967,8 +2984,11 @@
     document.getElementById('stageOpenOrgModalBtn')?.addEventListener('click', () => {
       openModal('modalOrganigrama', () => {
         const iframe = document.getElementById('organigramaIframe');
-        if (iframe && !iframe.getAttribute('src')) {
-          iframe.setAttribute('src', iframe.getAttribute('data-src'));
+        const orgSrc = iframe?.getAttribute('data-src') || 'dei/assets/doc/dei_Organigrama.pdf';
+        if (window.innerWidth <= 1060) {
+          renderMobilePdfPreview('organigramaPdfJs', orgSrc, 'organigramaIframe');
+        } else if (iframe && !iframe.getAttribute('src')) {
+          iframe.setAttribute('src', orgSrc);
         }
       });
     });
@@ -3323,9 +3343,25 @@
   }
 
   bindModalDismiss('modalSpotlight', 'closeModalSpotlight');
-  bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama');
+  bindModalDismiss('modalOrganigrama', 'closeModalOrganigrama', () => {
+    const pdfJsEl = document.getElementById('organigramaPdfJs');
+    if (pdfJsEl) {
+      pdfJsEl.dataset.renderToken = '';
+      pdfJsEl.innerHTML = '';
+      pdfJsEl.closest('.modal-body')?.classList.remove('is-pdfjs-fallback');
+    }
+  });
   bindModalDismiss('modalPresentacion', 'closeModalPresentacion');
-  bindModalDismiss('modalFolleto', 'closeModalFolleto');
+  bindModalDismiss('modalFolleto', 'closeModalFolleto', () => {
+    const pdfJsEl = document.getElementById('folletoPdfJs');
+    const iframe = document.getElementById('folletoIframe');
+    if (pdfJsEl) {
+      pdfJsEl.dataset.renderToken = '';
+      pdfJsEl.innerHTML = '';
+      pdfJsEl.closest('.modal-body')?.classList.remove('is-pdfjs-fallback');
+    }
+    if (iframe) iframe.removeAttribute('src');
+  });
   bindModalDismiss('modalCarouselMedia', 'closeModalCarouselMedia', () => {
     const stageMediaEl = document.getElementById('carouselMediaStage');
     if (stageMediaEl) stageMediaEl.innerHTML = '';
@@ -3895,22 +3931,155 @@
     });
   });
 
-  document.addEventListener('click', (event) => {
-    const pdfBtn = event.target.closest('[data-preview-pdf]');
-    if (!pdfBtn) return;
-    const href = pdfBtn.getAttribute('data-preview-pdf');
-    const title = pdfBtn.getAttribute('data-preview-title') || 'Vista previa';
-    const scope = pdfBtn.getAttribute('data-preview-scope') || '';
+  let pdfJsPromise = null;
+  function loadPdfJsLib() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.async = true;
+      script.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('PDF.js no disponible'));
+        }
+      };
+      script.onerror = () => reject(new Error('Error al cargar PDF.js'));
+      document.head.appendChild(script);
+    });
+    return pdfJsPromise;
+  }
+
+  function renderMobilePdfPreview(containerId, pdfUrl, fallbackIframeId) {
+    const container = document.getElementById(containerId);
+    if (!container || !pdfUrl) return;
+    const modalBody = container.closest('.modal-body');
+    modalBody?.classList.remove('is-pdfjs-fallback');
+
+    // En file://, fetch() bloquea archivos locales: usar iframe nativo directamente
+    if (window.location.protocol === 'file:') {
+      const fallbackIframe = fallbackIframeId ? document.getElementById(fallbackIframeId) : null;
+      if (fallbackIframe) {
+        modalBody?.classList.add('is-pdfjs-fallback');
+        fallbackIframe.setAttribute('src', pdfUrl);
+        return;
+      }
+    }
+
+    const renderToken = String(Date.now()) + Math.random();
+    container.dataset.renderToken = renderToken;
+    container.hidden = false;
+    container.innerHTML = `
+      <div class="pdfjs-toolbar">
+        <span data-pdfjs-info>Cargando documento...</span>
+        <div class="pdfjs-zoom-controls">
+          <button type="button" class="pdfjs-zoom-btn" data-pdfjs-zoom="-0.25" aria-label="Alejar">&minus;</button>
+          <button type="button" class="pdfjs-zoom-btn" data-pdfjs-zoom="reset" aria-label="Ajustar al ancho">100%</button>
+          <button type="button" class="pdfjs-zoom-btn" data-pdfjs-zoom="0.25" aria-label="Acercar">+</button>
+        </div>
+      </div>
+      <div class="pdfjs-pages" data-pdfjs-pages>
+        <div class="pdfjs-status">Cargando vista previa...</div>
+      </div>
+    `;
+
+    const infoEl = container.querySelector('[data-pdfjs-info]');
+    const pagesEl = container.querySelector('[data-pdfjs-pages]');
+    const resetBtn = container.querySelector('[data-pdfjs-zoom="reset"]');
+    let pdfDoc = null;
+    let zoomFactor = 1;
+
+    async function drawPages() {
+      if (!pdfDoc || container.dataset.renderToken !== renderToken) return;
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (container.dataset.renderToken !== renderToken) return;
+      pagesEl.innerHTML = '';
+      const availableWidth = Math.max(240, (pagesEl.clientWidth || (window.innerWidth - 64)) - 24);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        if (container.dataset.renderToken !== renderToken) return;
+        const page = await pdfDoc.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitScale = (availableWidth / baseViewport.width) * zoomFactor;
+        const viewport = page.getViewport({ scale: fitScale });
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'pdfjs-page-canvas';
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pagesEl.appendChild(canvas);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+    }
+
+    container.querySelectorAll('[data-pdfjs-zoom]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!pdfDoc) return;
+        const action = btn.getAttribute('data-pdfjs-zoom');
+        if (action === 'reset') {
+          zoomFactor = 1;
+        } else {
+          zoomFactor = Math.min(2.5, Math.max(0.75, zoomFactor + parseFloat(action)));
+        }
+        if (resetBtn) resetBtn.textContent = `${Math.round(zoomFactor * 100)}%`;
+        drawPages();
+      });
+    });
+
+    loadPdfJsLib()
+      .then(lib => lib.getDocument({ url: pdfUrl, disableWorker: true }).promise)
+      .then(doc => {
+        if (container.dataset.renderToken !== renderToken) return;
+        pdfDoc = doc;
+        if (infoEl) {
+          infoEl.textContent = `${doc.numPages} ${doc.numPages === 1 ? 'página' : 'páginas'}`;
+        }
+        return drawPages();
+      })
+      .catch(() => {
+        if (container.dataset.renderToken !== renderToken) return;
+        if (infoEl) infoEl.textContent = 'Vista previa';
+        pagesEl.innerHTML = `
+          <div class="pdfjs-status">
+            <span>No se pudo renderizar la vista previa integrada para este documento.</span>
+            <a href="${escapeHTML(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="pdfjs-fallback-link">
+              Abrir PDF en pestaña nueva &#8599;
+            </a>
+          </div>
+        `;
+      });
+  }
+
+  function openPdfPreviewModal(href, title, scope) {
     openModal('modalFolleto', () => {
       const iframe = document.getElementById('folletoIframe');
       const extLink = document.getElementById('folletoExternalLink');
       const titleEl = document.getElementById('modalFolletoTitle');
       const tagEl = document.getElementById('modalFolletoTag');
-      if (titleEl) titleEl.textContent = title;
+      if (titleEl) titleEl.textContent = title || 'Vista previa';
       if (tagEl) tagEl.textContent = scope || 'Documento oficial';
       if (extLink && href) extLink.href = href;
-      if (iframe && href) iframe.setAttribute('src', href);
+      if (window.innerWidth <= 1060) {
+        if (iframe) iframe.removeAttribute('src');
+        if (href) renderMobilePdfPreview('folletoPdfJs', href, 'folletoIframe');
+      } else if (iframe && href) {
+        iframe.closest('.modal-body')?.classList.remove('is-pdfjs-fallback');
+        iframe.setAttribute('src', href);
+      }
     });
+  }
+
+  document.addEventListener('click', (event) => {
+    const pdfBtn = event.target.closest('[data-preview-pdf]');
     if (pdfBtn) {
       const href = pdfBtn.getAttribute('data-preview-pdf');
       const title = pdfBtn.getAttribute('data-preview-title') || 'Vista previa';
@@ -3921,16 +4090,7 @@
         doc_href: href || '',
         doc_section: scope || activeView
       });
-      openModal('modalFolleto', () => {
-        const iframe = document.getElementById('folletoIframe');
-        const extLink = document.getElementById('folletoExternalLink');
-        const titleEl = document.getElementById('modalFolletoTitle');
-        const tagEl = document.getElementById('modalFolletoTag');
-        if (titleEl) titleEl.textContent = title;
-        if (tagEl) tagEl.textContent = scope || 'Documento oficial';
-        if (extLink && href) extLink.href = href;
-        if (iframe && href) iframe.setAttribute('src', href);
-      });
+      openPdfPreviewModal(href, title, scope);
       return;
     }
 
@@ -4065,5 +4225,231 @@
     selectView(hashMap[hash] || 'inicio', { skipHash: true });
   }
 
+  // =========================================================================
+  // 7. MENÚ FLOTANTE MOVIBLE (SOLO MÓVIL <= 1060px)
+  // =========================================================================
+  function initMobileFloatMenu() {
+    const floatMenu = document.getElementById('mobileFloatMenu');
+    const floatFab = document.getElementById('mobileFloatFab');
+    const floatHint = document.getElementById('mobileFloatHint');
+    if (!floatMenu || !floatFab) return;
+
+    const POS_KEY = 'dei.mobileFloatPos.v1';
+    const FAB_SIZE = 52;
+    const MARGIN = 12;
+    let isOpen = false;
+    let hintTimer = 0;
+    let hintInterval = 0;
+    let posX = null;
+    let posY = null;
+
+    function isMobileViewport() {
+      return window.innerWidth <= 1060;
+    }
+
+    function clampPos(x, y) {
+      const maxX = Math.max(MARGIN, window.innerWidth - FAB_SIZE - MARGIN);
+      const maxY = Math.max(MARGIN, window.innerHeight - FAB_SIZE - MARGIN);
+      return {
+        x: Math.min(Math.max(MARGIN, x), maxX),
+        y: Math.min(Math.max(MARGIN, y), maxY)
+      };
+    }
+
+    function updateQuadrant() {
+      const centerX = (posX ?? 0) + FAB_SIZE / 2;
+      const centerY = (posY ?? 0) + FAB_SIZE / 2;
+      const openLeft = centerX >= window.innerWidth / 2;
+      const openUp = centerY >= window.innerHeight / 2;
+      floatMenu.classList.toggle('open-left', openLeft);
+      floatMenu.classList.toggle('open-right', !openLeft);
+      floatMenu.classList.toggle('open-up', openUp);
+      floatMenu.classList.toggle('open-down', !openUp);
+    }
+
+    function applyPos(x, y) {
+      const clamped = clampPos(x, y);
+      posX = clamped.x;
+      posY = clamped.y;
+      floatMenu.style.left = `${posX}px`;
+      floatMenu.style.top = `${posY}px`;
+      updateQuadrant();
+    }
+
+    function loadPos() {
+      try {
+        const raw = localStorage.getItem(POS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+            applyPos(parsed.x, parsed.y);
+            return;
+          }
+        }
+      } catch (e) { /* sin persistencia */ }
+      applyPos(window.innerWidth - FAB_SIZE - 16, window.innerHeight - FAB_SIZE - 20);
+    }
+
+    function savePos() {
+      if (posX === null || posY === null) return;
+      try { localStorage.setItem(POS_KEY, JSON.stringify({ x: posX, y: posY })); } catch (e) { /* sin persistencia */ }
+    }
+
+    function hideFloatHint() {
+      if (hintTimer) {
+        window.clearTimeout(hintTimer);
+        hintTimer = 0;
+      }
+      floatHint?.classList.remove('is-visible');
+    }
+
+    function showFloatHint() {
+      if (!floatHint || !isMobileViewport()) return;
+      if (hintTimer) window.clearTimeout(hintTimer);
+      updateQuadrant();
+      floatHint.classList.add('is-visible');
+      hintTimer = window.setTimeout(hideFloatHint, 5500);
+    }
+
+    function startFloatHintInterval() {
+      if (hintInterval) return;
+      hintInterval = window.setInterval(() => {
+        if (!isMobileViewport() || isOpen) return;
+        if (document.documentElement.classList.contains('dei-intro-on')) return;
+        if (document.body.classList.contains('modal-open')) return;
+        showFloatHint();
+      }, 30000);
+    }
+
+    function setOpen(next) {
+      isOpen = Boolean(next);
+      if (isOpen) {
+        updateQuadrant();
+        hideFloatHint();
+      }
+      floatMenu.classList.toggle('is-open', isOpen);
+      floatFab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function setVisible(visible) {
+      const show = Boolean(visible) && isMobileViewport();
+      floatMenu.classList.toggle('is-visible', show);
+      floatMenu.setAttribute('aria-hidden', show ? 'false' : 'true');
+      if (!show && isOpen) setOpen(false);
+    }
+
+    function startMobileFloatExperience() {
+      if (!isMobileViewport()) return;
+      setVisible(true);
+      showFloatHint();
+      startFloatHintInterval();
+    }
+
+    loadPos();
+
+    if (isMobileViewport()) {
+      setVisible(true);
+      if (document.documentElement.classList.contains('dei-intro-on')) {
+        const introObserver = new MutationObserver(() => {
+          if (!document.documentElement.classList.contains('dei-intro-on')) {
+            introObserver.disconnect();
+            startMobileFloatExperience();
+          }
+        });
+        introObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      } else {
+        startMobileFloatExperience();
+      }
+    }
+
+    // Arrastre con Pointer Events (táctil y puntero)
+    let pointerId = null;
+    let startClientX = 0;
+    let startClientY = 0;
+    let originX = 0;
+    let originY = 0;
+    let dragged = false;
+
+    floatFab.addEventListener('pointerdown', (e) => {
+      if (!isMobileViewport()) return;
+      if (e.button && e.button !== 0) return;
+      pointerId = e.pointerId;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      originX = posX ?? (window.innerWidth - FAB_SIZE - 16);
+      originY = posY ?? (window.innerHeight - FAB_SIZE - 20);
+      dragged = false;
+      try { floatFab.setPointerCapture(pointerId); } catch (_) { /* noop */ }
+    });
+
+    floatFab.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pointerId) return;
+      const dx = e.clientX - startClientX;
+      const dy = e.clientY - startClientY;
+      if (!dragged && Math.hypot(dx, dy) > 6) {
+        dragged = true;
+        floatMenu.classList.add('is-dragging');
+        hideFloatHint();
+        if (isOpen) setOpen(false);
+      }
+      if (dragged) {
+        applyPos(originX + dx, originY + dy);
+      }
+    });
+
+    function endDrag(e) {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+      floatMenu.classList.remove('is-dragging');
+      if (dragged) {
+        savePos();
+      } else {
+        setOpen(!isOpen);
+      }
+    }
+
+    floatFab.addEventListener('pointerup', endDrag);
+    floatFab.addEventListener('pointercancel', endDrag);
+
+    // Acciones del panel flotante
+    floatMenu.querySelectorAll('[data-float-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetView = btn.getAttribute('data-float-view');
+        setOpen(false);
+        selectView(targetView, { fromUserClick: true });
+      });
+    });
+
+    floatMenu.querySelector('[data-float-action="top"]')?.addEventListener('click', () => {
+      setOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen && !floatMenu.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        setOpen(false);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!isMobileViewport()) {
+        setVisible(false);
+        return;
+      }
+      setVisible(true);
+      startFloatHintInterval();
+      if (posX !== null && posY !== null) {
+        applyPos(posX, posY);
+      }
+    });
+  }
+
+  initMobileFloatMenu();
   initInitialRoute();
 })();

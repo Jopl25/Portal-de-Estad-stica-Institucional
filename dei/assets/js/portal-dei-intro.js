@@ -13,7 +13,7 @@
 
   var STORAGE_KEY = 'dei-intro-seen';
   var ONCE_PER_SESSION = false; // true = solo la primera visita de la sesión
-  var HOLD = 3300;          // ms visibles antes de descomponerse
+  var HOLD = 5470;          // ms visibles antes de descomponerse (5470 + 1350 + 180 = 7000 ms)
   var FLY = 1350;           // ms del vuelo hacia su sitio
   var FLY_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
   var root = document.documentElement;
@@ -66,14 +66,17 @@
 
     if (greeting) greeting.textContent = greetingByHour() + ', te damos la bienvenida';
 
-    // La tarjeta toma exactamente el tamaño de su destino para que el
-    // vuelo sea solo un desplazamiento (sin deformar el texto).
+    // La tarjeta toma el tamaño de su destino solo cuando es visible en pantalla
+    // (en móvil suele quedar debajo del pliegue y conserva su tamaño CSS de intro).
     function syncCardSize() {
       if (!card || !realVisual) return;
       var r = realVisual.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
+      if (isUsable(r)) {
         card.style.width = r.width + 'px';
         card.style.height = r.height + 'px';
+      } else {
+        card.style.width = '';
+        card.style.height = '';
       }
     }
     if (card && !total) card.hidden = true;
@@ -171,7 +174,7 @@
         return;
       }
 
-      // 1) Sincronizar tamaño final, congelar estado de la intro y mostrar el portal modular
+      // 1) Congelar estado de la intro, sincronizar tamaño si aplica y mostrar el portal modular
       syncCardSize();
       intro.classList.add('is-leaving');
       root.classList.add('dei-intro-reveal');
@@ -182,14 +185,11 @@
           fly(logo, realLogo, false),
           fly(card, realVisual, true)
         ]).then(function () {
-          // Mostrar el destino debajo de la tarjeta animada y disolver la
-          // superposición para que el intercambio no produzca un salto.
-          if (!card || card.hidden || !realVisual) {
-            cleanup();
-            return;
-          }
-          realVisual.style.visibility = 'visible';
-          animateDone(card, [
+          // Mostrar los destinos reales debajo y disolver el overlay de la intro
+          // sin volver a mostrar elementos que ya se desvanecieron (p. ej. tarjeta en móvil).
+          if (realLogo) realLogo.style.visibility = 'visible';
+          if (realVisual) realVisual.style.visibility = 'visible';
+          animateDone(intro, [
             { opacity: 1 },
             { opacity: 0 }
           ], { duration: 180, easing: 'ease-out', fill: 'forwards' }).then(cleanup);
@@ -198,8 +198,10 @@
     }
 
     function cleanup() {
-      // Intercambio: los destinos reales aparecen exactamente donde aterrizaron
+      // Intercambio: los destinos reales ya están visibles y el overlay está en opacity: 0
       root.classList.remove('dei-intro-on');
+      if (realLogo) realLogo.style.visibility = '';
+      if (realVisual) realVisual.style.visibility = '';
       if (intro.parentNode) intro.parentNode.removeChild(intro);
       window.setTimeout(function () { root.classList.remove('dei-intro-reveal'); }, 1800);
     }

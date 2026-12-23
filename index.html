@@ -14,11 +14,11 @@
     href="https://fonts.googleapis.com/css2?family=Georama:wght@400;500;600;700;800&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-22e">
-  <link rel="stylesheet" href="dei/assets/css/portal-dei-intro.css?v=2026-12-22e">
+  <link rel="stylesheet" href="dei/assets/css/portal-dei-workspace.css?v=2026-12-22u">
+  <link rel="stylesheet" href="dei/assets/css/portal-dei-intro.css?v=2026-12-22f">
 
   <!-- Animación de bienvenida: se carga sin defer para evitar parpadeos. -->
-  <script src="dei/assets/js/portal-dei-intro.js?v=2026-12-22d"></script>
+  <script src="dei/assets/js/portal-dei-intro.js?v=2026-12-22f"></script>
 
   <!-- Inicialización externa para evitar scripts inline; se conserva la analítica. -->
   <script src="dei/assets/js/analytics.js"></script>
@@ -386,6 +386,7 @@
       <div class="modal-body" style="display: flex; flex-direction: column;">
         <iframe id="organigramaIframe" data-src="dei/assets/doc/dei_Organigrama.pdf" title="Organigrama Oficial DEI"
           style="width: 100%; flex: 1; border: none; min-height: 520px; background: #f8fafc;"></iframe>
+        <div class="pdfjs-mobile-viewer" id="organigramaPdfJs" hidden></div>
       </div>
     </div>
   </div>
@@ -434,6 +435,7 @@
       <div class="modal-body" style="display: flex; flex-direction: column;">
         <iframe id="folletoIframe" title="Visualizador rápido de Folleto de Información"
           style="width: 100%; flex: 1; border: none; min-height: 520px; background: #f8fafc;"></iframe>
+        <div class="pdfjs-mobile-viewer" id="folletoPdfJs" hidden></div>
       </div>
     </div>
   </div>
@@ -478,6 +480,53 @@
     </div>
   </div>
 
+  <!-- MENÚ FLOTANTE MOVIBLE (SOLO MÓVIL <= 1060px) -->
+  <div class="mobile-float-menu" id="mobileFloatMenu" aria-hidden="true">
+    <button type="button" class="mobile-float-fab" id="mobileFloatFab"
+      aria-expanded="false" aria-controls="mobileFloatPanel"
+      aria-label="Abrir menú rápido flotante" title="Menú rápido (arrastra para mover)">
+      <span class="mobile-float-fab-grip" aria-hidden="true"></span>
+      <svg class="mobile-float-fab-icon mobile-float-fab-icon--menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="7" x2="20" y2="7"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="17" x2="20" y2="17"></line>
+      </svg>
+      <svg class="mobile-float-fab-icon mobile-float-fab-icon--close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="mobile-float-hint" id="mobileFloatHint" role="status">
+      <span>Menú</span>
+    </div>
+
+    <nav class="mobile-float-panel" id="mobileFloatPanel" aria-label="Navegación rápida móvil">
+      <div class="mobile-float-panel-head">
+        <span>Menú rápido</span>
+        <button type="button" class="mobile-float-top-btn" data-float-action="top" title="Volver arriba">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+          <span>Arriba</span>
+        </button>
+      </div>
+      <ul class="mobile-float-list">
+        <li><button type="button" class="mobile-float-item" data-float-view="inicio">Inicio</button></li>
+        <li><button type="button" class="mobile-float-item" data-float-view="trimestrales">Informes Trimestrales</button></li>
+        <li><button type="button" class="mobile-float-item" data-float-view="reportes">Reportes Educativos</button></li>
+        <li><button type="button" class="mobile-float-item" data-float-view="estudios">Estudios Especiales</button></li>
+        <li><button type="button" class="mobile-float-item" data-float-view="publicaciones">Publicaciones</button></li>
+        <li><button type="button" class="mobile-float-item" data-float-view="siiat">Sistemas Institucionales</button></li>
+      </ul>
+      <div class="mobile-float-inst">
+        <button type="button" class="mobile-float-chip" data-float-view="nosotros">Nosotros</button>
+        <button type="button" class="mobile-float-chip" data-float-view="organigrama">Organigrama</button>
+        <button type="button" class="mobile-float-chip" data-float-view="contacto">Contacto</button>
+      </div>
+    </nav>
+  </div>
+
   <!-- TOAST DE NOTIFICACIÓN -->
   <div id="copyToast" class="copy-toast" aria-live="polite">
     <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -488,7 +537,7 @@
   </div>
 
   <script src="dei/assets/js/portal-dei-data.js?v=2026-12-15v"></script>
-  <script src="dei/assets/js/portal-dei-workspace.js?v=2026-12-18a"></script>
+  <script src="dei/assets/js/portal-dei-workspace.js?v=2026-12-22i"></script>
 </body>
 
 </html>

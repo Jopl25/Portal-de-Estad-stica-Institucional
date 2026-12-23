@@ -10,12 +10,16 @@
     display: none;
 }
 
-html.dei-intro-on {
+html.dei-intro-on:not(.dei-intro-reveal) {
     overflow: hidden;
 }
 
 /* Mientras dura la intro, el portal queda oculto (el fondo del body,
    con su ilustración y flama, sí se ve: la intro vive en el mismo lienzo) */
+html.dei-intro-on .app-shell {
+    transition: opacity 0.45s ease;
+}
+
 html.dei-intro-on:not(.dei-intro-reveal) .app-shell {
     opacity: 0;
 }
