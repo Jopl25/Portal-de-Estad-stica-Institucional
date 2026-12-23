@@ -69,7 +69,7 @@ html.dei-intro-on .dei-intro {
     align-items: center;
     gap: 6px;
     text-align: center;
-    transition: opacity 0.35s ease, transform 0.5s var(--intro-ease);
+    transition: opacity 0.35s ease;
 }
 
 .dei-intro__eyebrow {
@@ -107,7 +107,6 @@ html.dei-intro-on .dei-intro {
 
 .dei-intro.is-leaving .dei-intro__welcome {
     opacity: 0;
-    transform: translateY(-10px);
 }
 
 /* ---------- Tarjeta de indicadores (gemela del hero de Inicio) ---------- */
@@ -118,7 +117,7 @@ html.dei-intro-on .dei-intro {
     border-left: 0;
     background:
         linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22)),
-        linear-gradient(135deg, #2a477e 0%, #235d7b 100%);
+        linear-gradient(135deg, #25527c 0%, #235d7b 100%);
     box-shadow: 0 16px 36px rgba(22, 48, 114, 0.12);
     opacity: 0;
     transform: translateY(18px);

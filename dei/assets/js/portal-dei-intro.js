@@ -55,6 +55,7 @@
 
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var logo = intro.querySelector('.dei-intro__logo');
+    var welcome = intro.querySelector('.dei-intro__welcome');
     var card = intro.querySelector('.dei-intro__card');
     var num = intro.querySelector('[data-intro-num]');
     var greeting = intro.querySelector('[data-intro-greeting]');
@@ -100,9 +101,9 @@
     var finished = false;
     var holdTimer = window.setTimeout(leave, reduced ? 1400 : HOLD);
 
-    function fly(el, target, roundCorners) {
+    function fly(el, target, isCard, preMeasuredFirst) {
       if (!el || el.hidden) return Promise.resolve();
-      var first = el.getBoundingClientRect();
+      var first = preMeasuredFirst || el.getBoundingClientRect();
       var last = target ? target.getBoundingClientRect() : null;
 
       if (!isUsable(last) || !el.animate) {
@@ -113,18 +114,17 @@
         ], { duration: 600, easing: 'ease', fill: 'forwards' });
       }
 
+      // Fijar coordenadas iniciales fuera del flujo flex para que ningún elemento
+      // desplace al otro al despegar.
+      el.style.position = 'fixed';
+      el.style.left = first.left + 'px';
+      el.style.top = first.top + 'px';
+      el.style.margin = '0';
+
       var dx = last.left - first.left;
       var dy = last.top - first.top;
-      var sx = last.width / first.width;
-      var sy = last.height / first.height;
-      var from = { transformOrigin: '0 0', transform: 'translate(0px, 0px) scale(1, 1)' };
-      var to = {
-        transformOrigin: '0 0',
-        transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')'
-      };
 
-      if (roundCorners) {
-        // Esquinas redondeadas solo donde la tarjeta coincide con el borde del hero
+      if (isCard) {
         var hero = target.closest('.dynamic-hero');
         var h = hero ? hero.getBoundingClientRect() : last;
         var R = 22, tol = 3;
@@ -132,14 +132,35 @@
         var tr = (Math.abs(last.right - h.right) < tol && Math.abs(last.top - h.top) < tol) ? R : 0;
         var br = (Math.abs(last.right - h.right) < tol && Math.abs(last.bottom - h.bottom) < tol) ? R : 0;
         var bl = (Math.abs(last.left - h.left) < tol && Math.abs(last.bottom - h.bottom) < tol) ? R : 0;
-        from.borderRadius = '22px';
-        to.borderRadius = tl + 'px ' + tr + 'px ' + br + 'px ' + bl + 'px';
-        from.boxShadow = '0 24px 55px rgba(13, 33, 79, 0.18)';
-        to.boxShadow = '0 0 0 rgba(13, 33, 79, 0)';
-        from.borderLeftColor = 'rgba(255, 255, 255, 0)';
-        to.borderLeftColor = 'rgba(255, 255, 255, 0.12)';
+
+        var cardFrom = {
+          transformOrigin: '0 0',
+          transform: 'translate(0px, 0px)',
+          width: first.width + 'px',
+          height: first.height + 'px',
+          borderRadius: '22px',
+          boxShadow: '0 24px 55px rgba(13, 33, 79, 0.18)',
+          borderLeftColor: 'rgba(255, 255, 255, 0)'
+        };
+        var cardTo = {
+          transformOrigin: '0 0',
+          transform: 'translate(' + dx + 'px, ' + dy + 'px)',
+          width: last.width + 'px',
+          height: last.height + 'px',
+          borderRadius: tl + 'px ' + tr + 'px ' + br + 'px ' + bl + 'px',
+          boxShadow: '0 0 0 rgba(13, 33, 79, 0)',
+          borderLeftColor: 'rgba(255, 255, 255, 0.12)'
+        };
+        return animateDone(el, [cardFrom, cardTo], { duration: FLY, easing: FLY_EASE, fill: 'forwards' });
       }
 
+      var sx = last.width / first.width;
+      var sy = last.height / first.height;
+      var from = { transformOrigin: '0 0', transform: 'translate(0px, 0px) scale(1, 1)' };
+      var to = {
+        transformOrigin: '0 0',
+        transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ', ' + sy + ')'
+      };
       return animateDone(el, [from, to], { duration: FLY, easing: FLY_EASE, fill: 'forwards' });
     }
 
@@ -174,16 +195,26 @@
         return;
       }
 
-      // 1) Congelar estado de la intro, sincronizar tamaño si aplica y mostrar el portal modular
-      syncCardSize();
+      // 1) Congelar estado de la intro y mostrar el portal modular sin reajustar
+      // el tamaño de la tarjeta antes de despegar (fly() interpola escala y posición).
       intro.classList.add('is-leaving');
       root.classList.add('dei-intro-reveal');
 
-      // 2) Medir y volar en el siguiente cuadro (con estilos ya aplicados)
+      // 2) Medir todos los elementos antes de fijar su posición para que ninguno se desplace
       requestAnimationFrame(function () {
+        var logoFirst = logo ? logo.getBoundingClientRect() : null;
+        var welcomeFirst = welcome ? welcome.getBoundingClientRect() : null;
+        var cardFirst = card && !card.hidden ? card.getBoundingClientRect() : null;
+        if (welcome && welcomeFirst) {
+          welcome.style.position = 'fixed';
+          welcome.style.left = welcomeFirst.left + 'px';
+          welcome.style.top = welcomeFirst.top + 'px';
+          welcome.style.width = welcomeFirst.width + 'px';
+          welcome.style.margin = '0';
+        }
         Promise.all([
-          fly(logo, realLogo, false),
-          fly(card, realVisual, true)
+          fly(logo, realLogo, false, logoFirst),
+          fly(card, realVisual, true, cardFirst)
         ]).then(function () {
           // Mostrar los destinos reales debajo y disolver el overlay de la intro
           // sin volver a mostrar elementos que ya se desvanecieron (p. ej. tarjeta en móvil).

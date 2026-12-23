@@ -3740,7 +3740,9 @@ body::after {
     min-width: 0;
     padding: 16px 20px;
     overflow: hidden;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22));
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22)),
+        linear-gradient(135deg, #25527c 0%, #235d7b 100%);
     border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -4409,7 +4411,9 @@ body::after {
 
 .trim-dynamic .trim-hero .dynamic-hero-visual {
     padding: 16px 20px;
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22));
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(15, 35, 86, 0.22)),
+        linear-gradient(135deg, #25527c 0%, #235d7b 100%);
     border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
