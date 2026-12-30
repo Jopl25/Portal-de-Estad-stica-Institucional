@@ -3244,12 +3244,12 @@
     sidebarPinToggle?.classList.remove('has-pin-hint');
   }
 
-  function showPinHint() {
+  function showPinHint(duration = 7000) {
     if (!sidebarPinHint || !sidebarPinToggle) return;
     if (pinHintTimer) clearTimeout(pinHintTimer);
     sidebarPinHint.classList.add('is-visible');
     sidebarPinToggle.classList.add('has-pin-hint');
-    pinHintTimer = window.setTimeout(hidePinHint, 7000);
+    pinHintTimer = window.setTimeout(hidePinHint, duration);
   }
 
   function dismissPinHintForever() {
@@ -3261,8 +3261,8 @@
   }
 
   if (sidebarPinHint && sidebarPinToggle) {
-    showPinHint();
-    pinHintInterval = window.setInterval(showPinHint, 30000);
+    showPinHint(15000);
+    pinHintInterval = window.setInterval(() => showPinHint(), 30000);
   }
 
   sidebarPinToggle?.addEventListener('click', event => {
